@@ -1,11 +1,12 @@
 # Known limitations
 
-- Local-development-only registration, email verification, login, password reset, display-name editing, invitation, binding, a basic partner view, and unbinding are implemented. Shared settings, modes and a complete dashboard remain unimplemented; no hosted backend is connected.
+- Local-development-only registration, email verification, login, password reset, display-name editing, invitation, binding/unbinding, shared settings, mutually approved relationship modes, member-scoped pause/resume, and activity history are implemented. This is not a production-ready private-content flow; no hosted backend is connected.
 - Invitation state is polled every five seconds, not realtime. A partner's previously displayed data can remain on screen until the next successful refresh; already downloaded content cannot be remotely erased. This local view must not be used for sensitive shared content.
 - Invitation links use a URL fragment; a signed-out recipient must sign in and reopen the link. Links to the loopback development server do not work on other devices. Codes are shown only immediately after creation and cannot be recovered after reload.
 - The production build currently emits a non-fatal Vite warning for a JavaScript chunk over 500 kB. Code-splitting has not been evaluated.
 - The migrations are not production-ready: account-level invitation throttling is not distributed/IP abuse prevention; broader concurrency, audit, retention, account deletion, and realtime revocation require further design and testing.
 - The original confirmation function locks an invitation row before acquiring participant advisory locks, then cancels other invitation rows. Stable advisory-lock ordering alone does not establish that all interleavings are deadlock-free. PostgreSQL may abort a transaction on deadlock; exhaustive concurrent-operation tests and a lock-order review remain release blockers.
+- The newest targeted security review reported no confirmed vulnerabilities in settings, modes, pause/resume, or activity history. Deployed Supabase roles/grants, hosted RLS configuration, migration rollout, and downstream game-action endpoints have not been reviewed.
 - No private messaging, AI, or production data persistence exists.
 - Profile theme and language settings are transient and reset on reload.
 - The manifest and offline shell passed Chromium checks, but installation on a physical iPhone/Safari has not been verified.

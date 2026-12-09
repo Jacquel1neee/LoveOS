@@ -136,9 +136,90 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await bind(pages[2], pages[3], 'Partner 3', 'Partner 4')
     await pages[0].reload()
     await expect(pages[0].getByText('伴侣：Partner 2')).toBeVisible()
+    await pages[0].goto('/couple/settings')
+    await pages[0].getByLabel('情侣空间名称').fill('Rose House')
+    await pages[0].getByLabel('关系开始日期').fill('2020-02-29')
+    await pages[0].getByLabel('纪念日').fill('2000-02-29')
+    await pages[0].getByLabel('你对伴侣的昵称').fill('My Rose')
+    await pages[0].getByRole('button', { name: '保存设置' }).click()
+    await expect(pages[0].getByRole('status')).toContainText('共同设置已保存')
+    await pages[1].goto('/couple/settings')
+    await expect(pages[1].getByLabel('情侣空间名称')).toHaveValue('Rose House')
+    await expect(pages[1].getByLabel('你对伴侣的昵称')).toHaveValue('')
+    await pages[2].goto('/couple/settings')
+    await expect(pages[2].getByLabel('情侣空间名称')).toHaveValue('Our space')
+
+    await pages[0].goto('/couple/modes')
+    await pages[0]
+      .locator('label')
+      .filter({ hasText: '任务情侣' })
+      .getByRole('checkbox')
+      .check()
+    await pages[0]
+      .locator('label')
+      .filter({ hasText: '公主模式' })
+      .getByRole('checkbox')
+      .check()
+    await pages[0]
+      .getByLabel('选择游戏管理者')
+      .selectOption({ label: 'Partner 2' })
+    await pages[0].getByRole('button', { name: '提议更改' }).click()
+    await pages[1].goto('/couple/modes')
+    await expect(pages[1].getByText('Partner 1 提议更改模式')).toBeVisible()
+    await pages[1].getByRole('button', { name: '接受' }).click()
+    await pages[0].reload()
+    await expect(
+      pages[0].locator('.mode-picker .mode-badges').getByText('公主模式', {
+        exact: true,
+      }),
+    ).toBeVisible()
+    await expect(
+      pages[0].locator('.mode-picker .mode-badges').getByText('任务情侣', {
+        exact: true,
+      }),
+    ).toBeVisible()
+    await pages[1].reload()
+    await expect(
+      pages[1].locator('.mode-picker .mode-badges').getByText('公主模式', {
+        exact: true,
+      }),
+    ).toBeVisible()
+    await expect(
+      pages[1].locator('.mode-picker .mode-badges').getByText('任务情侣', {
+        exact: true,
+      }),
+    ).toBeVisible()
+
+    await pages[0]
+      .locator('label')
+      .filter({ hasText: 'RPG 情侣' })
+      .getByRole('checkbox')
+      .check()
+    await pages[0].getByRole('button', { name: '提议更改' }).click()
+    await pages[1].getByRole('button', { name: '拒绝' }).click()
+    await pages[0].reload()
+    await expect(
+      pages[0].locator('.mode-picker .mode-badges').getByText('公主模式', {
+        exact: true,
+      }),
+    ).toBeVisible()
+
+    await pages[0].getByRole('button', { name: '暂停我的参与' }).click()
+    await expect(pages[0].getByText('游戏活动已暂停')).toBeVisible()
+    await pages[0].getByRole('button', { name: '提议恢复我的参与' }).click()
+    await pages[1].reload()
+    await pages[1].getByRole('button', { name: '批准恢复' }).click()
+    await pages[0].reload()
+    await expect(pages[0].getByText('游戏活动未暂停')).toBeVisible()
+    await pages[2].goto('/couple/modes')
+    await expect(
+      pages[2]
+        .locator('.mode-picker .mode-badges')
+        .getByText('尚未启用关系模式。'),
+    ).toBeVisible()
     await pages[0].goto('/')
     await expect(pages[0].getByText('你的显示名称：Partner 1')).toBeVisible()
-    await expect(pages[0].getByText('伴侣：Partner 2')).toBeVisible()
+    await expect(pages[0].getByText('伴侣：My Rose')).toBeVisible()
     await pages[0].goto('/couple/invite')
 
     const clients = users.map(() =>
@@ -164,7 +245,20 @@ test('four independent users bind two couples and unbinding revokes access', asy
       .eq('id', b.data[0].id)
     if (cross.error) throw cross.error
     expect(cross.data).toHaveLength(0)
+    const permissionA1 = await clients[0].rpc('can_perform_couple_action', {
+      action: 'mission.create',
+    })
+    const permissionA2 = await clients[1].rpc('can_perform_couple_action', {
+      action: 'mission.create',
+    })
+    const permissionB1 = await clients[2].rpc('can_perform_couple_action', {
+      action: 'mission.create',
+    })
+    expect(permissionA1.data).toBe(false)
+    expect(permissionA2.data).toBe(true)
+    expect(permissionB1.data).toBe(false)
 
+    await pages[1].goto('/couple/invite')
     await pages[1].getByRole('button', { name: '解除绑定' }).click()
     await pages[1].getByRole('button', { name: '确认解除' }).click()
     await expect(
@@ -179,7 +273,10 @@ test('four independent users bind two couples and unbinding revokes access', asy
       .eq('id', a.data[0].id)
     if (former.error) throw former.error
     expect(former.data).toHaveLength(0)
-    await expect(pages[2].getByText('伴侣：Partner 4')).toBeVisible()
+    await pages[2].goto('/couple/invite')
+    await expect(
+      pages[2].getByRole('heading', { name: '伴侣：Partner 4' }),
+    ).toBeVisible()
     await pages[1].getByLabel('输入伴侣的邀请码').fill(usedCode)
     await pages[1].getByRole('button', { name: '查看邀请' }).click()
     await expect(pages[1].getByRole('alert')).toContainText('邀请无效')

@@ -14,6 +14,64 @@ const coupleSchema = z.object({
   partner_name: z.string().nullable(),
   created_at: z.string(),
 })
+const coupleRecordSchema = z.object({
+  id: z.string().uuid(),
+  first_user: z.string().uuid(),
+  second_user: z.string().uuid(),
+  couple_name: z.string(),
+  relationship_start_date: z.string().nullable(),
+  anniversary_date: z.string().nullable(),
+  shared_theme: z.enum(['rose', 'ocean', 'lavender', 'system']),
+  active_modes: z.array(z.string()),
+  permission_lead: z.string().uuid().nullable(),
+  custom_mode_name: z.string().nullable(),
+})
+const settingsSchema = z.object({
+  couple_id: z.string().uuid(),
+  couple_name: z.string(),
+  relationship_start_date: z.string().nullable(),
+  anniversary_date: z.string().nullable(),
+  shared_theme: z.enum(['rose', 'ocean', 'lavender', 'system']),
+  nickname_for_partner: z.string().nullable(),
+  role_label: z.string().nullable(),
+})
+const proposalSchema = z.object({
+  id: z.string().uuid(),
+  proposed_by_me: z.boolean(),
+  proposer_name: z.string().nullable(),
+  modes: z.array(z.string()),
+  permission_lead_is_me: z.boolean(),
+  custom_mode_name: z.string().nullable(),
+  state: z.enum([
+    'pending',
+    'accepted',
+    'rejected',
+    'cancelled',
+    'expired',
+    'superseded',
+  ]),
+  expires_at: z.string(),
+})
+const gameStateSchema = z.object({
+  my_paused: z.boolean(),
+  partner_paused: z.boolean(),
+  game_paused: z.boolean(),
+  pause_reason: z.string().nullable(),
+  pending_resume_id: z.string().uuid().nullable(),
+  resume_proposed_by_me: z.boolean().nullable(),
+  resume_expires_at: z.string().nullable(),
+})
+const resumeProposalSchema = z.object({
+  id: z.string().uuid(),
+  proposed_by_me: z.boolean(),
+  state: z.enum(['pending', 'accepted', 'rejected', 'cancelled', 'expired']),
+  expires_at: z.string(),
+})
+const eventSchema = z.object({
+  event_type: z.string(),
+  actor_name: z.string(),
+  created_at: z.string(),
+})
 
 const previewSchema = z.object({
   status: z.enum([
@@ -43,12 +101,70 @@ export async function loadCoupleState(client: SupabaseClient, userId: string) {
   if (profile.error) throw profile.error
   if (invitations.error) throw invitations.error
   if (couple.error) throw couple.error
+  const currentCouple =
+    z.array(coupleSchema).max(1).parse(couple.data)[0] ?? null
+  if (!currentCouple) {
+    return {
+      displayName: profile.data?.display_name,
+      invitations: z.array(invitationSchema).parse(invitations.data),
+      couple: null,
+      settings: null,
+      modes: [],
+      game: null,
+      resumes: [],
+      activity: [],
+    }
+  }
+  const [settings, coupleRow, proposals, game, resumes, activity] =
+    await Promise.all([
+      client.rpc('get_couple_settings'),
+      client
+        .from('couples')
+        .select(
+          'id,first_user,second_user,couple_name,relationship_start_date,anniversary_date,shared_theme,active_modes,permission_lead,custom_mode_name',
+        )
+        .eq('id', currentCouple.id)
+        .returns<z.infer<typeof coupleRecordSchema>[]>(),
+      client.rpc('my_mode_proposals'),
+      client.rpc('my_couple_game_state'),
+      client.rpc('my_couple_resume_proposals'),
+      client.rpc('my_couple_activity'),
+    ])
+  for (const result of [
+    settings,
+    coupleRow,
+    proposals,
+    game,
+    resumes,
+    activity,
+  ]) {
+    if (result.error) throw result.error
+  }
+  const coupleData = z.array(coupleRecordSchema).max(1).parse(coupleRow.data)[0]
+  if (!coupleData) throw new Error('Active couple row is unavailable')
   return {
     displayName: profile.data?.display_name,
     invitations: z.array(invitationSchema).parse(invitations.data),
-    couple: z.array(coupleSchema).max(1).parse(couple.data)[0] ?? null,
+    couple: {
+      ...currentCouple,
+      ...coupleData,
+      partner_user_id:
+        coupleData.first_user === userId
+          ? coupleData.second_user
+          : coupleData.first_user,
+    },
+    settings: z.array(settingsSchema).max(1).parse(settings.data)[0] ?? null,
+    modes: z.array(proposalSchema).parse(proposals.data),
+    game: z.array(gameStateSchema).max(1).parse(game.data)[0] ?? null,
+    resumes: z.array(resumeProposalSchema).parse(resumes.data),
+    activity: z.array(eventSchema).parse(activity.data),
   }
 }
+
+export type CoupleState = Awaited<ReturnType<typeof loadCoupleState>>
+export type CoupleModeProposal = z.infer<typeof proposalSchema>
+export type ResumeProposal = z.infer<typeof resumeProposalSchema>
+export type CoupleSettings = z.infer<typeof settingsSchema>
 
 export async function previewInvitation(client: SupabaseClient, token: string) {
   const { data, error } = await client.rpc('preview_couple_invitation', {
@@ -95,5 +211,84 @@ export async function invitationAction(
 
 export async function unbindCouple(client: SupabaseClient) {
   const { error } = await client.rpc('unbind_couple')
+  if (error) throw error
+}
+
+export async function saveCoupleSettings(
+  client: SupabaseClient,
+  values: Omit<CoupleSettings, 'couple_id'>,
+) {
+  const { error } = await client.rpc('update_couple_settings', {
+    new_couple_name: values.couple_name,
+    new_relationship_start_date: values.relationship_start_date,
+    new_anniversary_date: values.anniversary_date,
+    new_shared_theme: values.shared_theme,
+    new_nickname_for_partner: values.nickname_for_partner,
+    new_role_label: values.role_label,
+  })
+  if (error) throw error
+}
+
+export async function proposeModes(
+  client: SupabaseClient,
+  modes: string[],
+  permissionLead: string | null,
+  customModeName: string | null,
+) {
+  const { data, error } = await client.rpc('propose_couple_modes', {
+    new_modes: modes,
+    new_permission_lead: permissionLead,
+    new_custom_mode_name: customModeName,
+  })
+  if (error) throw error
+  return z.string().uuid().parse(data)
+}
+
+export async function decideMode(
+  client: SupabaseClient,
+  id: string,
+  approve: boolean,
+) {
+  const { error } = await client.rpc('decide_couple_modes', {
+    proposal_id: id,
+    approve,
+  })
+  if (error) throw error
+}
+
+export async function cancelModeProposal(client: SupabaseClient, id: string) {
+  const { error } = await client.rpc('cancel_couple_mode_proposal', {
+    proposal_id: id,
+  })
+  if (error) throw error
+}
+
+export async function pauseGame(client: SupabaseClient, reason: string | null) {
+  const { error } = await client.rpc('pause_couple_game', { reason })
+  if (error) throw error
+}
+
+export async function proposeResume(client: SupabaseClient) {
+  const { data, error } = await client.rpc('propose_couple_game_resume')
+  if (error) throw error
+  return z.string().uuid().parse(data)
+}
+
+export async function decideResume(
+  client: SupabaseClient,
+  id: string,
+  approve: boolean,
+) {
+  const { error } = await client.rpc('decide_couple_game_resume', {
+    proposal_id: id,
+    approve,
+  })
+  if (error) throw error
+}
+
+export async function cancelResume(client: SupabaseClient, id: string) {
+  const { error } = await client.rpc('cancel_couple_game_resume', {
+    proposal_id: id,
+  })
   if (error) throw error
 }

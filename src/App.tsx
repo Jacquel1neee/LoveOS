@@ -9,6 +9,8 @@ import { AuthProvider } from './features/auth/AuthProvider'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { AccountPage, AuthPage } from './pages/AuthPage'
 import { CouplePage } from './pages/CouplePage'
+import { CoupleSettingsPage } from './pages/CoupleSettingsPage'
+import { CoupleModesPage } from './pages/CoupleModesPage'
 
 function App() {
   return (
@@ -22,6 +24,8 @@ function App() {
             <Route path="repair" element={<RepairPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="couple/invite" element={<CouplePage />} />
+            <Route path="couple/settings" element={<CoupleSettingsPage />} />
+            <Route path="couple/modes" element={<CoupleModesPage />} />
             <Route
               path="account/sign-in"
               element={<AuthPage kind="signIn" />}

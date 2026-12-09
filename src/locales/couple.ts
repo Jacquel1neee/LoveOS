@@ -36,7 +36,7 @@ export const coupleResources = {
     partner: '伴侣：{{name}}',
     mine: '你的显示名称：{{name}}',
     connectedSince: '连接时间：{{date}}',
-    unavailable: '共同设置和关系模式尚未开放。',
+    unavailable: '可通过上方入口管理共同设置和关系模式。',
     leave: '解除绑定',
     leaveConfirm: '确定解除绑定？任一方都可以离开。',
     leaveAction: '确认解除',
@@ -84,7 +84,7 @@ export const coupleResources = {
     mine: 'Your display name: {{name}}',
     connectedSince: 'Connected since: {{date}}',
     unavailable:
-      'Shared settings and relationship modes are not available yet.',
+      'Manage shared settings and relationship modes using the links above.',
     leave: 'Unbind',
     leaveConfirm: 'Unbind this relationship? Either person can leave.',
     leaveAction: 'Confirm unbinding',
@@ -129,7 +129,7 @@ export const coupleResources = {
     partner: '伴侶：{{name}}',
     mine: '你的顯示名稱：{{name}}',
     connectedSince: '連結時間：{{date}}',
-    unavailable: '共同設定和關係模式尚未開放。',
+    unavailable: '可透過上方入口管理共同設定和關係模式。',
     leave: '解除連結',
     leaveConfirm: '確定解除連結？任何一方都可以離開。',
     leaveAction: '確認解除',
@@ -176,7 +176,8 @@ export const coupleResources = {
     partner: 'Pasangan: {{name}}',
     mine: 'Nama paparan anda: {{name}}',
     connectedSince: 'Dihubungkan sejak: {{date}}',
-    unavailable: 'Tetapan bersama dan mod hubungan belum tersedia.',
+    unavailable:
+      'Urus tetapan bersama dan mod hubungan melalui pautan di atas.',
     leave: 'Nyahikat',
     leaveConfirm:
       'Nyahikat hubungan ini? Kedua-dua pihak boleh meninggalkan hubungan.',

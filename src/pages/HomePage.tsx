@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import { useCouple } from '../features/couple/useCouple'
+import {
+  daysTogether,
+  nextAnniversary,
+} from '../features/couple/relationshipDates'
 
 export function HomePage() {
   const { t } = useTranslation()
@@ -120,18 +124,67 @@ function CoupleSummary() {
   if (query.isError) return <p role="alert">{t('couple.error')}</p>
   if (!query.data?.couple) return null
   const { couple, displayName } = query.data
-  const connected = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-    dateStyle: 'medium',
-  }).format(new Date(couple.created_at))
+  const { settings, game } = query.data
+  const partnerName =
+    settings?.nickname_for_partner || couple.partner_name || '—'
+  const days = daysTogether(couple.relationship_start_date)
+  const anniversary = nextAnniversary(
+    settings?.anniversary_date ?? couple.relationship_start_date,
+  )
+  const formatDate = (value: string) =>
+    new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+      dateStyle: 'medium',
+    }).format(new Date(`${value}T00:00:00`))
   return (
     <section className="settings-card couple-card">
-      <h2>{t('couple.bound')}</h2>
+      <h2>{couple.couple_name}</h2>
       <p>{t('couple.mine', { name: displayName ?? '—' })}</p>
-      <p>{t('couple.partner', { name: couple.partner_name ?? '—' })}</p>
-      <p>{t('couple.connectedSince', { date: connected })}</p>
+      <p>{t('couple.partner', { name: partnerName })}</p>
+      {days === null ? (
+        <p>{t('coupleModes.startDate')}</p>
+      ) : (
+        <p>{t('coupleModes.daysTogether', { days })}</p>
+      )}
+      {anniversary ? (
+        <p>
+          {t('coupleModes.anniversary', {
+            date: formatDate(anniversary.date),
+            days: anniversary.days,
+          })}
+        </p>
+      ) : (
+        <p>{t('coupleModes.noAnniversary')}</p>
+      )}
+      <ModeBadges modes={couple.active_modes} />
+      {game?.game_paused && <p>{t('coupleModes.gamePaused')}</p>}
+      <div className="couple-dashboard-links">
+        <Link className="text-link" to="/couple/settings">
+          {t('coupleModes.settings')}
+        </Link>
+        <Link className="text-link" to="/couple/modes">
+          {t('coupleModes.modes')}
+        </Link>
+      </div>
       <Link className="text-link" to="/couple/invite">
         {t('couple.open')} <ArrowUpRight size={15} />
       </Link>
     </section>
+  )
+}
+
+function ModeBadges({ modes }: { modes: string[] }) {
+  const { t } = useTranslation()
+  return (
+    <div className="mode-badges">
+      {modes.length ? (
+        modes.map((mode) => (
+          <span className="phase-pill" key={mode}>
+            {t(`coupleModes.${mode}.name`)}
+          </span>
+        ))
+      ) : (
+        <span>{t('coupleModes.none')}</span>
+      )}
+    </div>
   )
 }

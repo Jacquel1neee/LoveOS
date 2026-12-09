@@ -173,9 +173,23 @@ function CoupleWorkspace({ client }: { client: SupabaseClient }) {
       {message && <p role="status">{message}</p>}
       {state.couple ? (
         <div className="settings-card couple-card">
+          <h2>{state.couple.couple_name}</h2>
           <h2>
-            {t('couple.partner', { name: state.couple.partner_name ?? '—' })}
+            {t('couple.partner', {
+              name:
+                state.settings?.nickname_for_partner ||
+                state.couple.partner_name ||
+                '—',
+            })}
           </h2>
+          <div className="couple-dashboard-links">
+            <Link className="text-link" to="/couple/settings">
+              {t('coupleModes.settings')}
+            </Link>
+            <Link className="text-link" to="/couple/modes">
+              {t('coupleModes.modes')}
+            </Link>
+          </div>
           <p>{t('couple.unavailable')}</p>
           {!leaving ? (
             <button
