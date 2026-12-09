@@ -201,6 +201,8 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await pages[1].goto('/missions')
     await pages[1].getByRole('button', { name: '创建任务' }).click()
     await pages[1].getByLabel('任务名称').fill('Prepare breakfast')
+    await pages[1].getByLabel('基础奖励点数').fill('100')
+    await pages[1].getByLabel('最高额外奖励点数').fill('50')
     await pages[1]
       .getByLabel('完成清单')
       .fill('Confirm dietary preferences first.')
@@ -232,6 +234,7 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await pages[1].reload()
     await pages[1].getByLabel('质量 · 60%').fill('90')
     await pages[1].getByLabel('投入程度 · 40%').fill('100')
+    await pages[1].getByLabel('额外奖励点数').fill('30')
     await pages[1].getByRole('button', { name: '认可并评分' }).click()
     await expect(pages[1].getByText('已审核', { exact: true })).toBeVisible()
     await pages[1].getByRole('button', { name: '标记已完成' }).click()
@@ -241,6 +244,63 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await expect(
       pages[1].getByRole('heading', { name: '任务记录' }),
     ).toBeVisible()
+    await pages[0].goto('/wallet')
+    await expect(
+      pages[0].getByRole('heading', { name: 'Love 钱包' }),
+    ).toBeVisible()
+    await expect(pages[0].locator('.wallet-balance').first()).toHaveText('130 LC')
+    await expect(
+      pages[0].locator('.wallet-transaction-list').getByText('任务奖励'),
+    ).toBeVisible()
+    await pages[0].reload()
+    await expect(pages[0].locator('.wallet-balance').first()).toHaveText('130 LC')
+
+    await pages[0].locator('.wallet-action-card').first().locator('input[type="number"]').fill('25')
+    await pages[0].locator('.wallet-action-card').first().getByRole('button', { name: '赠送给伴侣' }).click()
+    await pages[0].locator('.wallet-confirm-dialog').getByRole('button', { name: '确认' }).click()
+    await expect(pages[0].locator('.wallet-balance').first()).toHaveText('105 LC')
+    await pages[1].goto('/wallet')
+    await expect(pages[1].locator('.wallet-balance').first()).toHaveText('25 LC')
+    await expect(
+      pages[1].locator('.wallet-transaction-list').getByText('收到伴侣赠送'),
+    ).toBeVisible()
+
+    await pages[0].locator('.wallet-action-card').nth(1).locator('input[type="number"]').fill('15')
+    await pages[0].locator('.wallet-action-card').nth(1).getByRole('button', { name: '存入共同钱包' }).click()
+    await pages[0].locator('.wallet-confirm-dialog').getByRole('button', { name: '确认' }).click()
+    await expect(pages[0].locator('.wallet-balance').nth(1)).toHaveText('15 LC')
+    await pages[1].reload()
+    await expect(pages[1].locator('.wallet-balance').nth(1)).toHaveText('15 LC')
+
+    await pages[0].locator('.wallet-action-card').first().locator('input[type="number"]').fill('200')
+    await pages[0].locator('.wallet-action-card').first().getByRole('button', { name: '赠送给伴侣' }).click()
+    await pages[0].locator('.wallet-confirm-dialog').getByRole('button', { name: '确认' }).click()
+    await expect(pages[0].getByRole('alert')).toHaveText('可用余额不足。')
+    await expect(pages[0].locator('.wallet-balance').first()).toHaveText('90 LC')
+    await expect(pages[1].locator('.wallet-balance').nth(1)).toHaveText('15 LC')
+
+    const clients = users.map(() =>
+      createClient(localUrl, localKeys.anon, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      }),
+    )
+    for (let index = 0; index < 4; index++) {
+      const { error } = await clients[index].auth.signInWithPassword({
+        email: users[index].email,
+        password,
+      })
+      if (error) throw error
+    }
+    const a = await clients[0].rpc('my_couple')
+    const b = await clients[2].rpc('my_couple')
+    if (a.error || b.error) throw a.error ?? b.error
+    const crossCoupleWallet = await clients[0]
+      .from('wallet_transactions')
+      .select('id')
+      .eq('couple_id', b.data[0].id)
+    if (crossCoupleWallet.error) throw crossCoupleWallet.error
+    expect(crossCoupleWallet.data).toHaveLength(0)
+
     await pages[0].goto('/couple/modes')
     await pages[1].goto('/couple/modes')
 
@@ -276,21 +336,6 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await expect(pages[0].getByText('伴侣：My Rose')).toBeVisible()
     await pages[0].goto('/couple/invite')
 
-    const clients = users.map(() =>
-      createClient(localUrl, localKeys.anon, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      }),
-    )
-    for (let index = 0; index < 4; index++) {
-      const { error } = await clients[index].auth.signInWithPassword({
-        email: users[index].email,
-        password,
-      })
-      if (error) throw error
-    }
-    const a = await clients[0].rpc('my_couple')
-    const b = await clients[2].rpc('my_couple')
-    if (a.error || b.error) throw a.error ?? b.error
     expect(a.data).toHaveLength(1)
     expect(b.data).toHaveLength(1)
     const cross = await clients[0]
@@ -339,6 +384,15 @@ test('four independent users bind two couples and unbinding revokes access', asy
       .eq('id', missionId)
     if (formerMission.error) throw formerMission.error
     expect(formerMission.data).toHaveLength(0)
+    const formerWalletTransactions = await clients[0]
+      .from('wallet_transactions')
+      .select('id')
+      .eq('couple_id', a.data[0].id)
+    if (formerWalletTransactions.error) throw formerWalletTransactions.error
+    expect(formerWalletTransactions.data).toHaveLength(0)
+    const formerWalletOverview = await clients[0].rpc('get_wallet_overview')
+    if (formerWalletOverview.error) throw formerWalletOverview.error
+    expect(formerWalletOverview.data).toHaveLength(0)
     await pages[2].goto('/couple/invite')
     await expect(
       pages[2].getByRole('heading', { name: '伴侣：Partner 4' }),

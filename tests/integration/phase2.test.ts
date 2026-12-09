@@ -66,6 +66,7 @@ it('verifies email and isolates two independently authenticated couples', async 
   const clients: SupabaseClient[] = []
   const users: string[] = []
   const errors: unknown[] = []
+  let missionId: string | null = null
 
   try {
     for (let index = 0; index < 4; index++) {
@@ -137,12 +138,122 @@ it('verifies email and isolates two independently authenticated couples', async 
           .eq('user_id', users[0]),
       ),
     ).toHaveLength(0)
+
+    const modeProposal = requireSuccess(
+      await clients[0].rpc('propose_couple_modes', {
+        new_modes: ['mission'],
+        new_permission_lead: null,
+        new_custom_mode_name: null,
+      }),
+    )
+    requireSuccess(
+      await clients[1].rpc('decide_couple_modes', {
+        proposal_id: modeProposal,
+        approve: true,
+      }),
+    )
+    const today = new Date().toISOString().slice(0, 10)
+    const due = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
+    missionId = requireSuccess(
+      await clients[0].rpc('create_mission_task', {
+        p_assigned_user: users[1],
+        p_title: 'Concurrency reward fixture',
+        p_description: '',
+        p_category: 'one_time',
+        p_difficulty: 'normal',
+        p_custom_difficulty: null,
+        p_priority: 'normal',
+        p_starts_on: today,
+        p_due_on: due,
+        p_base_reward: 100,
+        p_bonus_reward: 0,
+        p_completion_requirements: '',
+        p_checklist: [],
+        p_rating_criteria: [{ key: 'quality', label: 'Quality', weight: 100 }],
+      }),
+    )
+    const taskAction = (client: SupabaseClient, action: string, payload = {}) =>
+      client.rpc('transition_mission_task', {
+        p_task_id: missionId,
+        p_action: action,
+        p_payload: payload,
+      })
+    requireSuccess(await taskAction(clients[0], 'publish'))
+    requireSuccess(await taskAction(clients[1], 'accept'))
+    requireSuccess(await taskAction(clients[1], 'start'))
+    requireSuccess(await taskAction(clients[1], 'submit', { notes: 'Done' }))
+    requireSuccess(
+      await taskAction(clients[0], 'review', {
+        decision: 'approve',
+        scores: { quality: 100 },
+        bonus_awarded: 0,
+      }),
+    )
+    requireSuccess(await taskAction(clients[0], 'complete'))
+    const concurrentTransfers = await Promise.all([
+      clients[1].rpc('contribute_to_shared_wallet', {
+        p_amount: 60,
+        p_message: null,
+        p_idempotency_key: randomUUID(),
+      }),
+      clients[1].rpc('contribute_to_shared_wallet', {
+        p_amount: 60,
+        p_message: null,
+        p_idempotency_key: randomUUID(),
+      }),
+    ])
+    expect(concurrentTransfers.filter((result) => !result.error)).toHaveLength(1)
+    expect(
+      concurrentTransfers.find((result) => result.error)?.error?.message,
+    ).toContain('insufficient funds')
+    const walletOverview = requireSuccess(
+      await clients[1].rpc('get_wallet_overview'),
+    )
+    expect(
+      walletOverview.find((wallet) => wallet.wallet_type === 'personal')
+        ?.available_balance,
+    ).toBe(40)
+    expect(
+      walletOverview.find((wallet) => wallet.wallet_type === 'shared')
+        ?.available_balance,
+    ).toBe(60)
+    expect(
+      requireSuccess(
+        await clients[1]
+          .from('wallet_transactions')
+          .select('id')
+          .eq('transaction_type', 'shared_contribution_out'),
+      ),
+    ).toHaveLength(1)
+
+    const crossCoupleWallet = requireSuccess(
+      await clients[0]
+        .from('wallet_transactions')
+        .select('id')
+        .eq('couple_id', coupleB[0].id),
+    )
+    expect(crossCoupleWallet).toHaveLength(0)
+    const { error: missionDeleteError } = await admin
+      .from('mission_tasks')
+      .delete()
+      .eq('id', missionId)
+    if (missionDeleteError) throw missionDeleteError
+    missionId = null
+
     requireSuccess(await clients[1].rpc('unbind_couple'))
     expect(
       requireSuccess(await clients[0].from('couples').select('id')),
     ).toHaveLength(0)
     expect(
       requireSuccess(await clients[1].from('couples').select('id')),
+    ).toHaveLength(0)
+    expect(
+      requireSuccess(
+        await clients[0].from('wallet_transactions').select('id'),
+      ),
+    ).toHaveLength(0)
+    expect(
+      requireSuccess(await clients[0].rpc('get_wallet_overview')),
     ).toHaveLength(0)
     expect(
       requireSuccess(await clients[2].from('couples').select('id')),
@@ -201,6 +312,13 @@ it('verifies email and isolates two independently authenticated couples', async 
   } finally {
     for (const client of clients) {
       const { error } = await client.auth.signOut()
+      if (error) errors.push(error)
+    }
+    if (missionId) {
+      const { error } = await admin
+        .from('mission_tasks')
+        .delete()
+        .eq('id', missionId)
       if (error) errors.push(error)
     }
     for (const id of users) {

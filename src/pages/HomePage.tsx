@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import { useCouple } from '../features/couple/useCouple'
+import { WalletSummary } from '../features/wallet/WalletSummary'
 import {
   daysTogether,
   nextAnniversary,
@@ -31,6 +32,7 @@ export function HomePage() {
       </section>
 
       {session && <CoupleSummary />}
+      <WalletSummary />
 
       <section className="hero-card">
         <div className="hero-copy">
@@ -110,9 +112,14 @@ export function HomePage() {
         </Link>
       )}
       {client && session && (
-        <Link className="text-link" to="/couple/invite">
-          {t('couple.open')} <ArrowUpRight size={15} />
-        </Link>
+        <>
+          <Link className="text-link" to="/couple/invite">
+            {t('couple.open')} <ArrowUpRight size={15} />
+          </Link>
+          <Link className="text-link" to="/wallet">
+            {t('wallet.title')} <ArrowUpRight size={15} />
+          </Link>
+        </>
       )}
     </div>
   )

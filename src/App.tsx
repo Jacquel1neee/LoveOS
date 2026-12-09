@@ -1,8 +1,9 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { AppLayout } from './layouts/AppLayout'
 import { ConnectPage } from './pages/ConnectPage'
 import { HomePage } from './pages/HomePage'
-import { MissionsPage } from './pages/MissionsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RepairPage } from './pages/RepairPage'
 import { AuthProvider } from './features/auth/AuthProvider'
@@ -11,7 +12,22 @@ import { AccountPage, AuthPage } from './pages/AuthPage'
 import { CouplePage } from './pages/CouplePage'
 import { CoupleSettingsPage } from './pages/CoupleSettingsPage'
 import { CoupleModesPage } from './pages/CoupleModesPage'
-import { MissionDetailPage } from './pages/MissionDetailPage'
+
+const MissionsPage = lazy(() =>
+  import('./pages/MissionsPage').then((module) => ({
+    default: module.MissionsPage,
+  })),
+)
+const MissionDetailPage = lazy(() =>
+  import('./pages/MissionDetailPage').then((module) => ({
+    default: module.MissionDetailPage,
+  })),
+)
+const WalletPage = lazy(() =>
+  import('./pages/WalletPage').then((module) => ({
+    default: module.WalletPage,
+  })),
+)
 
 function App() {
   return (
@@ -20,8 +36,18 @@ function App() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<HomePage />} />
-            <Route path="missions" element={<MissionsPage />} />
-            <Route path="missions/:missionId" element={<MissionDetailPage />} />
+            <Route
+              path="missions"
+              element={<RouteContent><MissionsPage /></RouteContent>}
+            />
+            <Route
+              path="missions/:missionId"
+              element={<RouteContent><MissionDetailPage /></RouteContent>}
+            />
+            <Route
+              path="wallet"
+              element={<RouteContent><WalletPage /></RouteContent>}
+            />
             <Route path="connect" element={<ConnectPage />} />
             <Route path="repair" element={<RepairPage />} />
             <Route path="profile" element={<ProfilePage />} />
@@ -54,3 +80,12 @@ function App() {
 }
 
 export default App
+
+function RouteContent({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <Suspense fallback={<p role="status">{t('auth.loading')}</p>}>
+      {children}
+    </Suspense>
+  )
+}

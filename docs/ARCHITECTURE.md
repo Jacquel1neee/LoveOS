@@ -13,7 +13,7 @@ React + TypeScript + Vite PWA client; Supabase Auth/PostgreSQL/Realtime/Storage;
 - `src/locales/`: i18next resources.
 - `src/stores/`: transient client preferences only.
 - `src/config/`: cross-route navigation metadata.
-- `supabase/`: local configuration, Phase 2 and Phase 3A migrations, and database security tests. The local development app connects to Supabase Auth and authorized Postgres RPCs; no hosted backend is connected.
+- `supabase/`: local configuration, Phase 2 and Phase 3A/3B migrations, and database security tests. The local development app connects to Supabase Auth and authorized Postgres RPCs; no hosted backend is connected.
 - `workers/` is not initialized; no hosted backend is connected.
 
 The frontend must not be treated as an authority for balances, consent, couple membership, or other security-sensitive state. Backend-backed feature work must define authorization boundaries and tests before release.
@@ -28,4 +28,6 @@ The local authentication UI is restricted to Vite development mode with a loopba
 
 The local-only couple UI polls authorized RPCs for invitation/binding status, shared settings, active modes, approval proposals, per-member pause/resume, and activity history. Couple-wide settings are updated through a verified-member RPC; member-specific nickname/title fields are stored separately and only returned to that member. Mode changes require the other member's approval. Pause state is per member, resume requires partner approval, and a server-side capability RPC fails closed and blocks disallowed game actions while either member is paused.
 
-Phase 3A adds an independently testable mission feature under `src/features/missions/`, with route views in `src/pages/` and translations in `src/locales/`. RLS scopes reads to active couple membership; clients cannot write mission tables directly. Verified-account security-definer RPCs validate task roles, active modes, permission-lead restrictions, transitions, and scores. The local vertical slice does not implement wallet posting, file uploads, recurrence jobs, realtime updates, hosted services, or native adapters. See `MISSION_SYSTEM.md`; hosted grants and release behavior remain unverified.
+Phase 3A adds an independently testable mission feature under `src/features/missions/`, with route views in `src/pages/` and translations in `src/locales/`. RLS scopes reads to active couple membership; clients cannot write mission tables directly. Verified-account security-definer RPCs validate task roles, active modes, permission-lead restrictions, transitions, and scores. The local mission slice does not implement file uploads, recurrence jobs, realtime updates, hosted services, or native adapters. See `MISSION_SYSTEM.md`; hosted grants and release behavior remain unverified.
+
+Phase 3B adds `src/features/wallet/`, the `/wallet` route, and localized home balance summaries. Wallet balances are read from the database, never browser storage. Authenticated clients can only read RLS-authorized wallet/ledger rows; gifts and shared contributions use verified RPCs, while mission completion credits the assigned member's personal wallet in the same database transaction. Wallet functionality is local-only and does not include marketplace, reservation, redemption, or real-money features. See `WALLET_SYSTEM.md`; hosted grants and release behavior remain unverified.

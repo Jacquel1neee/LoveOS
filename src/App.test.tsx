@@ -5,13 +5,30 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from './App'
 import i18n from './locales/i18n'
 import { usePreferencesStore } from './stores/preferences'
 
+const queryClients: QueryClient[] = []
+
+function renderApp() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { gcTime: 0, retry: false } },
+  })
+  queryClients.push(queryClient)
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>,
+  )
+}
+
 afterEach(() => {
   cleanup()
+  queryClients.forEach((queryClient) => queryClient.clear())
+  queryClients.length = 0
   usePreferencesStore.setState({ theme: 'system' })
   document.documentElement.dataset.theme = 'light'
   void i18n.changeLanguage('zh-CN')
@@ -20,11 +37,12 @@ afterEach(() => {
 
 describe('LoveOS application shell', () => {
   it('navigates between the five primary sections', async () => {
-    render(<App />)
+    renderApp()
 
     fireEvent.click(screen.getAllByRole('link', { name: '任务' })[0])
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
+    expect(await screen.findByRole('heading', { name: '共同任务' })).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent(
       '本地认证服务尚未配置或不可用。',
     )
     expect(
@@ -34,8 +52,20 @@ describe('LoveOS application shell', () => {
     ).toHaveLength(5)
   })
 
+  it('shows the wallet route with an explicit backend-unavailable state', async () => {
+    window.history.replaceState({}, '', '/wallet')
+    renderApp()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Love 钱包' }),
+    ).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '本地认证服务尚未配置或不可用。',
+    )
+  })
+
   it('applies the selected appearance', () => {
-    render(<App />)
+    renderApp()
     fireEvent.click(screen.getAllByRole('link', { name: '我的' })[0])
     fireEvent.click(screen.getByRole('button', { name: '深色' }))
 
@@ -47,7 +77,7 @@ describe('LoveOS application shell', () => {
   })
 
   it('changes the interface language', async () => {
-    render(<App />)
+    renderApp()
     fireEvent.click(screen.getByRole('button', { name: '简' }))
     fireEvent.click(screen.getByRole('option', { name: 'English' }))
 

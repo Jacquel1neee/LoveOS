@@ -830,6 +830,8 @@ Never allow the browser to directly update wallet balances.
 
 Virtual currencies cannot be purchased with real money in the initial version, cannot be withdrawn and have no cash conversion value.
 
+Phase 3B local implementation covers zero-balance personal/shared Love Coin wallets, an append-only signed transaction ledger, atomic mission reward and approved-bonus settlement, voluntary partner gifts, shared-wallet contributions, and paginated/filterable history. Daily check-ins, event awards, refunds, deductions, reversals, inventory integration, and redemptions remain future work; reservations remain zero until their workflow is implemented. Historical completed missions are not credited during wallet setup.
+
 ---
 
 # 14. LOVE MARKET — REWARD STORE
@@ -3084,11 +3086,11 @@ Implement through controlled phases.
 - Data isolation.
 - Security tests.
 
-Phase 2 shared settings distinguish couple-visible name, dates and theme from each member's private nickname and role label. Relationship mode changes require the other active member's approval; Adult Mode is unavailable and rejected server-side. Game participation can be paused independently by either member; resuming requires the other member's approval, and game capabilities remain disabled while either member is paused. Phase 3A now implements a local, server-authorized mission lifecycle, documented in `MISSION_SYSTEM.md`; rewards are configuration only and are not credited.
+Phase 2 shared settings distinguish couple-visible name, dates and theme from each member's private nickname and role label. Relationship mode changes require the other active member's approval; Adult Mode is unavailable and rejected server-side. Game participation can be paused independently by either member; resuming requires the other member's approval, and game capabilities remain disabled while either member is paused. Phase 3A implements the local server-authorized mission lifecycle. Phase 3B adds wallet and ledger settlement for eligible mission completions, plus voluntary gifts and shared contributions; see `MISSION_SYSTEM.md` and `WALLET_SYSTEM.md`. This remains local acceptance, not a hosted release.
 
 ## Phase 3 — Tasks and economy
 
-Phase 3A missions are locally implemented and validated. Wallet/ledger, reward credit, marketplace/vouchers, and external gift requests remain future work; do not report configured task points as a balance.
+Phase 3A missions and Phase 3B wallets/ledger are implemented and locally validated. Phase 3C marketplace/vouchers and 3D external gift-request records remain future work. Wallet and mission behavior is documented in `MISSION_SYSTEM.md` and `WALLET_SYSTEM.md`.
 
 - Task management.
 - Task lifecycle.

@@ -33,17 +33,17 @@ If either partner pauses game participation, new creation/accept/start/review ac
 
 The default criteria are Quality (60%) and Effort (40%). The database validates that scores match the configured criteria, computes the weighted score, and assigns a grade: SS (95+), S (90+), A (80+), B (70+), C (60+), otherwise D. The creator may request a revision instead of approving.
 
-Base and bonus reward values are configuration only. No wallet or ledger exists in this phase; no Love Coins are credited, debited, or represented as a balance. Wallet and atomic reward posting are Phase 3B and must not be implied by these fields.
+Base and bonus reward values are configured on each task. When an approved review is followed by the creator completing the task, a database trigger credits the assignee's personal wallet with the configured base amount plus the approved bonus, in the same transaction as the completion. Each amount is capped at 10,000 LC, so a valid combined reward can be 20,000 LC. Reward and bonus are recorded as separate signed ledger entries; failed settlement rolls back the task completion. Existing tasks already completed before wallet support are not credited retroactively. See `WALLET_SYSTEM.md`.
 
 ## Deliberate limitations
 
 - Submissions are text-only. There is no attachment, camera, photo-library, voice, or file-upload flow.
 - There is no recurrence scheduler, reminder, push notification, or background expiration job.
 - Mission polling uses the existing query refresh pattern; this is not realtime delivery.
-- Reward values are not redeemable and do not update a wallet.
+- Love Coins have no cash value and cannot be purchased, withdrawn, or redeemed in this phase. Wallet reservations and marketplace redemption remain unimplemented.
 - A targeted read-only local security review found no confirmed vulnerabilities; concurrent duplicate completion, hosted Supabase, OAuth providers, production rate limits, physical-device behavior, and production security remain unverified.
-- Marketplace, vouchers, external gift requests, AI features, and native Capacitor packaging are outside Phase 3A.
+- Marketplace, vouchers, external gift requests, AI features, and native Capacitor packaging remain outside the completed 3A/3B slices.
 
 ## Validation evidence
 
-The local database suite covers creation, draft visibility, transitions, checklist requirements, weighted rating, revisions, disputes, extensions, pause restrictions, couple isolation, and access revocation after unbinding. The four-user Playwright flow covers creation through completion and refresh/history, role-limited creation, cross-couple read denial, and former-member access denial. See `TEST_PLAN.md` and `PROGRESS.md` for the latest executed command results.
+The local database suite covers creation, draft visibility, transitions, checklist requirements, weighted rating, revisions, disputes, extensions, pause restrictions, couple isolation, access revocation after unbinding, and atomic wallet settlement. The four-user Playwright flow covers creation through completion and refresh/history, reward credit, partner gifting, shared-wallet contribution, cross-couple denial, and former-member denial. See `TEST_PLAN.md`, `WALLET_SYSTEM.md`, and `PROGRESS.md` for the latest executed command results.

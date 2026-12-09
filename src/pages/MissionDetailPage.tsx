@@ -164,6 +164,10 @@ function MissionDetail({
     try {
       await transitionMission(client, task.id, action, payload)
       await queryClient.invalidateQueries({ queryKey: ['missions'] })
+      if (action === 'complete') {
+        await queryClient.invalidateQueries({ queryKey: ['wallet-overview'] })
+        await queryClient.invalidateQueries({ queryKey: ['wallet-transactions'] })
+      }
       return true
     } catch {
       setError(t('missions.error'))

@@ -26,7 +26,7 @@ export const missionResources = {
     dueLabel: '截止日期',
     rewardLabel: '基础奖励点数',
     bonusLabel: '最高额外奖励点数',
-    rewardNote: '仅显示已配置点数；奖励尚未入账，钱包功能仍在规划中。',
+    rewardNote: '任务审核并完成后，系统会按已配置的基础奖励和审核批准的额外奖励入账。',
     checklistLabel: '完成清单',
     checklistHint: '每行一项，最多 30 项；不需要清单时可留空。',
     requirementsLabel: '完成要求',
@@ -227,7 +227,7 @@ export const missionResources = {
     rewardLabel: 'Base reward points',
     bonusLabel: 'Maximum bonus points',
     rewardNote:
-      'These are configured points only. Rewards are not credited; the wallet is planned for a later phase.',
+      'After a mission is reviewed and completed, its configured base reward and approved bonus are credited to the wallet.',
     checklistLabel: 'Checklist',
     checklistHint:
       'One item per line, up to 30. Leave blank if no checklist is needed.',
@@ -429,7 +429,7 @@ export const missionResources = {
     dueLabel: '截止日期',
     rewardLabel: '基礎獎勵點數',
     bonusLabel: '最高額外獎勵點數',
-    rewardNote: '僅顯示已設定點數；獎勵尚未入帳，錢包功能仍在規劃中。',
+    rewardNote: '任務審核並完成後，系統會依已設定的基本獎勵和審核核准的額外獎勵入帳。',
     checklistLabel: '完成清單',
     checklistHint: '每行一項，最多 30 項；不需要清單時可留白。',
     requirementsLabel: '完成要求',
@@ -630,7 +630,7 @@ export const missionResources = {
     rewardLabel: 'Mata ganjaran asas',
     bonusLabel: 'Mata bonus maksimum',
     rewardNote:
-      'Ini hanya mata yang dikonfigurasi. Ganjaran belum dikreditkan; dompet dirancang untuk fasa akan datang.',
+      'Selepas misi disemak dan diselesaikan, ganjaran asas yang ditetapkan dan bonus yang diluluskan akan dikreditkan ke dompet.',
     checklistLabel: 'Senarai semak',
     checklistHint:
       'Satu item setiap baris, maksimum 30. Biarkan kosong jika tidak diperlukan.',
