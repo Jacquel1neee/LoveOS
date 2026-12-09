@@ -11,6 +11,7 @@ import { AccountPage, AuthPage } from './pages/AuthPage'
 import { CouplePage } from './pages/CouplePage'
 import { CoupleSettingsPage } from './pages/CoupleSettingsPage'
 import { CoupleModesPage } from './pages/CoupleModesPage'
+import { MissionDetailPage } from './pages/MissionDetailPage'
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <Route element={<AppLayout />}>
             <Route index element={<HomePage />} />
             <Route path="missions" element={<MissionsPage />} />
+            <Route path="missions/:missionId" element={<MissionDetailPage />} />
             <Route path="connect" element={<ConnectPage />} />
             <Route path="repair" element={<RepairPage />} />
             <Route path="profile" element={<ProfilePage />} />

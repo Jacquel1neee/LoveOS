@@ -24,9 +24,9 @@ describe('LoveOS application shell', () => {
 
     fireEvent.click(screen.getAllByRole('link', { name: '任务' })[0])
 
-    expect(
-      await screen.findByRole('heading', { name: '共同任务' }),
-    ).toBeVisible()
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      '本地认证服务尚未配置或不可用。',
+    )
     expect(
       screen
         .getAllByRole('navigation', { name: '主导航' })[0]

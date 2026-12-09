@@ -3084,9 +3084,11 @@ Implement through controlled phases.
 - Data isolation.
 - Security tests.
 
-Phase 2 shared settings distinguish couple-visible name, dates and theme from each member's private nickname and role label. Relationship mode changes require the other active member's approval; Adult Mode is unavailable and rejected server-side. Game participation can be paused independently by either member; resuming requires the other member's approval, and game capabilities remain disabled while either member is paused. These foundations do not implement Phase 3 missions, rewards or other game workflows.
+Phase 2 shared settings distinguish couple-visible name, dates and theme from each member's private nickname and role label. Relationship mode changes require the other active member's approval; Adult Mode is unavailable and rejected server-side. Game participation can be paused independently by either member; resuming requires the other member's approval, and game capabilities remain disabled while either member is paused. Phase 3A now implements a local, server-authorized mission lifecycle, documented in `MISSION_SYSTEM.md`; rewards are configuration only and are not credited.
 
 ## Phase 3 — Tasks and economy
+
+Phase 3A missions are locally implemented and validated. Wallet/ledger, reward credit, marketplace/vouchers, and external gift requests remain future work; do not report configured task points as a balance.
 
 - Task management.
 - Task lifecycle.

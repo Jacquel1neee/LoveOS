@@ -17,6 +17,12 @@ Shared settings are updated through verified-member RPCs; couple name, dates, an
 
 A targeted review of the local invitation RPCs and UI, followed by review of fragment handling and the home summary, reported no confirmed exploitable vulnerabilities. Signed-in pages remove the token fragment after reading it; a signed-out page retains the fragment while prompting for sign-in. Hosted privileges and deployment behavior have not been reviewed.
 
+Phase 3A mission records are couple-scoped and read through RLS. Direct authenticated table writes are revoked; verified-account RPCs validate creator/assignee roles, active mission/rpg mode, permission-lead authority, current task state, checklist completion, extension/dispute inputs, and rating scores. Ratings are calculated in the database. Couple pause blocks new work and review actions while still allowing submission of already-started work and permitted decline/cancel/expiry actions. Cross-couple isolation and former-member denial are covered locally; this does not establish hosted RLS or production security.
+
+A targeted read-only security review of the local Phase 3A mission changes found no confirmed vulnerabilities. It did not verify concurrent duplicate completion under simultaneous sessions, hosted Supabase grants/deployment, or a complete account-deletion and retention workflow; keep these as release gates.
+
+Task rewards are not credited because no wallet or ledger exists. There are no task attachment uploads or public task feeds. Unbinding removes active-member access but retains the rows. The account-deletion FK adjustment removes couples and mission rows by cascade when their couple is deleted; a user-facing deletion flow, retention policy, export, and hosted erasure guarantees remain outstanding.
+
 See `THREAT_MODEL.md` and the security test requirements in `PRODUCT_SPEC.md`.
 
 Future iOS/Android builds must use platform-appropriate secure session storage and validated OAuth callbacks; do not place a service-role key in any client. Feature availability is not authorization: enforce age, consent, region, membership, and compliance restrictions on the server, even when a UI is hidden. Recheck current store policies before distribution and do not conceal prohibited functionality.

@@ -80,6 +80,7 @@ test('four independent users bind two couples and unbinding revokes access', asy
   const contexts: BrowserContext[] = []
   const pages: Page[] = []
   const errors: unknown[] = []
+  let missionId: string
   try {
     for (let index = 0; index < 4; index++) {
       const email = `loveos-couple-${randomUUID()}@example.test`
@@ -190,6 +191,59 @@ test('four independent users bind two couples and unbinding revokes access', asy
       }),
     ).toBeVisible()
 
+    await pages[0].goto('/missions')
+    await expect(
+      pages[0].getByRole('heading', { name: '共同任务' }),
+    ).toBeVisible()
+    await expect(
+      pages[0].getByRole('button', { name: '创建任务' }),
+    ).toHaveCount(0)
+    await pages[1].goto('/missions')
+    await pages[1].getByRole('button', { name: '创建任务' }).click()
+    await pages[1].getByLabel('任务名称').fill('Prepare breakfast')
+    await pages[1]
+      .getByLabel('完成清单')
+      .fill('Confirm dietary preferences first.')
+    await pages[1].getByRole('button', { name: '保存草稿' }).click()
+    await expect(pages[1]).toHaveURL(/\/missions\/[0-9a-f-]+$/)
+    missionId = pages[1].url().split('/').at(-1) ?? ''
+    await expect(pages[1].getByText('草稿', { exact: true })).toBeVisible()
+    await pages[1].getByRole('button', { name: '发布任务' }).click()
+    await expect(pages[1].getByText('待接受', { exact: true })).toBeVisible()
+
+    await pages[0].goto('/missions')
+    await pages[0].getByRole('link', { name: '查看任务' }).click()
+    await pages[0].getByRole('button', { name: '接受任务' }).click()
+    await expect(pages[0].getByText('已接受', { exact: true })).toBeVisible()
+    await pages[0].getByRole('button', { name: '开始任务' }).click()
+    await expect(pages[0].getByText('进行中', { exact: true })).toBeVisible()
+    await pages[0].getByLabel('Confirm dietary preferences first.').check()
+    await pages[0].getByLabel('完成说明').fill('Breakfast is ready.')
+    await pages[0].getByRole('button', { name: '提交' }).click()
+    await expect(pages[0].getByText('待审核', { exact: true })).toBeVisible()
+
+    await pages[1].reload()
+    await pages[1].getByLabel('反馈').fill('Please add the agreed fruit.')
+    await pages[1].getByRole('button', { name: '要求修改' }).click()
+    await expect(pages[1].getByText('需要修改', { exact: true })).toBeVisible()
+    await pages[0].reload()
+    await pages[0].getByLabel('完成说明').fill('Added the agreed fruit.')
+    await pages[0].getByRole('button', { name: '重新提交' }).click()
+    await pages[1].reload()
+    await pages[1].getByLabel('质量 · 60%').fill('90')
+    await pages[1].getByLabel('投入程度 · 40%').fill('100')
+    await pages[1].getByRole('button', { name: '认可并评分' }).click()
+    await expect(pages[1].getByText('已审核', { exact: true })).toBeVisible()
+    await pages[1].getByRole('button', { name: '标记已完成' }).click()
+    await expect(pages[1].getByText('已完成', { exact: true })).toBeVisible()
+    await pages[1].reload()
+    await expect(pages[1].getByText('已完成', { exact: true })).toBeVisible()
+    await expect(
+      pages[1].getByRole('heading', { name: '任务记录' }),
+    ).toBeVisible()
+    await pages[0].goto('/couple/modes')
+    await pages[1].goto('/couple/modes')
+
     await pages[0]
       .locator('label')
       .filter({ hasText: 'RPG 情侣' })
@@ -257,6 +311,12 @@ test('four independent users bind two couples and unbinding revokes access', asy
     expect(permissionA1.data).toBe(false)
     expect(permissionA2.data).toBe(true)
     expect(permissionB1.data).toBe(false)
+    const isolatedMission = await clients[2]
+      .from('mission_tasks')
+      .select('id')
+      .eq('id', missionId)
+    if (isolatedMission.error) throw isolatedMission.error
+    expect(isolatedMission.data).toHaveLength(0)
 
     await pages[1].goto('/couple/invite')
     await pages[1].getByRole('button', { name: '解除绑定' }).click()
@@ -273,6 +333,12 @@ test('four independent users bind two couples and unbinding revokes access', asy
       .eq('id', a.data[0].id)
     if (former.error) throw former.error
     expect(former.data).toHaveLength(0)
+    const formerMission = await clients[0]
+      .from('mission_tasks')
+      .select('id')
+      .eq('id', missionId)
+    if (formerMission.error) throw formerMission.error
+    expect(formerMission.data).toHaveLength(0)
     await pages[2].goto('/couple/invite')
     await expect(
       pages[2].getByRole('heading', { name: '伴侣：Partner 4' }),
@@ -289,6 +355,13 @@ test('four independent users bind two couples and unbinding revokes access', asy
       } catch (error) {
         errors.push(error)
       }
+    }
+    if (missionId) {
+      const { error } = await admin
+        .from('mission_tasks')
+        .delete()
+        .eq('id', missionId)
+      if (error) errors.push(error)
     }
     for (const user of users) {
       const { error } = await admin.auth.admin.deleteUser(user.id)

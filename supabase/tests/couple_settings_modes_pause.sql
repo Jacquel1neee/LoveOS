@@ -105,7 +105,7 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000041
 select lives_ok($$select public.pause_couple_game('Taking a break')$$, 'member can pause own participation');
 select is((select game_paused from public.my_couple_game_state()), true, 'pause is reflected in personal state');
 select is((select pause_reason from public.my_couple_game_state()), 'Taking a break', 'pause reason is retained for its owner');
-select is(public.can_perform_couple_action('mission.submit'), false, 'pause blocks game permissions');
+select is(public.can_perform_couple_action('mission.submit'), true, 'pause does not block submitting already-started work');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000042', true);
 select throws_ok('select public.propose_couple_game_resume()', 'P0001', 'your participation is not paused', 'unpaused partner cannot propose own resume');
 select is((select pause_reason from public.my_couple_game_state()), null, 'partner cannot read personal pause reason');
@@ -127,7 +127,7 @@ select is((select partner_paused from public.my_couple_game_state()), false, 're
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000042', true);
 select lives_ok('select public.pause_couple_game(null)', 'other member independently pauses');
 select is((select game_paused from public.my_couple_game_state()), true, 'effective game remains paused while either member pauses');
-select is(public.can_perform_couple_action('mission.submit'), false, 'partner pause also blocks game actions');
+select is(public.can_perform_couple_action('mission.submit'), true, 'partner pause does not block submission of already-started work');
 insert into fixtures(key, id) values ('resume2', public.propose_couple_game_resume());
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000041', true);
 select lives_ok(

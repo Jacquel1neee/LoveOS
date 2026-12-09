@@ -65,15 +65,15 @@ export const coupleModeResources = {
     sweet: { name: '甜蜜情侣', description: '关注浪漫、日常关怀与积极互动。' },
     mission: {
       name: '任务情侣',
-      description: '未来可用于任务、评分、积分和挑战；当前尚无游戏模块开放。',
+      description: '双方同意后可使用共同任务；配置的奖励点数尚未入账。',
     },
     princess: {
       name: '公主模式',
-      description: '经双方同意后，由指定伴侣管理未来的游戏任务和奖励。',
+      description: '经双方同意后，由指定伴侣管理共同任务和审核；奖励点数尚未入账。',
     },
     prince: {
       name: '王子模式',
-      description: '经双方同意后，由指定伴侣管理未来的游戏任务和奖励。',
+      description: '经双方同意后，由指定伴侣管理共同任务和审核；奖励点数尚未入账。',
     },
     equal: {
       name: '平等情侣',
@@ -167,17 +167,17 @@ export const coupleModeResources = {
     mission: {
       name: 'Mission Couple',
       description:
-        'Future missions, ratings, points, and challenges; game features are not live yet.',
+        'Shared missions are available with mutual approval; configured reward points are not credited.',
     },
     princess: {
       name: 'Princess Mode',
       description:
-        'By mutual approval, designate a partner to manage future game missions and rewards.',
+        'By mutual approval, designate a partner to manage shared missions and reviews; rewards are not credited.',
     },
     prince: {
       name: 'Prince Mode',
       description:
-        'By mutual approval, designate a partner to manage future game missions and rewards.',
+        'By mutual approval, designate a partner to manage shared missions and reviews; rewards are not credited.',
     },
     equal: {
       name: 'Equal Couple',
@@ -273,15 +273,15 @@ export const coupleModeResources = {
     sweet: { name: '甜蜜情侶', description: '關注浪漫、日常關懷與正向互動。' },
     mission: {
       name: '任務情侶',
-      description: '未來用於任務、評分、點數和挑戰；目前尚無遊戲模組開放。',
+      description: '雙方同意後可使用共同任務；設定的獎勵點數尚未入帳。',
     },
     princess: {
       name: '公主模式',
-      description: '經雙方同意後，由指定伴侶管理未來的遊戲任務和獎勵。',
+      description: '經雙方同意後，由指定伴侶管理共同任務和審核；獎勵點數尚未入帳。',
     },
     prince: {
       name: '王子模式',
-      description: '經雙方同意後，由指定伴侶管理未來的遊戲任務和獎勵。',
+      description: '經雙方同意後，由指定伴侶管理共同任務和審核；獎勵點數尚未入帳。',
     },
     equal: {
       name: '平等情侶',
@@ -374,17 +374,17 @@ export const coupleModeResources = {
     mission: {
       name: 'Pasangan Misi',
       description:
-        'Misi, penilaian, mata dan cabaran masa hadapan; ciri permainan belum tersedia.',
+        'Misi bersama tersedia dengan persetujuan bersama; mata ganjaran yang dikonfigurasi belum dikreditkan.',
     },
     princess: {
       name: 'Mod Princess',
       description:
-        'Dengan kelulusan bersama, pilih pasangan untuk mengurus misi dan ganjaran permainan masa hadapan.',
+        'Dengan kelulusan bersama, pilih pasangan untuk mengurus misi dan semakan; ganjaran belum dikreditkan.',
     },
     prince: {
       name: 'Mod Prince',
       description:
-        'Dengan kelulusan bersama, pilih pasangan untuk mengurus misi dan ganjaran permainan masa hadapan.',
+        'Dengan kelulusan bersama, pilih pasangan untuk mengurus misi dan semakan; ganjaran belum dikreditkan.',
     },
     equal: {
       name: 'Pasangan Setara',

@@ -4,6 +4,7 @@ import { authResources } from './auth'
 import { coupleResources } from './couple'
 import { coupleModeResources } from './coupleModes'
 import { coupleSettingsResources } from './coupleSettings'
+import { missionResources } from './missions'
 
 const resources = {
   'zh-CN': {
@@ -53,7 +54,7 @@ const resources = {
         foundationTitle: 'LoveOS 基础功能',
         cardOneLabel: '共同成长',
         cardOneTitle: '把小小的心意，变成共同的日常。',
-        cardOneDescription: '任务与共同目标将在账户和伴侣绑定功能上线后开放。',
+        cardOneDescription: '与伴侣绑定并共同开启任务模式后，即可创建和完成共同任务。',
         exploreMissions: '了解共同任务',
         cardTwoLabel: '温柔沟通',
         cardTwoTitle: '给理解彼此，多一点空间。',
@@ -145,7 +146,7 @@ const resources = {
         cardOneLabel: 'GROW TOGETHER',
         cardOneTitle: 'Turn little acts of care into everyday rituals.',
         cardOneDescription:
-          'Missions and shared goals will open after accounts and partner linking are ready.',
+          'Link with your partner and mutually enable Mission mode to create and complete shared missions.',
         exploreMissions: 'Discover missions',
         cardTwoLabel: 'CARE FOR EACH OTHER',
         cardTwoTitle: 'Make a little more room for understanding.',
@@ -238,7 +239,7 @@ const resources = {
         foundationTitle: 'LoveOS 基礎功能',
         cardOneLabel: '共同成長',
         cardOneTitle: '把小小的心意，變成共同的日常。',
-        cardOneDescription: '任務與共同目標將在帳戶和伴侶綁定功能上線後開放。',
+        cardOneDescription: '與伴侶連結並共同開啟任務模式後，即可建立和完成共同任務。',
         exploreMissions: '了解共同任務',
         cardTwoLabel: '溫柔溝通',
         cardTwoTitle: '給理解彼此，多一點空間。',
@@ -330,7 +331,7 @@ const resources = {
         cardOneLabel: 'MAJU BERSAMA',
         cardOneTitle: 'Jadikan perhatian kecil sebagai rutin harian.',
         cardOneDescription:
-          'Misi dan matlamat bersama akan tersedia selepas akaun dan pautan pasangan disediakan.',
+          'Pautkan pasangan dan luluskan Mod Misi bersama untuk mencipta serta menyiapkan misi.',
         exploreMissions: 'Kenali misi',
         cardTwoLabel: 'SALING MENJAGA',
         cardTwoTitle: 'Berikan lebih ruang untuk saling memahami.',
@@ -386,6 +387,7 @@ for (const language of Object.keys(
     couple: coupleResources[language],
     coupleModes: coupleModeResources[language],
     coupleSettings: coupleSettingsResources[language],
+    missions: missionResources[language],
   })
 }
 

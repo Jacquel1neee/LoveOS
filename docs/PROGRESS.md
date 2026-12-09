@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Phase 1 is complete; Phase 2 is in progress. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
+Phase 1 and Phase 2 local acceptance are complete. Phase 3A (Love Missions) is implemented and validated locally; Phase 3B (wallet/ledger) has not started. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
 
 ### Completed
 
@@ -12,15 +12,38 @@ Phase 1 is complete; Phase 2 is in progress. The PWA remains the only implemente
 - Added validated shared couple settings (name, relationship dates, theme) and separate member-private nickname/title preferences.
 - Added mutual-approval relationship-mode proposals, server-side rejection of Adult Mode and incompatible permission modes, per-member game pause, partner-approved resume, scoped activity history, and fail-closed game capability checks.
 - Expanded the couple dashboard and four-language UI. Couple state is polled; this is not realtime.
-- Added 58 pgTAP assertions for settings, mode approval and permissions, pause/resume, activity, privacy, cross-couple isolation, and unbinding. The complete database suite now has 119 assertions across five files.
-- Expanded the four-context browser flow to test two couples, shared/private settings, accepted and rejected mode proposals, pause/resume, authorization differences, isolation, and unbinding.
+- Added the Phase 3A mission schema and 30 starter templates, with RLS-protected reads, revoked direct client writes, verified-account RPC mutations, server-calculated rating, lifecycle history, extension/dispute handling, and pause-aware task permissions.
+- Replaced the mission placeholder with a localized four-language dashboard, creation form, task detail/actions, checklist, text submission/revision, review, dispute resolution, extensions, filters, statistics, and history.
+- Added an account-deletion FK correction for designated permission leads, plus authorization hardening for overdue task expiration and persisted action reasons.
+- Added 56 pgTAP mission assertions. The complete database suite now has 175 assertions across six files, including 58 settings/modes/pause assertions.
+- Expanded the four-context browser flow to test two couples, shared/private settings, accepted/rejected mode proposals, pause/resume, role-restricted mission creation, the mission lifecycle through completion/refresh/history, cross-couple isolation, former-member denial, and fixture cleanup.
 - A targeted security review of the new settings/mode/pause/resume changes found no confirmed vulnerabilities. Hosted Supabase privileges, deployed RLS, and downstream game-action endpoints remain unreviewed.
+- A targeted read-only security review of the Phase 3A mission changes found no confirmed vulnerabilities. Concurrent duplicate completion, hosted grants/deployment, and complete account deletion/retention were not verified.
+- Fixed the offline mission route shell to retain its page heading and show the authentication-service status when no Supabase client is available.
+
+### Phase 2 local acceptance matrix
+
+| Acceptance criterion | Implementation evidence | Test evidence | Status | Remaining blocker |
+|---|---|---|---|---|
+| Local Supabase configuration and migrations | Versioned local migrations; local Auth/Postgres configuration | 175 pgTAP assertions; Auth/PostgREST integration | PASS locally | Hosted project/configuration is a release gate |
+| Authentication, verification, recovery, and profile management | Local email auth and password recovery; owner-only display-name profile | Auth browser journey; verified-account and profile database tests | PASS for local scope | OAuth providers and expanded avatar/profile onboarding remain future/release work |
+| Invitation, mutual binding, and independent unbinding | Server-side invitation and membership RPCs; former members lose active membership | Four-user/two-couple Playwright journey; DB tests | PASS locally | Account deletion, retention policy, and realtime cache revocation remain release gates |
+| Shared settings and private member preferences | Couple fields are shared; nickname/title are member-scoped | pgTAP privacy/isolation assertions; browser read-back and partner check | PASS locally | Hosted RLS/grants need a separate review |
+| Approved modes, role permissions, and pause/resume | Approval RPCs, fail-closed game capability checks, per-member pause | pgTAP approval, self-approval, role, pause, and resume checks; browser acceptance | PASS locally | Downstream task/game RPCs must enforce these checks when introduced |
+| RLS and cross-couple isolation | Active membership gates couple data; no direct client writes to membership | Two-couple database and browser tests | PASS locally | Hosted configuration and exhaustive concurrency remain unverified |
+| Integration and browser coverage | Local services use real Auth/PostgREST and independent users | Integration test plus 5 Chromium E2E tests, including the four-user mission flow | PASS locally | Physical iPhone and external providers are not tested |
+
+**Category A — Local implementation blockers:** None against the defined Phase 2 and Phase 3A local acceptance scopes. Expanded onboarding, avatars, blocking/rebinding, and broader concurrency are tracked separately.
+
+**Category B — Future dependent-module requirements:** Phase 3B must add atomic wallet/ledger credit before rewards are described as credited. Marketplace, vouchers, external gift records, and future game/AI actions remain separate slices.
+
+**Category C — Production and release requirements:** Hosted Supabase/RLS/grants review, provider OAuth and external email, a complete account-deletion/retention workflow, distributed abuse controls, realtime/cache revocation, production security review, physical-device checks, current App Store compliance review, and explicit deployment approval remain outstanding. They are not claimed complete and do not block local Phase 3A development.
 
 ### Not implemented / release blockers
 
 - This remains a local-only development implementation. Hosted Supabase, Cloudflare services, OAuth providers, native adapters, physical-device behavior, production rate limits, and deployment are not configured.
-- Full profile onboarding, account deletion/recovery operations beyond the existing local password reset, broader abuse prevention, exhaustive concurrency/deadlock testing, realtime revocation, and hosted security review remain outstanding.
-- Missions, rewards, wallets, agreements, relationship repair, AI, chat, and other later-phase workflows are not implemented. Mode permissions are foundations only; they do not activate game workflows. Phase 3 is blocked.
+- Expanded profile onboarding, a complete account-deletion UI/retention policy, broader abuse prevention, exhaustive concurrency/deadlock testing, realtime revocation, and hosted security review remain outstanding. These are not assertions of production readiness.
+- Phase 3A is complete locally. Wallet/ledger posting, marketplace/vouchers, agreements, relationship repair, AI, chat, and other later-phase workflows are not implemented. Mission reward values remain uncredited configuration.
 - Authentication sessions remain in browser storage, accessible to same-origin scripts; this is not native secure storage or XSS protection.
 - Full dependency audit still reports four moderate development/build-chain advisories in the Vite PWA/Workbox dependency tree. No forced incompatible downgrade was applied. Production-only audit reports zero vulnerabilities.
 - Physical iPhone installation, hosted security behavior, and app-store compliance have not been verified.
@@ -31,14 +54,15 @@ Phase 1 is complete; Phase 2 is in progress. The PWA remains the only implemente
 - `npm run typecheck` — passed.
 - `npm test` — passed, 16 tests.
 - `npm run test:security` — passed, 7 checks.
-- `npm run test:db` — passed, 119 pgTAP assertions across five files (including 58 settings/modes/pause assertions).
+- `npm run test:db` — passed, 175 pgTAP assertions across six files (58 settings/modes/pause and 56 mission assertions).
 - `npm run test:integration` — passed, one local Auth/PostgREST flow covering verified accounts, two couples, and competing confirmation.
-- `npm run build` — passed; PWA service worker and install manifest generated. Vite reports a non-fatal JavaScript bundle over 500 kB.
-- `npm run test:e2e` — passed, 5 Chromium tests: 3 PWA shell tests, local authentication/password recovery, and a four-user/two-couple Phase 2 acceptance journey.
+- `npm run build` — passed; PWA service worker and install manifest generated. The main JavaScript bundle is 600.53 kB; Vite reports a non-fatal over-500-kB chunk warning.
+- `npm run test:e2e` — passed, 5 Chromium tests: 3 PWA shell tests, local authentication/password recovery, and a four-user/two-couple journey including the mission lifecycle.
+- Standalone TypeScript runtime-validation plan — passed, 10/10 assertions (home route, lint, typecheck, unit/security/database/integration/browser tests, production build and production dependency audit).
 - `npm audit --omit=dev` — passed, 0 production vulnerabilities.
 - Full `npm audit` — 4 moderate development/build-chain advisories; do not force the incompatible downgrade suggested by npm.
 - `git diff --check` — passed.
 
 ### Next
 
-Continue Phase 2 only: complete profile onboarding, broaden concurrency and revocation tests, review abuse/rate-limit and account-deletion requirements, and document the hosted-backend security gates before any external configuration. Keep private shared content and unfinished game modules unavailable in production. Do not start Phase 3 or add paid services/native packaging without authorization.
+Stop before Phase 3B wallet/market/gift work unless requested. Keep task reward values explicitly uncredited until atomic wallet/ledger posting exists. Continue recording the production gates above; do not deploy, add paid services, or add native packaging without authorization.
