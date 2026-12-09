@@ -1,1 +1,3 @@
-export const privateNavigationPaths = [/^\/(account|api|auth|private)(\/|$)/]
+export const privateNavigationPaths = [
+  /^\/(account|api|auth|couple|private)(\/|$)/,
+]

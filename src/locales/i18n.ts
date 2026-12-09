@@ -1,6 +1,7 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { authResources } from './auth'
+import { coupleResources } from './couple'
 
 const resources = {
   'zh-CN': {
@@ -380,6 +381,7 @@ for (const language of Object.keys(
 ) as (keyof typeof authResources)[]) {
   Object.assign(resources[language].translation, {
     auth: authResources[language],
+    couple: coupleResources[language],
   })
 }
 

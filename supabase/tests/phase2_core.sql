@@ -36,8 +36,10 @@ select throws_ok('select public.create_couple_invitation()', 'P0001', 'already i
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000003', true);
 select is((select count(*) from public.couples), 0::bigint, 'unrelated user cannot see couple');
 select is((select count(*) from public.profiles), 0::bigint, 'unrelated user cannot see profiles');
+insert into public.profiles (user_id, display_name) values (auth.uid(), 'Three');
 insert into test_invitations select 'second', invitation_id, invitation_token from public.create_couple_invitation();
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004', true);
+insert into public.profiles (user_id, display_name) values (auth.uid(), 'Four');
 select is(public.accept_couple_invitation((select invitation_token from test_invitations where name = 'second')), 'accepted', 'second couple accepts');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000003', true);
 select lives_ok(format('select public.confirm_couple_invitation(%L::uuid)', (select invitation_id from test_invitations where name = 'second')), 'second couple confirms');

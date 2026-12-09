@@ -19,10 +19,12 @@ Phase 1 complete; Phase 2 is in progress. V5 cross-platform requirements are bei
 - Added local-development-only email registration, verification, login, password recovery, logout, and display-name editing with four-language UI. Data is stored in local Supabase, not browser storage.
 - Added verified-email checks to profile and couple RLS/RPC entry points, and tested competing confirmations for one recipient.
 - `npm run dev:full` starts the local services and frontend without writing keys to a file. The local stack retains its data when stopped.
+- Added local-only invitation creation, code/link/QR sharing, preview, acceptance, creator confirmation, cancellation and recipient rejection; a basic home/partner view and independent unbinding use local Supabase. Status is polled, not realtime.
+- Four independent browser contexts formed two unrelated couples, checked partner identities and isolation, and tested independent unbinding. This does not cover shared settings or modes.
 
 ### Not implemented
 
-- Invitation, binding, couple dashboard, shared settings, relationship modes, pause, and unbinding have no application UI. Profile onboarding currently supports display name only. The backend is a development foundation, not a released private-data flow.
+- A complete couple dashboard, shared settings, relationship modes, and pause/resume are not implemented. Profile onboarding currently supports display name only. The backend and UI are local development foundations, not a released private-data flow.
 - Google OAuth, Apple sign-in, account deletion, hosted Supabase configuration, native storage/callbacks, and full Phase 2 security validation remain unimplemented.
 - Mission, connect, and repair routes are informative phase-gated screens, not working product workflows.
 - Theme and language choices are in-memory and reset on reload.
@@ -33,12 +35,12 @@ Phase 1 complete; Phase 2 is in progress. V5 cross-platform requirements are bei
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- `npm test` — passed, 13 tests (including the 6 security-policy checks).
-- `npm run test:security` — passed, 6 checks.
-- `npm run test:db` — passed, 39 pgTAP checks using local Supabase.
+- `npm test` — passed, 14 tests (including the 7 security-policy checks).
+- `npm run test:security` — passed, 7 checks.
+- `npm run test:db` — passed, 61 pgTAP checks using local Supabase.
 - `npm run test:integration` — passed, one local Auth/PostgREST flow with four verified-email accounts and two couples, including a competing-confirmation race.
 - `npm run build` — passed; generated the service worker and install manifest.
-- `npm run test:e2e` — passed, 4 Chromium tests: 3 shell tests and one local authentication/profile/reset journey.
+- `npm run test:e2e` — passed, 5 Chromium tests: 3 shell tests, one local authentication/profile/reset journey, and one four-user invitation/unbinding journey.
 - `npm audit --omit=dev` — 0 production vulnerabilities.
 - Full `npm audit` — 4 moderate advisories in the Vite PWA/Workbox build chain; the forced downgrade suggested by npm is incompatible with Vite 8, so it was not applied.
 
@@ -46,4 +48,4 @@ The local production preview was served by Playwright at `http://127.0.0.1:4173`
 
 ### Next
 
-Continue Phase 2: complete profile onboarding, invitation and unbinding flows, private dashboard, relationship modes with mutual approval, account deletion, and concurrency, abuse, and realtime-revocation security tests. The required four-user browser acceptance journey has not been implemented. Do not enable private couple features or deploy until these gates pass. Phase 3 is blocked. Hosted Supabase and OAuth provider authorization will eventually require the user; none has been requested or provisioned yet.
+Continue Phase 2 at **Task D: shared couple settings**: define and test member-scoped storage, validated updates and required mutual approval, then complete Task E relationship modes and Task F mutual pause/resume. Expand the basic dashboard and four-user browser journey to cover those features, and complete profile onboarding, abuse, concurrency and revocation gates. Do not expose private shared content or deploy until these gates pass. Phase 3 is blocked.

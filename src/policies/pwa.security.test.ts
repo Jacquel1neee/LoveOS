@@ -5,6 +5,7 @@ describe('service worker navigation fallback policy', () => {
   it.each([
     '/account',
     '/account/reset',
+    '/couple/invite',
     '/api/private-data',
     '/auth/callback',
     '/private/messages',

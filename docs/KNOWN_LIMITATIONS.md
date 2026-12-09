@@ -1,6 +1,9 @@
 # Known limitations
 
-- Local-development-only registration, email verification, login, password reset and display-name editing are implemented. Invitation, binding, unbinding, shared settings and relationship modes have no application UI or hosted backend.
+- Local-development-only registration, email verification, login, password reset, display-name editing, invitation, binding, a basic partner view, and unbinding are implemented. Shared settings, modes and a complete dashboard remain unimplemented; no hosted backend is connected.
+- Invitation state is polled every five seconds, not realtime. A partner's previously displayed data can remain on screen until the next successful refresh; already downloaded content cannot be remotely erased. This local view must not be used for sensitive shared content.
+- Invitation links use a URL fragment; a signed-out recipient must sign in and reopen the link. Links to the loopback development server do not work on other devices. Codes are shown only immediately after creation and cannot be recovered after reload.
+- The production build currently emits a non-fatal Vite warning for a JavaScript chunk over 500 kB. Code-splitting has not been evaluated.
 - The migrations are not production-ready: account-level invitation throttling is not distributed/IP abuse prevention; broader concurrency, audit, retention, account deletion, and realtime revocation require further design and testing.
 - The original confirmation function locks an invitation row before acquiring participant advisory locks, then cancels other invitation rows. Stable advisory-lock ordering alone does not establish that all interleavings are deadlock-free. PostgreSQL may abort a transaction on deadlock; exhaustive concurrent-operation tests and a lock-order review remain release blockers.
 - No private messaging, AI, or production data persistence exists.

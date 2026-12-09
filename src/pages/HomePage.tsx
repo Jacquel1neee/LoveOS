@@ -2,6 +2,7 @@ import { ArrowUpRight, Heart, Leaf, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
+import { useCouple } from '../features/couple/useCouple'
 
 export function HomePage() {
   const { t } = useTranslation()
@@ -24,6 +25,8 @@ export function HomePage() {
           }).format(new Date())}
         </div>
       </section>
+
+      {session && <CoupleSummary />}
 
       <section className="hero-card">
         <div className="hero-copy">
@@ -102,6 +105,33 @@ export function HomePage() {
           <ArrowUpRight size={15} />
         </Link>
       )}
+      {client && session && (
+        <Link className="text-link" to="/couple/invite">
+          {t('couple.open')} <ArrowUpRight size={15} />
+        </Link>
+      )}
     </div>
+  )
+}
+
+function CoupleSummary() {
+  const { t, i18n } = useTranslation()
+  const query = useCouple()
+  if (query.isError) return <p role="alert">{t('couple.error')}</p>
+  if (!query.data?.couple) return null
+  const { couple, displayName } = query.data
+  const connected = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    dateStyle: 'medium',
+  }).format(new Date(couple.created_at))
+  return (
+    <section className="settings-card couple-card">
+      <h2>{t('couple.bound')}</h2>
+      <p>{t('couple.mine', { name: displayName ?? '—' })}</p>
+      <p>{t('couple.partner', { name: couple.partner_name ?? '—' })}</p>
+      <p>{t('couple.connectedSince', { date: connected })}</p>
+      <Link className="text-link" to="/couple/invite">
+        {t('couple.open')} <ArrowUpRight size={15} />
+      </Link>
+    </section>
   )
 }

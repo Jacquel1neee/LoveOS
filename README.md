@@ -13,7 +13,7 @@ npm install
 npm run dev:full
 ```
 
-Open `http://127.0.0.1:5173/` and use `http://127.0.0.1:54324/` for local verification and reset emails. Open each PKCE link in the same browser that requested it. Local registration, login, reset and display-name editing use the local Supabase database. Couple binding UI and the private dashboard are not implemented. Auth is deliberately disabled in production builds. `npm run dev` starts only the public shell.
+Open `http://127.0.0.1:5173/` and use `http://127.0.0.1:54324/` for local verification and reset emails. Open each PKCE link in the same browser that requested it. Local registration, login, reset, display-name editing, invitations, binding and independent unbinding use the local Supabase database. After signing in and saving a display name, use the home page's partner link; use separate browser profiles for two accounts. The basic partner view has no shared settings or modes. Auth and couple UI are deliberately disabled in production builds. `npm run dev` starts only the public shell.
 
 Use `npm run dev:backend:stop` to stop the local backend while preserving its data. No cloud account or paid service is required.
 

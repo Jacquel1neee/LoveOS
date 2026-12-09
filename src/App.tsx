@@ -8,6 +8,7 @@ import { RepairPage } from './pages/RepairPage'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { AccountPage, AuthPage } from './pages/AuthPage'
+import { CouplePage } from './pages/CouplePage'
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
             <Route path="connect" element={<ConnectPage />} />
             <Route path="repair" element={<RepairPage />} />
             <Route path="profile" element={<ProfilePage />} />
+            <Route path="couple/invite" element={<CouplePage />} />
             <Route
               path="account/sign-in"
               element={<AuthPage kind="signIn" />}

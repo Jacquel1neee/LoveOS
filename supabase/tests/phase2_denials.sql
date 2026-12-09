@@ -21,6 +21,7 @@ update private.invitations set expires_at = now() - interval '1 second'
   where id = (select invitation_id from test_invitations where name = 'expired');
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000012', true);
+insert into public.profiles (user_id, display_name) values (auth.uid(), 'Twelve');
 select is(public.accept_couple_invitation((select invitation_token from test_invitations where name = 'expired')), 'invalid', 'expired invitation cannot be accepted');
 select throws_ok(
   'insert into public.profiles (user_id, display_name) values (''00000000-0000-0000-0000-000000000011'', ''Impersonator'')',
