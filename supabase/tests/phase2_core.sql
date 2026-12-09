@@ -2,12 +2,12 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(19);
 
-insert into auth.users (id, email, aud, role, created_at, updated_at)
+insert into auth.users (id, email, aud, role, created_at, updated_at, email_confirmed_at)
 values
-  ('00000000-0000-0000-0000-000000000001', 'one@example.test', 'authenticated', 'authenticated', now(), now()),
-  ('00000000-0000-0000-0000-000000000002', 'two@example.test', 'authenticated', 'authenticated', now(), now()),
-  ('00000000-0000-0000-0000-000000000003', 'three@example.test', 'authenticated', 'authenticated', now(), now()),
-  ('00000000-0000-0000-0000-000000000004', 'four@example.test', 'authenticated', 'authenticated', now(), now());
+  ('00000000-0000-0000-0000-000000000001', 'one@example.test', 'authenticated', 'authenticated', now(), now(), now()),
+  ('00000000-0000-0000-0000-000000000002', 'two@example.test', 'authenticated', 'authenticated', now(), now(), now()),
+  ('00000000-0000-0000-0000-000000000003', 'three@example.test', 'authenticated', 'authenticated', now(), now(), now()),
+  ('00000000-0000-0000-0000-000000000004', 'four@example.test', 'authenticated', 'authenticated', now(), now(), now());
 
 create temporary table test_invitations (name text primary key, invitation_id uuid, invitation_token text);
 grant all on test_invitations to authenticated;

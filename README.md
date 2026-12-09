@@ -6,14 +6,16 @@ LoveOS is a mobile-first relationship, lifestyle, and shared-growth PWA. The com
 
 ## Local development
 
-Requirements: Node.js 22.12+ and npm.
+Requirements: Node.js 22.12+, npm, Docker, and a running Docker daemon for local authentication.
 
 ```sh
 npm install
-npm run dev
+npm run dev:full
 ```
 
-The app currently provides the Phase 1 responsive shell, five working navigation routes, theme selection, four interface languages, and an installable offline application shell. Authentication, couple binding, and persistent private data are not implemented yet; the UI makes no claim that they are available.
+Open `http://127.0.0.1:5173/` and use `http://127.0.0.1:54324/` for local verification and reset emails. Open each PKCE link in the same browser that requested it. Local registration, login, reset and display-name editing use the local Supabase database. Couple binding UI and the private dashboard are not implemented. Auth is deliberately disabled in production builds. `npm run dev` starts only the public shell.
+
+Use `npm run dev:backend:stop` to stop the local backend while preserving its data. No cloud account or paid service is required.
 
 ## Validation
 
@@ -31,4 +33,4 @@ See [`docs/PROGRESS.md`](docs/PROGRESS.md) for verified scope, limitations, and 
 
 ## Local Phase 2 backend tests
 
-With Docker running, start the project-scoped local stack with `npx supabase start`. Then run `npm run test:db` and `npm run test:integration`. These tests use local services and temporary test accounts only; the application UI is not connected to them. To stop the local stack without deleting its data, run `npx supabase stop`. Never use hosted project credentials in these tests.
+With Docker running, `npm run dev:backend` starts the local services. Run `npm run test:db` and `npm run test:integration`; the latter creates and removes temporary local accounts. `npm run test:e2e` includes local authentication and requires the local stack. Never use hosted project credentials in these tests.

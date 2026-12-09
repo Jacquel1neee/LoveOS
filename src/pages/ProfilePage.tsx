@@ -1,5 +1,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../features/auth/AuthContext'
 import {
   usePreferencesStore,
   type ThemePreference,
@@ -19,6 +21,7 @@ export function ProfilePage() {
   const { t } = useTranslation()
   const theme = usePreferencesStore((state) => state.theme)
   const setTheme = usePreferencesStore((state) => state.setTheme)
+  const { client, session } = useAuth()
 
   return (
     <div className="page-stack profile-page">
@@ -63,11 +66,25 @@ export function ProfilePage() {
           <span />
         </span>
         <div>
-          <h2>{t('profile.statusTitle')}</h2>
-          <p>{t('profile.statusDescription')}</p>
+          <h2>{t(session ? 'auth.account' : 'profile.statusTitle')}</h2>
+          <p>
+            {t(session ? 'auth.signedInNote' : 'profile.statusDescription')}
+          </p>
         </div>
         <span className="phase-pill">{t('home.phaseOne')}</span>
       </section>
+      {client && (
+        <section className="settings-card">
+          <h2>{t('auth.account')}</h2>
+          <p>{t('auth.localOnly')}</p>
+          <Link
+            className="text-link"
+            to={session ? '/account' : '/account/sign-in'}
+          >
+            {session ? t('auth.openAccount') : t('auth.signIn')}
+          </Link>
+        </section>
+      )}
     </div>
   )
 }

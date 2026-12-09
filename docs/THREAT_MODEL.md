@@ -17,4 +17,4 @@ The browser is untrusted. Couple membership and client state are not authorizati
 - AI processing without explicit, current, withdrawable consent.
 - Abuse through automation, spam, or resource exhaustion.
 
-Local pgTAP and Auth/PostgREST tests exercise initial profile isolation, invitation checks, two-couple isolation, and unbinding. They do not prove protection against distributed abuse, concurrency edge cases, realtime revocation, or leakage in future private features. No hosted backend has been tested.
+Local pgTAP and Auth/PostgREST tests exercise verified-account checks, initial profile isolation, invitation checks, two-couple isolation, unbinding, and one competing-confirmation scenario. They do not prove protection against distributed abuse, all concurrency edge cases, realtime revocation, or leakage in future private features. Browser session tokens are exposed to same-origin scripts; PKCE links are bound to the initiating browser. No hosted backend has been tested.

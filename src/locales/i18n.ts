@@ -1,5 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { authResources } from './auth'
 
 const resources = {
   'zh-CN': {
@@ -373,6 +374,14 @@ const resources = {
     },
   },
 } as const
+
+for (const language of Object.keys(
+  authResources,
+) as (keyof typeof authResources)[]) {
+  Object.assign(resources[language].translation, {
+    auth: authResources[language],
+  })
+}
 
 void i18n.use(initReactI18next).init({
   resources,

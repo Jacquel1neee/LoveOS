@@ -1,9 +1,11 @@
 import { ArrowUpRight, Heart, Leaf, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../features/auth/AuthContext'
 
 export function HomePage() {
   const { t } = useTranslation()
+  const { client, session } = useAuth()
 
   return (
     <div className="page-stack">
@@ -89,8 +91,17 @@ export function HomePage() {
 
       <p className="honesty-note">
         <span className="note-dot" />
-        {t('home.noAccountNote')}
+        {session ? t('auth.signedInNote') : t('home.noAccountNote')}
       </p>
+      {client && (
+        <Link
+          className="text-link"
+          to={session ? '/account' : '/account/sign-in'}
+        >
+          {session ? t('auth.openAccount') : t('auth.signIn')}
+          <ArrowUpRight size={15} />
+        </Link>
+      )}
     </div>
   )
 }

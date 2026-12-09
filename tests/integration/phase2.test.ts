@@ -147,6 +147,55 @@ it('verifies email and isolates two independently authenticated couples', async 
     expect(
       requireSuccess(await clients[2].from('couples').select('id')),
     ).toHaveLength(1)
+
+    requireSuccess(await clients[2].rpc('unbind_couple'))
+    const first = requireSuccess(
+      await clients[0].rpc('create_couple_invitation'),
+    )[0]
+    const second = requireSuccess(
+      await clients[2].rpc('create_couple_invitation'),
+    )[0]
+    expect(
+      requireSuccess(
+        await clients[1].rpc('accept_couple_invitation', {
+          invitation_token: first.invitation_token,
+        }),
+      ),
+    ).toBe('accepted')
+    expect(
+      requireSuccess(
+        await clients[1].rpc('accept_couple_invitation', {
+          invitation_token: second.invitation_token,
+        }),
+      ),
+    ).toBe('accepted')
+
+    const results = await Promise.all([
+      clients[0].rpc('confirm_couple_invitation', {
+        invitation_id: first.invitation_id,
+      }),
+      clients[2].rpc('confirm_couple_invitation', {
+        invitation_id: second.invitation_id,
+      }),
+    ])
+    expect(results.filter((result) => !result.error)).toHaveLength(1)
+    expect(results.find((result) => result.error)?.error?.code).not.toBe(
+      '40P01',
+    )
+    const recipientCouples = requireSuccess(
+      await clients[1].from('couples').select('id'),
+    )
+    const firstCouples = requireSuccess(
+      await clients[0].from('couples').select('id'),
+    )
+    const secondCouples = requireSuccess(
+      await clients[2].from('couples').select('id'),
+    )
+    expect(recipientCouples).toHaveLength(1)
+    expect(firstCouples.length + secondCouples.length).toBe(1)
+    expect([...firstCouples, ...secondCouples][0].id).toBe(
+      recipientCouples[0].id,
+    )
   } catch (error) {
     errors.push(error)
   } finally {

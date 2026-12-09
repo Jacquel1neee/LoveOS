@@ -19,4 +19,6 @@ The authoritative feature requirements are in [`PRODUCT_SPEC.md`](PRODUCT_SPEC.m
 
 Build phases incrementally. Public release must remain blocked until the applicable security, privacy, operational, and free-tier gates pass.
 
+Phase 2 currently has local-only email authentication and display-name editing, plus tested backend invitation and unbinding foundations. Profile onboarding, couple UI, shared settings, mutually approved modes, and full four-user browser acceptance remain outstanding; Phase 3 remains blocked.
+
 Future, not required for current PWA phases: Capacitor iOS/Android packaging, Face ID, native push and haptics, camera/photo picker, home/lock-screen widgets, Live Activities, Siri Shortcuts, app shortcuts, Universal Links, native sharing, and an Apple Watch companion. Future subscription/entitlement support may cover individual and couple plans and Apple/Google billing; Love Coins remain separate from real money. No paid integration is authorized.

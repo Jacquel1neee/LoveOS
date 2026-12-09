@@ -5,21 +5,43 @@ import { HomePage } from './pages/HomePage'
 import { MissionsPage } from './pages/MissionsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RepairPage } from './pages/RepairPage'
+import { AuthProvider } from './features/auth/AuthProvider'
+import { RequireAuth } from './features/auth/RequireAuth'
+import { AccountPage, AuthPage } from './pages/AuthPage'
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<HomePage />} />
-          <Route path="missions" element={<MissionsPage />} />
-          <Route path="connect" element={<ConnectPage />} />
-          <Route path="repair" element={<RepairPage />} />
-          <Route path="profile" element={<ProfilePage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="missions" element={<MissionsPage />} />
+            <Route path="connect" element={<ConnectPage />} />
+            <Route path="repair" element={<RepairPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route
+              path="account/sign-in"
+              element={<AuthPage kind="signIn" />}
+            />
+            <Route
+              path="account/sign-up"
+              element={<AuthPage kind="signUp" />}
+            />
+            <Route path="account/forgot" element={<AuthPage kind="forgot" />} />
+            <Route path="account/reset" element={<AuthPage kind="reset" />} />
+            <Route
+              path="account/verified"
+              element={<AuthPage kind="verified" />}
+            />
+            <Route element={<RequireAuth />}>
+              <Route path="account" element={<AccountPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 

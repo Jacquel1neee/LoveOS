@@ -1,6 +1,6 @@
 # Security status
 
-The application UI has no authentication or private backend data flow. Phase 2 includes a locally tested Supabase Auth/database foundation, but it is not connected to the UI or a hosted project and must not be described as a production-ready secure multi-user product.
+Development mode connects the authentication and display-name profile UI to local Supabase only. Couple UI and hosted backend integration remain unavailable. This is not a production-ready secure multi-user product.
 
 Before Phase 2 release:
 
@@ -14,3 +14,5 @@ Before Phase 2 release:
 See `THREAT_MODEL.md` and the security test requirements in `PRODUCT_SPEC.md`.
 
 Future iOS/Android builds must use platform-appropriate secure session storage and validated OAuth callbacks; do not place a service-role key in any client. Feature availability is not authorization: enforce age, consent, region, membership, and compliance restrictions on the server, even when a UI is hidden. Recheck current store policies before distribution and do not conceal prohibited functionality.
+
+The local-only auth UI uses a local public/anon key, Supabase's verified-email configuration and PKCE, and does not use a privileged key. RLS and RPC wrappers also verify email server-side. Session persistence is in browser storage and therefore exposed to same-origin script; it is not native secure storage or XSS protection. PKCE verification and recovery links must be opened in the browser that initiated them. Login UI availability does not grant authorization. A targeted review of the local auth changes and verification migration reported no vulnerabilities; hosted configuration and production behavior were not reviewed.
