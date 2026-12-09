@@ -6,7 +6,7 @@ The authoritative feature requirements are in [`PRODUCT_SPEC.md`](PRODUCT_SPEC.m
 |---|---|---|
 | 0 | Environment, initialization, specification, conventions | Complete |
 | 1 | Responsive design system, navigation, localization, PWA shell, tests | Complete |
-| 2 | Authentication, profiles, invitations, couple binding, isolation | Not started |
+| 2 | Authentication, profiles, invitations, couple binding, isolation | In progress |
 | 3 | Missions, ratings, wallet, rewards, vouchers | Not started |
 | 4 | Agreements, deductions, appeals, voluntary challenges | Not started |
 | 5 | Repair workflows, consent-aware real AI mediation, check-ins | Not started |
@@ -18,3 +18,5 @@ The authoritative feature requirements are in [`PRODUCT_SPEC.md`](PRODUCT_SPEC.m
 | 11 | Security/operational review and authorized production deployment | Not started |
 
 Build phases incrementally. Public release must remain blocked until the applicable security, privacy, operational, and free-tier gates pass.
+
+Future, not required for current PWA phases: Capacitor iOS/Android packaging, Face ID, native push and haptics, camera/photo picker, home/lock-screen widgets, Live Activities, Siri Shortcuts, app shortcuts, Universal Links, native sharing, and an Apple Watch companion. Future subscription/entitlement support may cover individual and couple plans and Apple/Google billing; Love Coins remain separate from real money. No paid integration is authorized.

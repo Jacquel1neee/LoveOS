@@ -1,0 +1,164 @@
+import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { expect, it } from 'vitest'
+
+const localUrl = 'http://127.0.0.1:54321'
+const mailUrl = 'http://127.0.0.1:54324'
+const password = 'LocalTest123!'
+
+function localKeys() {
+  const status = execFileSync(
+    './node_modules/.bin/supabase',
+    ['status', '-o', 'env'],
+    {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    },
+  )
+  const value = (name: string) => {
+    const match = status.match(new RegExp(`^${name}="([^"]+)"`, 'm'))
+    if (!match) throw new Error(`Local Supabase status is missing ${name}`)
+    return match[1]
+  }
+  if (value('API_URL') !== localUrl)
+    throw new Error('Tests require the local Supabase stack')
+  return { anon: value('ANON_KEY'), service: value('SERVICE_ROLE_KEY') }
+}
+
+function requireSuccess<T>(result: {
+  data: T
+  error: { message: string } | null
+}): T {
+  if (result.error) throw new Error(result.error.message)
+  return result.data
+}
+
+async function confirmEmail(email: string) {
+  const response = await fetch(`${mailUrl}/api/v1/messages`)
+  if (!response.ok) throw new Error('Cannot read local test mailbox')
+  const listing: { messages: { ID: string; To: { Address: string }[] }[] } =
+    await response.json()
+  const message = listing.messages.find((item) =>
+    item.To.some((recipient) => recipient.Address === email),
+  )
+  if (!message) throw new Error('Local confirmation email not found')
+  const detailResponse = await fetch(`${mailUrl}/api/v1/message/${message.ID}`)
+  if (!detailResponse.ok)
+    throw new Error('Cannot read local confirmation email')
+  const detail: { HTML: string } = await detailResponse.json()
+  const link = detail.HTML.match(/href="([^"]+\/auth\/v1\/verify\?[^"]+)"/)?.[1]
+  if (!link) throw new Error('Local confirmation link not found')
+  const url = new URL(link.replaceAll('&amp;', '&'))
+  if (url.origin !== localUrl || url.pathname !== '/auth/v1/verify') {
+    throw new Error('Unexpected confirmation URL')
+  }
+  const verification = await fetch(url, { redirect: 'manual' })
+  if (verification.status !== 302 && verification.status !== 303) {
+    throw new Error(`Confirmation returned HTTP ${verification.status}`)
+  }
+}
+
+it('verifies email and isolates two independently authenticated couples', async () => {
+  const keys = localKeys()
+  const options = { auth: { persistSession: false, autoRefreshToken: false } }
+  const admin = createClient(localUrl, keys.service, options)
+  const clients: SupabaseClient[] = []
+  const users: string[] = []
+  const errors: unknown[] = []
+
+  try {
+    for (let index = 0; index < 4; index++) {
+      const email = `loveos-integration-${randomUUID()}@example.test`
+      const client = createClient(localUrl, keys.anon, options)
+      const signup = requireSuccess(
+        await client.auth.signUp({ email, password }),
+      )
+      if (!signup.user) throw new Error('Signup did not create a user')
+      users.push(signup.user.id)
+      expect(signup.session).toBeNull()
+      expect(
+        (await client.auth.signInWithPassword({ email, password })).error,
+      ).not.toBeNull()
+      await confirmEmail(email)
+      requireSuccess(await client.auth.signInWithPassword({ email, password }))
+      requireSuccess(
+        await client
+          .from('profiles')
+          .insert({ user_id: signup.user.id, display_name: `User ${index}` }),
+      )
+      clients.push(client)
+    }
+
+    for (const [creator, recipient] of [
+      [clients[0], clients[1]],
+      [clients[2], clients[3]],
+    ]) {
+      const created = requireSuccess(
+        await creator.rpc('create_couple_invitation'),
+      )
+      expect(created).toHaveLength(1)
+      expect(
+        requireSuccess(
+          await recipient.rpc('accept_couple_invitation', {
+            invitation_token: created[0].invitation_token,
+          }),
+        ),
+      ).toBe('accepted')
+      expect(
+        requireSuccess(await recipient.from('couples').select('id')),
+      ).toHaveLength(0)
+      requireSuccess(
+        await creator.rpc('confirm_couple_invitation', {
+          invitation_id: created[0].invitation_id,
+        }),
+      )
+    }
+
+    const coupleA = requireSuccess(
+      await clients[0].from('couples').select('id'),
+    )
+    const coupleB = requireSuccess(
+      await clients[2].from('couples').select('id'),
+    )
+    expect(coupleA).toHaveLength(1)
+    expect(coupleB).toHaveLength(1)
+    expect(coupleA[0].id).not.toBe(coupleB[0].id)
+    expect(
+      requireSuccess(
+        await clients[0].from('couples').select('id').eq('id', coupleB[0].id),
+      ),
+    ).toHaveLength(0)
+    expect(
+      requireSuccess(
+        await clients[2]
+          .from('profiles')
+          .select('user_id')
+          .eq('user_id', users[0]),
+      ),
+    ).toHaveLength(0)
+    requireSuccess(await clients[1].rpc('unbind_couple'))
+    expect(
+      requireSuccess(await clients[0].from('couples').select('id')),
+    ).toHaveLength(0)
+    expect(
+      requireSuccess(await clients[1].from('couples').select('id')),
+    ).toHaveLength(0)
+    expect(
+      requireSuccess(await clients[2].from('couples').select('id')),
+    ).toHaveLength(1)
+  } catch (error) {
+    errors.push(error)
+  } finally {
+    for (const client of clients) {
+      const { error } = await client.auth.signOut()
+      if (error) errors.push(error)
+    }
+    for (const id of users) {
+      const { error } = await admin.auth.admin.deleteUser(id)
+      if (error) errors.push(error)
+    }
+  }
+  if (errors.length > 0)
+    throw new AggregateError(errors, 'Local integration failed')
+})

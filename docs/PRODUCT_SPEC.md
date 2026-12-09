@@ -3488,3 +3488,17 @@ Document.
 Continue.
 
 BEGIN DEVELOPMENT NOW.
+
+---
+
+# V5 — Future App Store and cross-platform requirements
+
+This addendum supplements the V4 specification and preserves existing work and the RM0 policy. Continue with React, TypeScript, Vite, Supabase, Cloudflare Pages, Workers, and Workers AI. Native packaging is not required now; Capacitor is the preferred future bridge for web, iOS, and Android distribution.
+
+- Keep business logic platform-independent and prepare platform interfaces for platform detection, notifications, secure storage, biometrics, camera, photo library, haptics, permissions, deep links, OAuth callbacks, uploads, lifecycle, native navigation, installation, widgets, and future in-app purchases. Unsupported capabilities must fail safely; share one backend and account system across platforms.
+- Prepare authentication for Google, email, future Sign in with Apple, native OAuth callbacks, secure session storage, deep links, account deletion, and recovery. Verify current Apple login rules before native release. Never expose privileged credentials.
+- Before App Store release recheck official requirements covering functionality, UGC moderation, reports and blocking, privacy, deletion, age ratings, adult restrictions, AI consent, personal data, purchases, subscriptions, accessibility, and completeness. Do not distribute prohibited sexual content or conceal functionality from reviewers.
+- Centralize feature availability for web/iOS/Android, region, age eligibility, consent, compliance, and environment. Enforce sensitive restrictions server-side. Do not use remote flags to evade review.
+- Future roadmap: Face ID, native push and haptics, home and lock-screen widgets, Live Activities, Siri Shortcuts, camera and photo picker, app shortcuts, Universal Links, native sharing, and Apple Watch companion. Do not delay the PWA for native work.
+- Prepare for future free, premium, and couple entitlements and Apple/Google billing. Do not implement or activate paid subscriptions now. Love Coins are not real money.
+- Phase 2 scope: Supabase configuration, migrations, authentication, profiles, invitations, mutual confirmation, binding and unbinding, relationship modes, RLS, integration and cross-couple security tests. Do not expose unfinished security-sensitive capabilities.

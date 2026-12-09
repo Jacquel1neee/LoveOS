@@ -10,6 +10,8 @@ Before changing code, read `docs/PRODUCT_SPEC.md`, `docs/ROADMAP.md`, and `docs/
 - Keep development fixtures separate from real user data. Never present local browser storage as a production database.
 - Do not expose unfinished security-sensitive features, disable access controls, or commit secrets.
 - No paid services or public deployment without explicit authorization.
+- Preserve the shared PWA/backend architecture for future Capacitor distribution; do not add native packaging or paid services prematurely.
+- Platform flags are never authorization. Enforce sensitive restrictions server-side and never use flags to conceal functionality from reviewers.
 - Keep privacy, mutual consent, and accessible mobile behavior as product requirements.
 - Use TypeScript strict checks, the existing formatter/linter, and focused tests.
 - Update `docs/PROGRESS.md` and the relevant feature documentation with changes and actual validation results.

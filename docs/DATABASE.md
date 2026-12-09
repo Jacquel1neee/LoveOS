@@ -1,5 +1,7 @@
 # Database
 
-No database schema or migration exists yet. The current Phase 1 shell uses no user, couple, or application records.
+Phase 2 introduces a draft local Supabase migration for owner-only profiles, active couples, invitation records, and per-account invitation-attempt limits. Invitations use 256-bit random tokens, expire after 24 hours, require recipient acceptance and creator confirmation, and store only a token hash. Both partners can unbind; the old couple row remains retained but inaccessible to former members. The UI remains disabled until migration, RLS, and end-to-end authentication/security tests pass.
 
-Phase 2 must design PostgreSQL tables, constraints, indexes, transactions, and row-level security before connecting the client. Private records must be scoped to authenticated owners/couples, and balance or reward mutations must be performed by trusted transactional functions. Never use browser storage as a substitute for production persistence.
+The `private` schema is not API-exposed. Clients cannot write couple membership directly; security-definer functions require authenticated identities. Public tables use explicit grants and RLS. Authentication uses Supabase Auth; a user's access token provides `auth.uid()`. Current draft code is not yet a substitute for release security review: distributed abuse prevention, account recovery/deletion, realtime revocation, retention policy, relationship modes, and concurrency validation still need work.
+
+The local Supabase config defaults to `http://127.0.0.1:5173`, with no cloud project or secrets. Only the public URL and publishable/anon key may be supplied in frontend configuration; never put service-role keys there. Review actual provider configuration, redirect allowlists, email confirmation, and production rate limiting before connecting a hosted service. Never use browser storage as a substitute for production persistence.

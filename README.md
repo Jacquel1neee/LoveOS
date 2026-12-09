@@ -28,3 +28,7 @@ npm run build
 ```
 
 See [`docs/PROGRESS.md`](docs/PROGRESS.md) for verified scope, limitations, and the next phase.
+
+## Local Phase 2 backend tests
+
+With Docker running, start the project-scoped local stack with `npx supabase start`. Then run `npm run test:db` and `npm run test:integration`. These tests use local services and temporary test accounts only; the application UI is not connected to them. To stop the local stack without deleting its data, run `npx supabase stop`. Never use hosted project credentials in these tests.

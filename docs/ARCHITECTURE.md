@@ -13,6 +13,13 @@ React + TypeScript + Vite PWA client; Supabase Auth/PostgreSQL/Realtime/Storage;
 - `src/locales/`: i18next resources.
 - `src/stores/`: transient client preferences only.
 - `src/config/`: cross-route navigation metadata.
-- `supabase/` and `workers/` are not yet initialized; no backend is connected.
+- `supabase/`: local configuration, draft Phase 2 migration, and database security tests; not connected to the app.
+- `workers/` is not initialized; no hosted backend is connected.
 
 The frontend must not be treated as an authority for balances, consent, couple membership, or other security-sensitive state. Backend-backed feature work must define authorization boundaries and tests before release.
+
+## Cross-platform direction
+
+Keep domain logic independent of browser and Capacitor APIs; expose platform capabilities through explicit interfaces with unavailable fallbacks rather than simulated success. The PWA remains the only target implemented today. Future Capacitor iOS and Android clients must use the same authenticated backend and data model; native OAuth redirects, secure session persistence, deep links, app lifecycle, and platform-specific permission handling require dedicated adapters and tests before native release. See `CROSS_PLATFORM.md` and `PLATFORM_FEATURE_FLAGS.md`.
+
+Phase 2 uses Supabase Auth and Postgres RLS. Only a public project URL and publishable/anon key belong in the frontend; service-role keys never do. Authentication and couple membership are established by the server, not client flags. Web sessions use an explicitly injected browser storage adapter; future native clients must inject secure native storage and validate their OAuth callback scheme. The local auth config requires email verification, refresh-token rotation, and at least eight characters in passwords. Google and Apple providers are not configured. Enable private UI only after the actual backend and cross-couple tests pass.
