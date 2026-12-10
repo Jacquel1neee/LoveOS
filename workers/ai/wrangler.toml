@@ -1,0 +1,7 @@
+name = "loveos-ai-private-beta"
+main = "index.ts"
+compatibility_date = "2026-12-10"
+workers_dev = false
+
+[ai]
+binding = "AI"

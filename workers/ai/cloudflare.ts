@@ -4,6 +4,15 @@ import type { AiProvider } from './provider'
 
 export const cloudflareModel = '@cf/openai/gpt-oss-20b'
 
+export class CloudflareAiError extends Error {
+  readonly state: 'failed' | 'timed_out' | 'provider_unavailable' | 'invalid_response'
+
+  constructor(state: 'failed' | 'timed_out' | 'provider_unavailable' | 'invalid_response') {
+    super(state)
+    this.state = state
+  }
+}
+
 export interface WorkersAiBinding {
   run(
     model: string,
@@ -23,7 +32,7 @@ export function createCloudflareProvider(ai: WorkersAiBinding): AiProvider {
     async analyze(canonicalContent) {
       const content = JSON.stringify(canonicalContent)
       if (!content || new TextEncoder().encode(content).length > 16_384)
-        throw new Error('Invalid AI input size')
+        throw new CloudflareAiError('failed')
 
       let timeout: ReturnType<typeof setTimeout> | undefined
       let output: unknown
@@ -45,10 +54,10 @@ export function createCloudflareProvider(ai: WorkersAiBinding): AiProvider {
               json_schema: z.toJSONSchema(mediationResultSchema),
             },
           }).catch(() => {
-            throw new Error('AI provider unavailable')
+            throw new CloudflareAiError('provider_unavailable')
           }),
           new Promise<never>((_, reject) => {
-            timeout = setTimeout(() => reject(new Error('AI provider timed out')), 60_000)
+            timeout = setTimeout(() => reject(new CloudflareAiError('timed_out')), 60_000)
           }),
         ])
       } finally {
@@ -56,17 +65,17 @@ export function createCloudflareProvider(ai: WorkersAiBinding): AiProvider {
       }
 
       const envelope = z.object({ response: z.unknown() }).safeParse(output)
-      if (!envelope.success) throw new Error('Invalid AI response envelope')
+      if (!envelope.success) throw new CloudflareAiError('invalid_response')
       let result: unknown = envelope.data.response
       if (typeof result === 'string') {
         try {
           result = JSON.parse(result) as unknown
         } catch {
-          throw new Error('Invalid AI response JSON')
+          throw new CloudflareAiError('invalid_response')
         }
       }
       const validated = mediationResultSchema.safeParse(result)
-      if (!validated.success) throw new Error('Invalid AI response schema')
+      if (!validated.success) throw new CloudflareAiError('invalid_response')
       return validated.data
     },
   }

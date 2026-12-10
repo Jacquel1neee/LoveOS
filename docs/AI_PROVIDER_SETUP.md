@@ -12,7 +12,7 @@ No Ollama model or provider data is persisted by the browser service worker.
 
 ## Cloudflare Workers AI
 
-`workers/ai/` contains a Cloudflare binding adapter with bounded input/output and Zod validation, tested against a mocked binding. The Worker entry point remains disabled, so the adapter is not reachable from the application and no hosted inference has been performed. Its timeout stops waiting but cannot recall a provider request already sent.
+`workers/ai/` contains a Worker handler and Cloudflare binding adapter with bounded input/output and Zod validation. Local tests use real local Supabase Auth/PostgREST and a mocked AI binding; no hosted inference has been performed. The Worker is not configured, deployed, routed, or connected to the application. Its timeout stops waiting but cannot recall a provider request already sent.
 
 Official Cloudflare setup will require:
 
@@ -20,11 +20,15 @@ Official Cloudflare setup will require:
 - a Worker binding or REST token
 - current model identifier
 - current free-tier allowance and terms
-- authentication verification
+- hosted authentication and authorization verification
 - privacy/data-retention review
 - authorized deployment
 
 No credentials or deployment are configured.
+
+The Worker requires `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and an exact HTTPS `APP_ORIGIN` as server-side environment configuration. The service-role key grants powerful database access: keep it in Cloudflare's secret storage, never in the browser, repository, logs or plaintext configuration. Review its blast radius and hosted grants before release. The Wrangler configuration does not enable a workers.dev route. Do not deploy or enable billing without authorization.
+
+The local Supabase seed enables client-published Ollama results **only for local development**. Migrations default that server-side setting to disabled. Never run `supabase/seed.sql` against a hosted database; client-published local results are not trustworthy. Apply the local seed when initializing a new development database or enable the setting through a local database administrator after applying migrations to an existing local volume.
 
 Cloudflare's [pricing documentation](https://developers.cloudflare.com/workers-ai/platform/pricing/) describes a free allocation of 10,000 Neurons per day, resetting at 00:00 UTC; usage beyond that requires a paid Workers plan. Its [limits documentation](https://developers.cloudflare.com/workers-ai/platform/limits/) lists a default text-generation limit of 300 requests per minute and says local Workers AI development also consumes the allowance. Recheck both before release and do not enable paid billing.
 
@@ -35,5 +39,5 @@ Cloudflare's [pricing documentation](https://developers.cloudflare.com/workers-a
 | Target | Status |
 |---|---|
 | Local Ollama | Genuine inference verified |
-| Cloudflare Worker | Adapter tested with a mock; entry point disabled, no account or deployment |
+| Cloudflare Worker | Local handler and database boundary tested with mocked inference; no hosted configuration or deployment |
 | Hosted production AI | Not configured |

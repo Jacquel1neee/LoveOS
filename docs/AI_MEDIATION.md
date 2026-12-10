@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 5C local infrastructure is implemented. A local Ollama provider can perform real inference in development. The Cloudflare Workers AI binding adapter has mock tests, but its Worker entry point remains disabled and it is not deployed.
+Phase 5C local infrastructure is implemented. A local Ollama provider can perform real inference in development. A Cloudflare Worker and its server-only database boundary are implemented locally and tested with mocked inference, but are not configured, deployed, or connected to the application.
 
 ## Genuine local evidence
 
@@ -34,4 +34,6 @@ AI output cannot assign, deduct, punish, change wallets, or create a mission aut
 
 Only local shared perspectives are sent to Ollama in development. Ollama is not enabled in production. The UI offers no-AI fallback for quota or provider failure.
 
-Database client RPCs permit quota reservation and result publication only for `ollama-local`, not Cloudflare requests. This prevents those RPCs from publishing Cloudflare-labeled results, but local clients can still submit fabricated local results; therefore this is not a production trust boundary. The Cloudflare Worker remains disabled until a trusted publication path is implemented and verified.
+Database client RPCs permit quota reservation and result publication only for `ollama-local`, not Cloudflare requests. Local client publication is disabled by default in migrations and enabled only by the local development seed; never apply that seed to hosted databases. The Worker verifies the Auth user and asks service-role-only database RPCs to check the active session, allowlist, active couple, exact provider/model/content consent and server-side quota before inference and again before publication. Local integration tests use real Auth/database and a mocked binding; hosted behavior and live inference remain unverified.
+
+Consent is rechecked just before the provider call and again before publication. A withdrawal after the first check cannot reliably recall data already sent to a provider, but prevents publication when the database observes it. The server caps Cloudflare reservations at 20 per UTC day; quota reservations survive account deletion and are not refunded on provider failure or timeout. After a successful reservation, the Worker opportunistically marks requests processing for at least five minutes as timed out and removes prior-day quota records. If no later request occurs, cleanup is not automatic; scheduled operation remains a release requirement. The service-role credential must never reach the browser or logs.

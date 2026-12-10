@@ -9,7 +9,8 @@ values
  ('00000000-0000-0000-0000-0000000000e3','ai3@example.test','authenticated','authenticated',now(),now(),now()),
  ('00000000-0000-0000-0000-0000000000e4','ai4@example.test','authenticated','authenticated',now(),now(),now());
 create temporary table ai_fixtures(key text primary key,id uuid,token text);
-grant all on ai_fixtures to authenticated;
+grant all on ai_fixtures to authenticated, service_role;
+update private.ai_development_settings set local_inference_enabled = false where singleton;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
@@ -42,12 +43,33 @@ select lives_ok(
  'initiator saves shared perspective'
 );
 
+select throws_ok(
+ format($$select public.create_ai_mediation_request(%L::uuid,'ollama-local','qwen3:4b',gen_random_uuid())$$,(select id from ai_fixtures where key='session')),
+ 'P0001','local AI unavailable','local AI creation is denied when disabled'
+);
+reset role;
+update private.ai_development_settings set local_inference_enabled = true where singleton;
+set local role authenticated;
 insert into ai_fixtures(key,id)
 values('request',public.create_ai_mediation_request(
  (select id from ai_fixtures where key='session'),
  'ollama-local','qwen3:4b',
  '10000000-0000-0000-0000-0000000000e1'
 ));
+reset role;
+update private.ai_development_settings set local_inference_enabled = false where singleton;
+set local role authenticated;
+select throws_ok(
+ format('select public.reserve_ai_mediation_quota(%L::uuid)',(select id from ai_fixtures where key='request')),
+ 'P0001','local AI unavailable','disabled local AI cannot reserve quota'
+);
+select throws_ok(
+ format($$select public.publish_ai_mediation_result(%L::uuid,'{}'::jsonb)$$,(select id from ai_fixtures where key='request')),
+ 'P0001','local AI unavailable','disabled local AI cannot publish a result'
+);
+reset role;
+update private.ai_development_settings set local_inference_enabled = true where singleton;
+set local role authenticated;
 select is(
  (select state from public.ai_mediation_requests where id=(select id from ai_fixtures where key='request')),
  'awaiting_consent','AI request starts awaiting consent'
@@ -141,7 +163,7 @@ select throws_ok(
 insert into ai_fixtures(key,id)
 values('cloud_request',public.create_ai_mediation_request(
  (select id from ai_fixtures where key='session'),
- 'cloudflare-workers-ai','synthetic-cloud-model',
+ 'cloudflare-workers-ai','@cf/openai/gpt-oss-20b',
  '10000000-0000-0000-0000-0000000000e4'
 ));
 select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_request'));
@@ -152,13 +174,139 @@ select throws_ok(
  format('select public.reserve_ai_mediation_quota(%L::uuid)',(select id from ai_fixtures where key='cloud_request')),
  'P0001','local AI request required','browser cannot reserve a Cloudflare request'
 );
+select throws_ok(
+ format('select public.begin_trusted_cloud_ai(%L::uuid,%L::uuid,%L::uuid)',
+   (select id from ai_fixtures where key='cloud_request'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'),
+ '42501',null,'browser cannot invoke trusted AI reservation'
+);
 reset role;
-update public.ai_mediation_requests set state='processing' where id=(select id from ai_fixtures where key='cloud_request');
+insert into private.beta_signup_allowlist(email) values ('ai1@example.test');
+insert into auth.sessions(id,user_id,created_at,updated_at)
+values ('20000000-0000-0000-0000-0000000000e2',
+ '00000000-0000-0000-0000-0000000000e1',clock_timestamp(),clock_timestamp());
+set local role service_role;
+select throws_ok(
+ format('select public.begin_trusted_cloud_ai(%L::uuid,%L::uuid,%L::uuid)',
+   (select id from ai_fixtures where key='cloud_request'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-000000000099'),
+ 'P0001','AI request unavailable','trusted reservation rejects an invalid session'
+);
+select is(
+ (public.begin_trusted_cloud_ai(
+   (select id from ai_fixtures where key='cloud_request'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'
+ )->>'started')::boolean,
+ true,'trusted reservation starts after both exact consents'
+);
+select is(public.check_trusted_cloud_ai(
+  (select id from ai_fixtures where key='cloud_request'),
+  '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'
+),true,'trusted recheck confirms the current consent');
 set local role authenticated;
 select throws_ok(
  format($$select public.publish_ai_mediation_result(%L::uuid,'{"neutral_summary":"fabricated"}'::jsonb)$$,(select id from ai_fixtures where key='cloud_request')),
  'P0001','local AI request required','browser cannot publish a Cloudflare result'
 );
+select public.withdraw_ai_mediation_consent((select id from ai_fixtures where key='cloud_request'));
+reset role;
+set local role service_role;
+select is(public.check_trusted_cloud_ai(
+  (select id from ai_fixtures where key='cloud_request'),
+  '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'
+),false,'trusted recheck rejects withdrawn consent');
+select throws_ok(
+ format($$select public.publish_trusted_cloud_ai(%L::uuid,%L::uuid,%L::uuid,'{"neutral_summary":"result"}'::jsonb)$$,
+   (select id from ai_fixtures where key='cloud_request'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'),
+ 'P0001','AI result unavailable','trusted publication rejects withdrawn consent'
+);
+reset role;
+set local role authenticated;
+
+insert into ai_fixtures(key,id)
+values('cloud_success',public.create_ai_mediation_request(
+ (select id from ai_fixtures where key='session'),
+ 'cloudflare-workers-ai','@cf/openai/gpt-oss-20b',
+ '10000000-0000-0000-0000-0000000000e5'
+));
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_success'));
+reset role;
+set local role service_role;
+select throws_ok(
+ format('select public.begin_trusted_cloud_ai(%L::uuid,%L::uuid,%L::uuid)',
+   (select id from ai_fixtures where key='cloud_success'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'),
+ 'P0001','AI request unavailable','trusted reservation requires both consents'
+);
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_success'));
+reset role;
+set local role service_role;
+select is(
+ (public.begin_trusted_cloud_ai(
+   (select id from ai_fixtures where key='cloud_success'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'
+ )->>'started')::boolean,
+ true,'a fresh request reserves quota'
+);
+select lives_ok(
+ format($$select public.publish_trusted_cloud_ai(%L::uuid,%L::uuid,%L::uuid,'{"neutral_summary":"Synthetic result"}'::jsonb)$$,
+   (select id from ai_fixtures where key='cloud_success'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'),
+ 'service role can publish an authorized result'
+);
+select throws_ok(
+ format('select public.begin_trusted_cloud_ai(%L::uuid,%L::uuid,%L::uuid)',
+   (select id from ai_fixtures where key='cloud_success'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'),
+ 'P0001','AI request unavailable','a completed request cannot be reserved twice'
+);
+reset role;
+update public.ai_mediation_requests set state='processing', updated_at=now()-interval '6 minutes'
+where id=(select id from ai_fixtures where key='cloud_success');
+insert into private.cloud_ai_quota_reservations(request_id,day)
+values ('30000000-0000-0000-0000-0000000000e1',(now() at time zone 'UTC')::date-1);
+set local role service_role;
+select throws_ok('select * from private.cloud_ai_quota_reservations',
+ '42501',null,'service role cannot directly alter quota reservations');
+select is(public.expire_stale_trusted_cloud_ai(),1,'stale processing request is expired');
+reset role;
+select is(
+ (select state from public.ai_mediation_requests where id=(select id from ai_fixtures where key='cloud_success')),
+ 'timed_out','stale processing cannot be published'
+);
+select is((select count(*) from private.cloud_ai_quota_reservations
+ where request_id='30000000-0000-0000-0000-0000000000e1'),
+ 0::bigint,'prior-day quota reservations are purged');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+
+insert into ai_fixtures(key,id)
+values('cloud_quota',public.create_ai_mediation_request(
+ (select id from ai_fixtures where key='session'),
+ 'cloudflare-workers-ai','@cf/openai/gpt-oss-20b',
+ '10000000-0000-0000-0000-0000000000e6'
+));
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_quota'));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_quota'));
+reset role;
+insert into private.cloud_ai_quota_reservations(request_id, day)
+select gen_random_uuid(), (now() at time zone 'UTC')::date from generate_series(1,20);
+set local role service_role;
+select is(
+ (public.begin_trusted_cloud_ai(
+   (select id from ai_fixtures where key='cloud_quota'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'
+ )->>'started')::boolean,
+ false,'trusted daily quota is capped at twenty reservations'
+);
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
 
 insert into ai_fixtures(key,id)
 values('withdraw_request',public.create_ai_mediation_request(
@@ -241,6 +389,9 @@ select lives_ok(
 reset role;
 select is((select count(*) from auth.users where id='00000000-0000-0000-0000-0000000000e1'),
  0::bigint,'account with AI and mission history is deleted');
+select is((select count(*) from private.cloud_ai_quota_reservations
+ where request_id=(select id from ai_fixtures where key='cloud_success')),
+ 1::bigint,'account deletion does not erase the daily quota reservation');
 
 select * from finish();
 rollback;

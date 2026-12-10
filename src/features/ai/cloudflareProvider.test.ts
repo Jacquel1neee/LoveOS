@@ -37,10 +37,10 @@ describe('Cloudflare AI provider adapter', () => {
     const run = vi.fn().mockResolvedValue({ response: '{"neutral_summary":42}' })
     const provider = createCloudflareProvider({ run })
     await expect(provider.analyze({ shared: 'synthetic' })).rejects.toThrow(
-      'Invalid AI response schema',
+      'invalid_response',
     )
     await expect(provider.analyze('x'.repeat(16_384))).rejects.toThrow(
-      'Invalid AI input size',
+      'failed',
     )
     expect(run).toHaveBeenCalledTimes(1)
   })
@@ -52,7 +52,7 @@ describe('Cloudflare AI provider adapter', () => {
         run: () => new Promise(() => {}),
       })
       const pending = expect(provider.analyze({ shared: 'synthetic' })).rejects.toThrow(
-        'AI provider timed out',
+        'timed_out',
       )
       await vi.advanceTimersByTimeAsync(60_000)
       await pending
@@ -66,7 +66,7 @@ describe('Cloudflare AI provider adapter', () => {
       run: () => Promise.reject(new Error('synthetic private content')),
     })
     await expect(provider.analyze({ shared: 'synthetic' })).rejects.toThrow(
-      'AI provider unavailable',
+      'provider_unavailable',
     )
   })
 })
