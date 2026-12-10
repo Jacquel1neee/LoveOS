@@ -2149,3 +2149,370 @@ h1 {
     animation: none;
   }
 }
+
+.rewards-page {
+  max-width: 1000px;
+}
+
+.reward-page-heading,
+.reward-section-heading,
+.reward-list-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.reward-page-heading h1,
+.reward-list-heading h2 {
+  margin: 0;
+}
+
+.reward-balance {
+  display: grid;
+  min-width: 150px;
+  gap: 5px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.reward-balance span {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.reward-balance strong {
+  font-size: 21px;
+}
+
+.reward-readonly-note,
+.reward-consent-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-rose-soft);
+  color: var(--color-text);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.reward-manager-actions {
+  margin-top: 16px;
+}
+
+.reward-template-section {
+  margin-top: 20px;
+}
+
+.reward-section-heading h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.reward-section-heading p {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.reward-template-grid,
+.reward-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.reward-template-card {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: var(--color-surface-soft);
+}
+
+.reward-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--color-rose-soft);
+  color: var(--color-rose-dark);
+}
+
+.reward-template-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+}
+
+.reward-template-copy strong {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.reward-template-copy p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.reward-template-copy small {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.reward-template-card .secondary-button {
+  flex: 0 0 auto;
+}
+
+.reward-list-section {
+  margin-top: 26px;
+}
+
+.reward-list-heading {
+  align-items: end;
+}
+
+.reward-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) minmax(150px, 0.8fr);
+  gap: 10px;
+}
+
+.reward-filter-grid label,
+.reward-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.reward-filter-grid input,
+.reward-filter-grid select,
+.reward-form input:not([type='checkbox']),
+.reward-form select,
+.reward-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.reward-form textarea {
+  resize: vertical;
+}
+
+.reward-filter-grid input:focus-visible,
+.reward-filter-grid select:focus-visible,
+.reward-form input:focus-visible,
+.reward-form select:focus-visible,
+.reward-form textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-rose) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.reward-card {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  min-width: 0;
+}
+
+.reward-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.reward-card-heading h3 {
+  margin: 5px 0 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.reward-card > p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.reward-state {
+  display: inline-flex;
+  width: fit-content;
+  margin: 0;
+}
+
+.reward-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.reward-details div {
+  min-width: 0;
+}
+
+.reward-details dt {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.reward-details dd {
+  margin: 3px 0 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.reward-card .reward-consent-note {
+  font-size: 11px;
+}
+
+.reward-more-details {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.reward-more-details summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--color-rose-dark);
+}
+
+.reward-more-details p {
+  margin: 8px 0 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.reward-card-actions,
+.reward-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.reward-archive-button {
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.reward-archive-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.reward-empty {
+  margin-top: 14px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.reward-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.reward-form h3,
+.reward-form p {
+  margin: 0;
+}
+
+.reward-form > p {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.reward-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.reward-form-wide {
+  grid-column: 1 / -1;
+}
+
+.reward-stock-check {
+  display: flex !important;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px !important;
+}
+
+.reward-stock-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-rose);
+}
+
+.reward-form-actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  .reward-page-heading,
+  .reward-list-heading {
+    flex-direction: column;
+  }
+
+  .reward-balance {
+    width: 100%;
+  }
+
+  .reward-filter-grid {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .reward-template-grid,
+  .reward-card-grid,
+  .reward-form-grid,
+  .reward-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reward-template-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .reward-template-card .secondary-button {
+    margin-left: 51px;
+  }
+
+  .reward-form-wide {
+    grid-column: auto;
+  }
+
+  .reward-card-actions .secondary-button {
+    flex: 1 1 auto;
+  }
+}

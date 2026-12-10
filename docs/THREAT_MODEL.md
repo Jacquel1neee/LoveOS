@@ -26,4 +26,11 @@ Local pgTAP and Auth/PostgREST tests exercise verified-account checks, initial p
 - **Duplicate or forged mission rewards:** a unique per-task settlement and unique mission source references prevent duplicate credit. Existing completed missions receive no historical credit; migration backfill creates only zero-balance wallets.
 - **Former-member access:** wallet and transaction RLS depends on active membership; local DB, integration, and browser tests verify access denial after unbinding.
 
-These are local acceptance controls, not a hosted security review. Exhaustive interleavings, high-volume load, migration rollout on hosted data, distributed abuse protection, and account deletion/retention remain release gates. Love Coin has no purchase, withdrawal, or cash conversion flow; reservations, redemptions, and marketplace records are not implemented.
+## Phase 3C-1 reward catalog threats and controls
+
+- **Unauthorized reward management:** security-definer RPCs require verified active membership, approved Mission/RPG mode, an unpaused couple, and the server-side capability guard. A designated permission lead is enforced by that guard; a null lead allows either member.
+- **Cross-couple reads and writes:** reward records are scoped by active-couple RLS and every mutation binds the target reward to the caller's active couple. Clients have no direct insert/update/delete grants.
+- **Invalid or misleading reward terms:** database constraints and RPC validation bound price, text, dates, finite stock, consent copy, and responsible-member identity. Imported, duplicated, and custom rewards are disabled drafts; enabling is explicit.
+- **Unintended debit or fulfillment:** no redemption, reservation, stock consumption, voucher effect, or wallet debit exists in this slice.
+
+Local pgTAP covers manager-role behavior, both-member behavior when no lead is assigned, mode and pause enforcement, direct-write denial, cross-couple isolation, and access revocation after unbinding. The targeted Phase 3C-1 security review found no remaining vulnerabilities after correcting the reward-manager guard omission. These are local acceptance controls, not a hosted security review. Exhaustive interleavings, high-volume load, migration rollout on hosted data, distributed abuse protection, and account deletion/retention remain release gates. Love Coin has no purchase, withdrawal, or cash conversion flow.

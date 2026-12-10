@@ -119,6 +119,9 @@ export function HomePage() {
           <Link className="text-link" to="/wallet">
             {t('wallet.title')} <ArrowUpRight size={15} />
           </Link>
+          <Link className="text-link" to="/rewards">
+            {t('market.title')} <ArrowUpRight size={15} />
+          </Link>
         </>
       )}
     </div>
@@ -170,6 +173,9 @@ function CoupleSummary() {
         </Link>
         <Link className="text-link" to="/couple/modes">
           {t('coupleModes.modes')}
+        </Link>
+        <Link className="text-link" to="/rewards">
+          {t('market.title')}
         </Link>
       </div>
       <Link className="text-link" to="/couple/invite">

@@ -42,7 +42,7 @@ Base and bonus reward values are configured on each task. When an approved revie
 - Mission polling uses the existing query refresh pattern; this is not realtime delivery.
 - Love Coins have no cash value and cannot be purchased, withdrawn, or redeemed in this phase. Wallet reservations and marketplace redemption remain unimplemented.
 - A targeted read-only local security review found no confirmed vulnerabilities; concurrent duplicate completion, hosted Supabase, OAuth providers, production rate limits, physical-device behavior, and production security remain unverified.
-- Marketplace, vouchers, external gift requests, AI features, and native Capacitor packaging remain outside the completed 3A/3B slices.
+- The Phase 3C-1 reward catalog is a separate local slice. Redemption, reservations, vouchers, external gift requests, AI features, and native Capacitor packaging remain unimplemented.
 
 ## Validation evidence
 

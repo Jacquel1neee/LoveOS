@@ -3090,7 +3090,7 @@ Phase 2 shared settings distinguish couple-visible name, dates and theme from ea
 
 ## Phase 3 — Tasks and economy
 
-Phase 3A missions and Phase 3B wallets/ledger are implemented and locally validated. Phase 3C marketplace/vouchers and 3D external gift-request records remain future work. Wallet and mission behavior is documented in `MISSION_SYSTEM.md` and `WALLET_SYSTEM.md`.
+Phase 3A missions and Phase 3B wallets/ledger are implemented and locally validated. Phase 3C-1 implements the four-language reward catalog, 60 editable starter templates, and couple reward management; it does not implement reservations, redemptions, vouchers, or external gift-request records. Phase 3C-2 and Phase 3D remain future work. Wallet, mission, and reward behavior is documented in `MISSION_SYSTEM.md`, `WALLET_SYSTEM.md`, and `REWARD_SYSTEM.md`.
 
 - Task management.
 - Task lifecycle.

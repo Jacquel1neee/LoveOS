@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Phase 1, Phase 2, Phase 3A (Love Missions), and Phase 3B (Love Coin wallet/ledger) are implemented and locally validated. Phase 3C marketplace/vouchers and 3D external gift-request records are queued as separate roadmap slices. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
+Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), and Phase 3C-1 (reward catalog and management) are implemented and locally validated. Redemption/reservations (3C-2), voucher effects, and 3D external gift-request records remain separate roadmap slices. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
 
 ### Completed
 
@@ -26,12 +26,15 @@ Phase 1, Phase 2, Phase 3A (Love Missions), and Phase 3B (Love Coin wallet/ledge
 - Added the four-language `/wallet` route and home balance summary, paginated/type/date-filtered history, confirmation/error states, insufficient-balance feedback, and cache removal when no active couple remains.
 - Added 63 wallet pgTAP assertions and extended the local integration flow to race two overspending transfers after an actual mission reward. Extended the four-user Chromium flow to cover reward persistence, gifts, shared contributions, insufficient balance, cross-couple denial, and former-member denial.
 - Added the Phase 3B account-cleanup migration for actor-linked ledger rows after an E2E teardown exposed that the restrictive FK prevented fixture deletion.
+- Added Phase 3C-1 reward tables, 60 four-language starter templates, RLS-scoped reads, server-only create/import/update/duplicate/enable/disable/archive RPCs, and four-language market management UI.
+- Corrected the reward capability guard so designated permission leads alone can create/manage rewards when a lead is assigned; couples without a lead retain both-member management. The targeted Phase 3C-1 security review found no remaining vulnerabilities.
+- Added 39 reward-market pgTAP assertions and extended the four-user browser flow to cover template browsing, non-manager denial, disabled import/edit, custom draft creation, and existing couple isolation.
 
 ### Phase 2 local acceptance matrix
 
 | Acceptance criterion | Implementation evidence | Test evidence | Status | Remaining blocker |
 |---|---|---|---|---|
-| Local Supabase configuration and migrations | Versioned local migrations; local Auth/Postgres configuration | 238 pgTAP assertions; Auth/PostgREST integration | PASS locally | Hosted project/configuration is a release gate |
+| Local Supabase configuration and migrations | Versioned local migrations; local Auth/PostgREST configuration | 277 pgTAP assertions; Auth/PostgREST integration | PASS locally | Hosted project/configuration is a release gate |
 | Authentication, verification, recovery, and profile management | Local email auth and password recovery; owner-only display-name profile | Auth browser journey; verified-account and profile database tests | PASS for local scope | OAuth providers and expanded avatar/profile onboarding remain future/release work |
 | Invitation, mutual binding, and independent unbinding | Server-side invitation and membership RPCs; former members lose active membership | Four-user/two-couple Playwright journey; DB tests | PASS locally | Account deletion, retention policy, and realtime cache revocation remain release gates |
 | Shared settings and private member preferences | Couple fields are shared; nickname/title are member-scoped | pgTAP privacy/isolation assertions; browser read-back and partner check | PASS locally | Hosted RLS/grants need a separate review |
@@ -39,9 +42,9 @@ Phase 1, Phase 2, Phase 3A (Love Missions), and Phase 3B (Love Coin wallet/ledge
 | RLS and cross-couple isolation | Active membership gates couple data; no direct client writes to membership | Two-couple database and browser tests | PASS locally | Hosted configuration and exhaustive concurrency remain unverified |
 | Integration and browser coverage | Local services use real Auth/PostgREST and independent users | Integration test plus 5 Chromium E2E tests, including four-user missions and wallet transfers | PASS locally | Physical iPhone and external providers are not tested |
 
-**Category A — Local implementation blockers:** None against the defined Phase 2, Phase 3A, and Phase 3B local acceptance scopes. Expanded onboarding, avatars, blocking/rebinding, and broader concurrency are tracked separately.
+**Category A — Local implementation blockers:** None against the defined Phase 2, Phase 3A, Phase 3B, and Phase 3C-1 local acceptance scopes. Expanded onboarding, avatars, blocking/rebinding, and broader concurrency are tracked separately.
 
-**Category B — Future dependent-module requirements:** Phase 3C marketplace/voucher reservations and redemption, Phase 3D external gift-request records, and future game/AI actions remain separate slices. Reserved balances stay zero until a reservation workflow is implemented.
+**Category B — Future dependent-module requirements:** Phase 3C-2 redemption/reservations and voucher effects, Phase 3D external gift-request records, and future game/AI actions remain separate slices. Reserved balances stay zero until a reservation workflow is implemented.
 
 **Category C — Production and release requirements:** Hosted Supabase/RLS/grants review, provider OAuth and external email, a complete account-deletion/retention workflow, distributed abuse controls, realtime/cache revocation, production security review, physical-device checks, current App Store compliance review, and explicit deployment approval remain outstanding. They are not claimed complete and do not block local Phase 3B development.
 
@@ -49,7 +52,7 @@ Phase 1, Phase 2, Phase 3A (Love Missions), and Phase 3B (Love Coin wallet/ledge
 
 - This remains a local-only development implementation. Hosted Supabase, Cloudflare services, OAuth providers, native adapters, physical-device behavior, production rate limits, and deployment are not configured.
 - Expanded profile onboarding, a complete account-deletion UI/retention policy, broader abuse prevention, exhaustive concurrency/deadlock testing, realtime revocation, and hosted security review remain outstanding. These are not assertions of production readiness.
-- Phase 3A and 3B are complete locally. Marketplace/vouchers, reservations/redemptions, external gift requests, agreements, relationship repair, AI, chat, and other later-phase workflows are not implemented. No real-money services or entitlements exist.
+- Phase 3A, 3B, and 3C-1 are complete locally. Redemption/reservations, voucher effects, external gift requests, agreements, relationship repair, AI, chat, and other later-phase workflows are not implemented. No real-money services or entitlements exist.
 - Authentication sessions remain in browser storage, accessible to same-origin scripts; this is not native secure storage or XSS protection.
 - Full dependency audit still reports four moderate development/build-chain advisories in the Vite PWA/Workbox dependency tree. No forced incompatible downgrade was applied. Production-only audit reports zero vulnerabilities.
 - Physical iPhone installation, hosted security behavior, and app-store compliance have not been verified.
@@ -58,17 +61,17 @@ Phase 1, Phase 2, Phase 3A (Love Missions), and Phase 3B (Love Coin wallet/ledge
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- `npm test` — passed, 17 tests.
+- `npm test` — passed, 19 tests.
 - `npm run test:security` — passed, 7 checks.
-- `npm run test:db` — passed, 238 pgTAP assertions across seven files (58 settings/modes/pause, 56 mission, and 63 wallet assertions).
-- `npm run test:integration` — passed, one local Auth/PostgREST flow covering verified accounts, two couples, and competing confirmation.
+- `npm run test:db` — passed, 277 pgTAP assertions across eight files, including 39 reward-market assertions.
+- `npm run test:integration` — latest two runs failed on the existing competing-confirmation race with SQLSTATE `40P01`; an earlier run passed. This is a known Phase 2 issue outside the Phase 3C-1 changes and remains a release gate.
 - `npm run build` — passed; PWA service worker and install manifest generated. The main JavaScript bundle is 589.07 kB; Vite reports a non-fatal over-500-kB chunk warning.
-- `npm run test:e2e` — passed, 5 Chromium tests: 3 PWA shell tests, local authentication/password recovery, and a four-user/two-couple journey including mission and wallet flows.
-- Standalone TypeScript runtime validation — passed, 10/10 assertions: home route, lint, typecheck, unit/security/database/integration/browser tests, production build, and production dependency audit.
+- `npm run test:e2e` — passed, including the four-user/two-couple journey for mission, wallet, and reward-market flows.
+- Latest standalone TypeScript runtime validation — 9/10 assertions passed; the integration assertion failed on the known competing-confirmation `40P01` race. Home route, lint, typecheck, 19 unit tests, security tests, database tests, browser acceptance, build, and production dependency audit passed.
 - `npm audit --omit=dev` — passed, 0 production vulnerabilities.
 - Full `npm audit` — 4 moderate development/build-chain advisories; do not force the incompatible downgrade suggested by npm.
 - `git diff --check` — passed.
 
 ### Next
 
-Phase 3B wallet/ledger local acceptance and its targeted security review are complete. Checkpoint this slice before starting Phase 3C marketplace/vouchers or Phase 3D external gift requests. Continue recording the production gates above; do not deploy, add paid services, or add native packaging without authorization.
+Phase 3C-1 local acceptance and its targeted security review are complete. Checkpoint this slice before beginning Phase 3C-2 redemption/reservations. Voucher effects and Phase 3D external gift requests remain separate, gated work. Continue recording the production gates above; do not deploy, add paid services, or add native packaging without authorization.

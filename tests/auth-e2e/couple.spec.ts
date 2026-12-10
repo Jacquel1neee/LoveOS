@@ -279,6 +279,34 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await expect(pages[0].locator('.wallet-balance').first()).toHaveText('90 LC')
     await expect(pages[1].locator('.wallet-balance').nth(1)).toHaveText('15 LC')
 
+    await pages[0].goto('/rewards')
+    await expect(pages[0].getByRole('heading', { name: '心愿市集' })).toBeVisible()
+    await expect(pages[0].locator('.reward-template-card')).toHaveCount(60)
+    await expect(
+      pages[0].getByRole('button', { name: '导入模板' }).first(),
+    ).toBeDisabled()
+    await pages[1].goto('/rewards')
+    await expect(pages[1].locator('.reward-template-card')).toHaveCount(60)
+    await pages[1].getByRole('button', { name: '导入模板' }).first().click()
+    await expect(pages[1].getByText('模板已导入为停用草稿。')).toBeVisible()
+    await pages[1].getByLabel('奖励名称').fill('约会抱抱邀请')
+    await pages[1].getByRole('button', { name: '保存修改' }).click()
+    const importedReward = pages[1]
+      .locator('.reward-card')
+      .filter({ hasText: '约会抱抱邀请' })
+    await expect(importedReward).toBeVisible()
+    await expect(importedReward.getByText('停用草稿')).toBeVisible()
+    await expect(importedReward.getByRole('button', { name: '启用' })).toBeVisible()
+
+    await pages[1].getByRole('button', { name: '创建自定义奖励' }).click()
+    await pages[1].getByLabel('奖励名称').fill('共同散步邀请')
+    await pages[1].getByLabel('描述').fill('一起选择时间和路线。')
+    await pages[1].getByLabel('同意与界限说明').fill('双方都可以随时改期或拒绝。')
+    await pages[1].getByRole('button', { name: '保存为停用草稿' }).click()
+    await expect(
+      pages[1].locator('.reward-card').filter({ hasText: '共同散步邀请' }),
+    ).toBeVisible()
+
     const clients = users.map(() =>
       createClient(localUrl, localKeys.anon, {
         auth: { persistSession: false, autoRefreshToken: false },
