@@ -36,6 +36,10 @@ The integration suite races replayed same-invitation confirmations and competing
 
 The inventory database suite verifies settlement-triggered issuance, supported item types, duplicate consumption denial, direct-write denial, ownership/couple isolation, lazy expiration, and usage history. Browser acceptance verifies an issued wish invitation is shown in `/inventory` and can be consumed once. Mission retry remains explicitly unavailable, and mission extension consumption follows the existing mission-extension RPC and pending-extension rules.
 
+## Phase 3D external gifts
+
+The external-gift database suite verifies MYR integer cents, idempotent replay, payer/recipient/couple authorization, requested/accepted/paid/acknowledged/rejected/cancelled/expired/disputed transitions, direct-write denial, cross-couple isolation, and former-member access. Browser acceptance creates, accepts, marks paid, and acknowledges an RM10 request. No real transfer, credential, or proof upload flow exists.
+
 Production gates still include hosted configuration and privileges, provider OAuth/email, full account deletion/retention, distributed abuse protection, exhaustive concurrency, realtime revocation, and physical-device review.
 
 ## Later phases

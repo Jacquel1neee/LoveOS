@@ -57,3 +57,10 @@ The integration suite confirms replayed and competing invitation behavior. 20/20
 - **Unauthorized or duplicate consumption:** ownership, active-couple RLS, available state, expiration, and row locks are required. Replaying consumption rejects an item already used.
 - **Cross-couple effects:** inventory RPCs verify owner and active couple before invoking simple consumption or mission extension.
 - **Refund misuse:** refund revokes available source inventory and writes usage history in the refund transaction. Already-consumed items remain consumed and cannot be reused.
+
+## Phase 3D external gift threats
+
+- **Unauthorized gift requests:** payer, recipient, and requester IDs must belong to the active couple and recipient/payer roles must match the couple.
+- **Idempotency replay:** identical replay returns the original request; changed payer, recipient, amount, purpose or message is rejected.
+- **Fake transfer verification:** marking paid and acknowledging are mutually visible status states only. LoveOS does not verify or execute transfers.
+- **Cross-couple/former-member access:** RLS and RPC couple checks scope requests; unbinding removes active reads and mutations.

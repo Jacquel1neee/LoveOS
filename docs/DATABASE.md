@@ -37,3 +37,7 @@ The create, import, update, duplicate, enable/disable, and archive RPCs require 
 ## Phase 3C-3 Love Inventory
 
 `20261209180000_phase3c3_love_inventory.sql` creates couple/owner-scoped inventory and usage-history tables. A trigger issues one inventory item atomically when a reward redemption becomes fulfilled. Items are unique by source redemption and remain RLS read-only for clients. Consumption verifies ownership, active couple membership, available state, and lazy expiration. Mission extension vouchers call the existing extension RPC; retry and unsupported effects remain unavailable. `20261209190000_inventory_refund_revocation.sql` revokes available source inventory atomically when a fulfilled redemption is refunded.
+
+## Phase 3D external gift requests
+
+`20261209200000_phase3d_external_gifts.sql` creates couple-scoped MYR external gift requests with integer cents and 30-day lazy expiration. RLS and RPCs bind payer, recipient, requester, and couple roles. Create/replay, accept/reject/cancel, sender-paid status, recipient acknowledgment, dispute, and expiration use server-authoritative state transitions. Direct writes are revoked. No bank, payment, proof, credential, Love Coin, or real-money transfer operation is implemented.

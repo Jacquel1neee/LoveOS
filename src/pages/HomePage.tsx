@@ -125,6 +125,9 @@ export function HomePage() {
           <Link className="text-link" to="/inventory">
             {t('inventory.title')} <ArrowUpRight size={15} />
           </Link>
+          <Link className="text-link" to="/gifts">
+            {t('gifts.title')} <ArrowUpRight size={15} />
+          </Link>
         </>
       )}
     </div>

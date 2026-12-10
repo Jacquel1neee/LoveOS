@@ -6,7 +6,7 @@ Phase 3B is implemented for local PWA and local Supabase acceptance only. No hos
 
 The current slice provides one personal wallet per couple member and one shared couple wallet, all initialized at zero. The wallet page shows server-backed available/reserved balances, earned/spent/received totals, day/week/month aggregates, and paginated transaction history with type and date filters. The home page shows personal and shared balances. The four-language UI supports voluntary gifts from one member's personal wallet to their partner and voluntary contributions to the shared wallet.
 
-Phase 3C-1 provides the reward catalog and management slice. Phase 3C-2 adds reward reservations and settlements. Phase 3C-3 issues inventory from successfully settled redemptions; see `REWARD_SYSTEM.md` and `VOUCHER_SYSTEM.md`. External gift requests, daily check-ins, event awards, unsupported game effects, and real-money transfers remain future work. There is no client-side or browser-storage balance or subscription.
+Phase 3C-1 provides the reward catalog and management slice. Phase 3C-2 adds reward reservations and settlements. Phase 3C-3 issues inventory from successfully settled redemptions. Phase 3D adds external MYR gift-request status workflows only; it does not debit Love Coin or execute real money. See `REWARD_SYSTEM.md`, `VOUCHER_SYSTEM.md`, and `GIFT_SYSTEM.md`. Daily check-ins, event awards, unsupported game effects, and real-money payment integrations remain outside the current implementation.
 
 ## Persistence and migration
 
