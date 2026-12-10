@@ -222,6 +222,16 @@ test('four independent users bind two couples and unbinding revokes access', asy
     const partnerOneRepair = pages[0]
       .locator('.repair-session-card')
       .filter({ hasText: '沟通修复' })
+    await partnerOneRepair.getByRole('button', { name: '创建 AI 分析请求' }).click()
+    await pages[1].goto('/repair')
+    await repairCard.getByRole('button', { name: '我同意处理当前共享内容' }).click()
+    await pages[0].goto('/repair')
+    await partnerOneRepair.getByRole('button', { name: '我同意处理当前共享内容' }).click()
+    await expect(partnerOneRepair.getByText('已授权', { exact: true })).toBeVisible()
+    await partnerOneRepair.getByRole('button', { name: '撤回同意' }).click()
+    await expect(partnerOneRepair.getByText('同意已撤回', { exact: true })).toBeVisible()
+    await partnerOneRepair.getByRole('button', { name: '创建 AI 分析请求' }).click()
+    await expect(partnerOneRepair.getByText('等待双方同意', { exact: true })).toBeVisible()
     await partnerOneRepair.getByRole('button', { name: '选择修复计划' }).click()
     await partnerOneRepair
       .getByLabel('修复计划模板')

@@ -16,6 +16,8 @@ The server snapshots only perspectives where `shared=true`, hashes the canonical
 
 Withdrawn consent and stale snapshots are not processed or published.
 
+Withdrawing consent redacts the stored snapshot and result, and invalidates both approvals. A new request and two new approvals are required to resume. Withdrawal cannot recall content already sent to a provider. Previously created suggestions and missions are retained separately; their cleanup is not yet implemented.
+
 ## Structured output
 
 The provider interface validates neutral summary, both perspectives, misunderstandings, needs, communication suggestions, apology, repair tasks, shared plan, follow-up questions, safety concerns, and limitations.

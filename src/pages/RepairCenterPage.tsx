@@ -518,7 +518,7 @@ function RepairWorkspace({
                             <p>
                               {t('repairCenter.aiContentHash')}: {request.content_hash.slice(0, 12)}
                             </p>
-                            {['awaiting_consent', 'consent_withdrawn'].includes(request.state) && (
+                            {request.state === 'awaiting_consent' && (
                               <div className="repair-actions">
                                 <button
                                   className="auth-submit"
@@ -528,15 +528,27 @@ function RepairWorkspace({
                                 >
                                   {t('repairCenter.aiConsent')}
                                 </button>
-                                <button
-                                  className="secondary-button"
-                                  disabled={busy}
-                                  onClick={() => void withdrawAi(request.id)}
-                                  type="button"
-                                >
-                                  {t('repairCenter.aiWithdraw')}
-                                </button>
                               </div>
+                            )}
+                            {['awaiting_consent', 'authorized', 'processing', 'completed'].includes(request.state) && (
+                              <button
+                                className="secondary-button"
+                                disabled={busy}
+                                onClick={() => void withdrawAi(request.id)}
+                                type="button"
+                              >
+                                {t('repairCenter.aiWithdraw')}
+                              </button>
+                            )}
+                            {request.state === 'consent_withdrawn' && (
+                              <button
+                                className="secondary-button"
+                                disabled={!import.meta.env.DEV || busy}
+                                onClick={() => void createAi(repairSession.id)}
+                                type="button"
+                              >
+                                {t('repairCenter.createAi')}
+                              </button>
                             )}
                             <p>{t('repairCenter.aiConsentCount', { count: consents })}</p>
                             {request.state === 'authorized' && (

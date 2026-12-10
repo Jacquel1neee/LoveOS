@@ -117,6 +117,27 @@ select is(
  true,'mutually approved AI suggestion creates an existing mission'
 );
 
+select lives_ok(
+ format('select public.withdraw_ai_mediation_consent(%L::uuid)',(select id from ai_fixtures where key='request')),
+ 'either participant can withdraw consent after publication'
+);
+select is(
+ (select canonical_content from public.ai_mediation_requests where id=(select id from ai_fixtures where key='request')),
+ '{}'::jsonb,'consent withdrawal redacts the stored snapshot'
+);
+select is(
+ (select result from public.ai_mediation_requests where id=(select id from ai_fixtures where key='request')),
+ null::jsonb,'consent withdrawal redacts the stored result'
+);
+select is(
+ (select count(*) from public.ai_mediation_consents where request_id=(select id from ai_fixtures where key='request') and withdrawn_at is null),
+ 0::bigint,'consent withdrawal invalidates both approvals'
+);
+select throws_ok(
+ format('select public.grant_ai_mediation_consent(%L::uuid)',(select id from ai_fixtures where key='request')),
+ 'P0001','AI mediation consent cannot be granted','redacted requests cannot be reauthorized'
+);
+
 insert into ai_fixtures(key,id)
 values('withdraw_request',public.create_ai_mediation_request(
  (select id from ai_fixtures where key='session'),
