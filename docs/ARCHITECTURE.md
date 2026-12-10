@@ -14,7 +14,7 @@ React + TypeScript + Vite PWA client; Supabase Auth/PostgreSQL/Realtime/Storage;
 - `src/stores/`: transient client preferences only.
 - `src/config/`: cross-route navigation metadata.
 - `supabase/`: local configuration, Phase 2 and Phase 3A/3B/3C-1 migrations, and database security tests. The local development app connects to Supabase Auth and authorized Postgres RPCs; no hosted backend is connected.
-- `workers/ai/` contains a locally tested trusted Worker handler and AI adapter; no hosted backend is connected or deployed.
+- `workers/ai/` contains a locally tested trusted Worker handler and AI adapter. A client helper sends only a request ID and Auth token and is tested against that handler with local Auth and mocked inference; it is not connected to the UI. No hosted backend is connected or deployed.
 
 The frontend must not be treated as an authority for balances, consent, couple membership, or other security-sensitive state. Backend-backed feature work must define authorization boundaries and tests before release.
 

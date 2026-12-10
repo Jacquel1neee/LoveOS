@@ -12,7 +12,9 @@ No Ollama model or provider data is persisted by the browser service worker.
 
 ## Cloudflare Workers AI
 
-`workers/ai/` contains a Worker handler and Cloudflare binding adapter with bounded input/output and Zod validation. Local tests use real local Supabase Auth/PostgREST and a mocked AI binding; no hosted inference has been performed. The Worker is not configured, deployed, routed, or connected to the application. Its timeout stops waiting but cannot recall a provider request already sent.
+`workers/ai/` contains a Worker handler and Cloudflare binding adapter with bounded input/output and Zod validation. Local tests use real local Supabase Auth/PostgREST and a mocked AI binding; no hosted inference has been performed. The Worker is not configured, deployed, routed, or connected to the application UI. Its timeout stops waiting but cannot recall a provider request already sent.
+
+A locally tested client helper can invoke the trusted Worker with the current Auth access token and a request ID only; it does not send shared content or publish results. It requires an HTTPS `*.workers.dev/ai` endpoint, refuses redirects, bounds response size and request time, and surfaces errors. The caller must reload the authorized database record for the result rather than treating the response as a result. A client timeout does not cancel server-side processing; reload the request state before considering a retry. A local integration test routes the helper to the Worker handler with real local Auth/PostgREST and mocked inference. This helper is not wired to the UI or production configuration; an eventual custom route requires a separately reviewed endpoint policy.
 
 Official Cloudflare setup will require:
 

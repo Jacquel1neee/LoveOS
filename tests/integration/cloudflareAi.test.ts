@@ -2,10 +2,13 @@ import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { expect, it, vi } from 'vitest'
+import { createAiMediationRequest } from '../../src/features/ai/aiService'
+import { runTrustedCloudAi } from '../../src/features/ai/trustedCloudClient'
 import worker from '../../workers/ai/index'
 
 const localUrl = 'http://127.0.0.1:54321'
 const testUrl = 'https://loveos-local.invalid'
+const workerUrl = 'https://loveos-test.workers.dev/ai'
 const password = 'LocalTest123!'
 const options = { auth: { persistSession: false, autoRefreshToken: false } }
 const result = {
@@ -86,10 +89,10 @@ it('enforces real Auth, exact consent and withdrawal across the Worker and local
       p_session_id: repair, p_decision: 'accepted',
     }))
     const createRequest = async () => {
-      const id: string = requireSuccess(await clients[0].rpc('create_ai_mediation_request', {
-        p_session_id: repair, p_provider: 'cloudflare-workers-ai',
-        p_model: '@cf/openai/gpt-oss-20b', p_idempotency_key: randomUUID(),
-      }))
+      const id = await createAiMediationRequest(
+        clients[0], repair, 'cloudflare-workers-ai',
+        '@cf/openai/gpt-oss-20b', randomUUID(),
+      )
       requestIds.push(id)
       return id
     }
@@ -110,6 +113,12 @@ it('enforces real Auth, exact consent and withdrawal across the Worker and local
         url.host = '127.0.0.1:54321'
         return realFetch(input instanceof Request ? new Request(url, input) : url, init)
       }
+      if (url.href === workerUrl) {
+        const request = new Request(input, init)
+        const headers = new Headers(request.headers)
+        headers.set('origin', env.APP_ORIGIN)
+        return worker.fetch(new Request(request, { headers }), env)
+      }
       if (url.origin === localUrl) return realFetch(input, init)
       throw new Error('Integration test refused a non-local request')
     })
@@ -127,11 +136,18 @@ it('enforces real Auth, exact consent and withdrawal across the Worker and local
     const first = await createRequest()
     await approve(clients[0], first)
     expect((await invoke(first, token)).status).toBe(403)
+    await expect(runTrustedCloudAi(clients[0], workerUrl, first))
+      .rejects.toThrow('Trusted AI request failed (HTTP 403)')
     expect(run).not.toHaveBeenCalled()
     await approve(clients[1], first)
     expect((await invoke(first, partnerToken)).status).toBe(403)
-    const simultaneous = await Promise.all([invoke(first, token), invoke(first, token)])
-    expect(simultaneous.map((response) => response.status).sort()).toEqual([200, 403])
+    await expect(runTrustedCloudAi(clients[1], workerUrl, first))
+      .rejects.toThrow('Trusted AI request failed (HTTP 403)')
+    const simultaneous = await Promise.allSettled([
+      runTrustedCloudAi(clients[0], workerUrl, first),
+      runTrustedCloudAi(clients[0], workerUrl, first),
+    ])
+    expect(simultaneous.map((outcome) => outcome.status).sort()).toEqual(['fulfilled', 'rejected'])
     expect(run).toHaveBeenCalledTimes(1)
     const saved = requireSuccess(await clients[0].from('ai_mediation_requests')
       .select('state,result').eq('id', first).single())
@@ -150,7 +166,8 @@ it('enforces real Auth, exact consent and withdrawal across the Worker and local
       }))
       return { response: JSON.stringify(result) }
     })
-    expect((await invoke(second, token)).status).toBe(409)
+    await expect(runTrustedCloudAi(clients[0], workerUrl, second))
+      .rejects.toThrow('Trusted AI request failed (HTTP 409)')
     const withdrawn = requireSuccess(await clients[0].from('ai_mediation_requests')
       .select('state,result,canonical_content').eq('id', second).single())
     expect(withdrawn).toEqual({ state: 'consent_withdrawn', result: null, canonical_content: {} })
@@ -162,7 +179,8 @@ it('enforces real Auth, exact consent and withdrawal across the Worker and local
       requireSuccess(await clients[0].auth.signOut({ scope: 'global' }))
       return { response: JSON.stringify(result) }
     })
-    expect((await invoke(third, token)).status).toBe(409)
+    await expect(runTrustedCloudAi(clients[0], workerUrl, third))
+      .rejects.toThrow('Trusted AI request failed (HTTP 409)')
     const revoked = requireSuccess(await clients[1].from('ai_mediation_requests')
       .select('state,result').eq('id', third).single())
     expect(revoked).toEqual({ state: 'failed', result: null })

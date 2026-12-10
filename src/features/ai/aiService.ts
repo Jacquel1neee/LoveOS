@@ -114,7 +114,7 @@ export async function loadAiMediation(
 export async function createAiMediationRequest(
   client: SupabaseClient,
   sessionId: string,
-  provider: 'ollama-local',
+  provider: 'ollama-local' | 'cloudflare-workers-ai',
   model: string,
   idempotencyKey: string,
 ) {
