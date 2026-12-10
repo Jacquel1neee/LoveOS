@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 
 // Remove these blockers only after the referenced release gates have been completed.
 const blockers = [
-  'Production authentication is deliberately disabled and hosted authorization is unverified.',
+  'Hosted authentication is default-off and hosted authorization is unverified.',
   'Privacy notices, cleanup, moderation and private-beta release gates are incomplete.',
 ]
 

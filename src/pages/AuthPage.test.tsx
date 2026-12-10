@@ -51,6 +51,12 @@ beforeEach(() => {
 })
 
 describe('local Google OAuth', () => {
+  it('describes cloud storage rather than local-only development in production', () => {
+    vi.stubEnv('DEV', false)
+    render(<MemoryRouter><AuthPage kind="signIn" /></MemoryRouter>)
+    expect(screen.getByText('私人测试：账户及伴侣数据存储于已配置的云服务。')).toBeVisible()
+  })
+
   it('starts Google OAuth with a same-origin callback only when enabled locally', async () => {
     vi.stubEnv('DEV', true)
     vi.stubEnv('VITE_GOOGLE_AUTH_ENABLED', 'true')

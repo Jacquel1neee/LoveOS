@@ -100,7 +100,7 @@ export function HomePage() {
 
       <p className="honesty-note">
         <span className="note-dot" />
-        {session ? t('auth.signedInNote') : t('home.noAccountNote')}
+        {session ? t(import.meta.env.DEV ? 'auth.signedInNote' : 'auth.hostedSignedIn') : t('home.noAccountNote')}
       </p>
       {client && (
         <Link

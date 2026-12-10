@@ -2,6 +2,8 @@ export const authResources = {
   'zh-CN': {
     account: '账户',
     localOnly: '本地开发测试：账户和邮件仅在此电脑的 Supabase 环境中使用。',
+    hostedNotice: '私人测试：账户及伴侣数据存储于已配置的云服务。',
+    hostedSignedIn: '你已登录私人测试账户。',
     openAccount: '打开账户',
     signIn: '登录',
     signUp: '注册',
@@ -61,6 +63,8 @@ export const authResources = {
     account: 'Account',
     localOnly:
       'Local development: accounts and email are only used by this computer’s Supabase environment.',
+    hostedNotice: 'Private beta: account and couple data are stored with configured cloud services.',
+    hostedSignedIn: 'You are signed in to the private beta.',
     openAccount: 'Open account',
     signIn: 'Sign in',
     signUp: 'Sign up',
@@ -126,6 +130,8 @@ export const authResources = {
   'zh-TW': {
     account: '帳戶',
     localOnly: '本機開發測試：帳戶和郵件僅在此電腦的 Supabase 環境中使用。',
+    hostedNotice: '私人測試：帳戶及伴侶資料儲存於已設定的雲端服務。',
+    hostedSignedIn: '你已登入私人測試帳戶。',
     openAccount: '開啟帳戶',
     signIn: '登入',
     signUp: '註冊',
@@ -184,6 +190,8 @@ export const authResources = {
     account: 'Akaun',
     localOnly:
       'Pembangunan setempat: akaun dan e-mel hanya digunakan dalam Supabase pada komputer ini.',
+    hostedNotice: 'Beta peribadi: data akaun dan pasangan disimpan dalam perkhidmatan awan yang dikonfigurasi.',
+    hostedSignedIn: 'Anda telah log masuk ke beta peribadi.',
     openAccount: 'Buka akaun',
     signIn: 'Log masuk',
     signUp: 'Daftar',

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { createSupabaseClient } from '../../services/supabase'
 import { queryClient } from '../../services/queryClient'
+import { hostedAuthConfig } from '../../config/hostedAuth'
 import { AuthContext } from './AuthContext'
 
 function localClient() {
@@ -18,7 +19,18 @@ function localClient() {
   return createSupabaseClient({ url, publishableKey: key }, window.localStorage)
 }
 
-const client = localClient()
+const hostedConfig = import.meta.env.PROD
+  ? hostedAuthConfig({
+      enabled: import.meta.env.VITE_HOSTED_AUTH_ENABLED,
+      origin: import.meta.env.VITE_HOSTED_AUTH_ORIGIN,
+      projectRef: import.meta.env.VITE_SUPABASE_PROJECT_REF,
+      url: import.meta.env.VITE_SUPABASE_URL,
+      publishableKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    }, window.location.origin)
+  : null
+const client = hostedConfig
+  ? createSupabaseClient(hostedConfig, window.localStorage)
+  : localClient()
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)

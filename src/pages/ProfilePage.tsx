@@ -68,7 +68,7 @@ export function ProfilePage() {
         <div>
           <h2>{t(session ? 'auth.account' : 'profile.statusTitle')}</h2>
           <p>
-            {t(session ? 'auth.signedInNote' : 'profile.statusDescription')}
+            {t(session ? (import.meta.env.DEV ? 'auth.signedInNote' : 'auth.hostedSignedIn') : 'profile.statusDescription')}
           </p>
         </div>
         <span className="phase-pill">{t('home.phaseOne')}</span>
@@ -76,7 +76,7 @@ export function ProfilePage() {
       {client && (
         <section className="settings-card">
           <h2>{t('auth.account')}</h2>
-          <p>{t('auth.localOnly')}</p>
+          <p>{t(import.meta.env.DEV ? 'auth.localOnly' : 'auth.hostedNotice')}</p>
           <Link
             className="text-link"
             to={session ? '/account' : '/account/sign-in'}

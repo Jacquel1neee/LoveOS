@@ -6,7 +6,7 @@ Local blocking ends the relationship and rejects future invitations between the 
 
 A separate scheduled retention Worker is prepared but disabled and undeployed. It invokes the report/challenge and stale AI/prior-day quota cleanups in separate transactions; if the latter fails, the former remains committed and a retry is safe. It has no HTTP handler, accepts only the configured Supabase HTTPS origin, disables redirects, bounds request time and reports generic failures. It still requires a broad service-role secret, hosted-grant review, retention approval and monitoring. Mocked tests and an isolated local PostgREST integration check of the report/challenge cleanup are not proof of hosted scheduling or erasure.
 
-Development mode connects authentication, display-name profiles, invitations, couple settings, mutually approved relationship modes, pause/resume, and activity history to local Supabase only. Hosted backend integration and production release remain unavailable. This is not a production-ready secure multi-user product.
+Development mode connects authentication, display-name profiles, invitations, couple settings, mutually approved relationship modes, pause/resume, and activity history to local Supabase only. A production Auth configuration gate is implemented but default-off and unverified against hosted services. It checks the exact Pages origin and Supabase project URL and rejects recognized privileged keys; legacy JWT payload inspection does not validate signatures. It does not enforce signup, identity, sessions, or RLS. Server-side checks and hosted release verification remain mandatory. This is not a production-ready secure multi-user product.
 
 Before Phase 2 release:
 

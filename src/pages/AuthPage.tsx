@@ -110,7 +110,7 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
     <section className="auth-page">
       <p className="eyebrow">LOVEOS · {t('auth.account')}</p>
       <h1>{t(`auth.${title}`)}</h1>
-      <p className="page-intro">{t('auth.localOnly')}</p>
+      <p className="page-intro">{t(import.meta.env.DEV ? 'auth.localOnly' : 'auth.hostedNotice')}</p>
       <div className="settings-card auth-card">
         {kind === 'signIn' && accountDeleted && (
           <p role="status">{t('auth.accountDeleted')}</p>

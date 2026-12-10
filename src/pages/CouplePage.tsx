@@ -176,7 +176,7 @@ function CoupleWorkspace({ client }: { client: SupabaseClient }) {
     <section className="auth-page couple-page">
       <p className="eyebrow">LOVEOS · {t('couple.open')}</p>
       <h1>{state.couple ? t('couple.bound') : t('couple.title')}</h1>
-      <p className="page-intro">{t('couple.localOnly')}</p>
+      <p className="page-intro">{t(import.meta.env.DEV ? 'couple.localOnly' : 'auth.hostedNotice')}</p>
       {error && (
         <p className="auth-error" role="alert">
           {error}
