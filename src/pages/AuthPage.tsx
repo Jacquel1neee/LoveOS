@@ -17,12 +17,15 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [googleError, setGoogleError] = useState('')
   const navigationState: unknown = location.state
   const accountDeleted =
     typeof navigationState === 'object' &&
     navigationState !== null &&
     'accountDeleted' in navigationState &&
     navigationState.accountDeleted === true
+  const googleEnabled =
+    import.meta.env.DEV && import.meta.env.VITE_GOOGLE_AUTH_ENABLED === 'true'
 
   if (!client) return <p role="status">{t('auth.unavailable')}</p>
   if (loading) return <p role="status">{t('auth.loading')}</p>
@@ -37,6 +40,7 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
     event.preventDefault()
     if (!client) return
     setError('')
+    setGoogleError('')
     setMessage('')
     if ((kind === 'signUp' || kind === 'reset') && password !== confirmation) {
       setError(t('auth.passwordMismatch'))
@@ -75,6 +79,24 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
       }
     } catch {
       setError(t('auth.error'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function signInWithGoogle() {
+    if (!client || !googleEnabled) return
+    setBusy(true)
+    setError('')
+    setGoogleError('')
+    try {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/account` },
+      })
+      if (error) throw error
+    } catch {
+      setGoogleError(t('auth.googleError'))
     } finally {
       setBusy(false)
     }
@@ -190,7 +212,15 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
               {t('auth.noAccount')}{' '}
               <Link to="/account/sign-up">{t('auth.signUp')}</Link>
             </span>
-            <p>{t('auth.googleUnavailable')}</p>
+            {googleEnabled ? (
+              <>
+                <button type="button" className="auth-link-button" disabled={busy}
+                  onClick={() => void signInWithGoogle()}>
+                  {t('auth.googleSignIn')}
+                </button>
+                {googleError && <p role="alert" className="auth-error">{googleError}</p>}
+              </>
+            ) : <p>{t('auth.googleUnavailable')}</p>}
           </div>
         )}
         {kind === 'signUp' && (

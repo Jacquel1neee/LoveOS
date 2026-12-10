@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   signInWithOtp: vi.fn(),
   verifyOtp: vi.fn(),
   signInWithPassword: vi.fn(),
+  signInWithOAuth: vi.fn(),
   signOut: vi.fn(),
   maybeSingle: vi.fn(),
 }))
@@ -21,6 +22,7 @@ vi.mock('../features/auth/AuthContext', () => ({
         signInWithOtp: mocks.signInWithOtp,
         verifyOtp: mocks.verifyOtp,
         signInWithPassword: mocks.signInWithPassword,
+        signInWithOAuth: mocks.signInWithOAuth,
         signOut: mocks.signOut,
       },
       from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.maybeSingle }) }) }),
@@ -28,9 +30,12 @@ vi.mock('../features/auth/AuthContext', () => ({
   }),
 }))
 
-import { AccountPage } from './AuthPage'
+import { AccountPage, AuthPage } from './AuthPage'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllEnvs()
+})
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -42,6 +47,37 @@ beforeEach(() => {
   mocks.signInWithOtp.mockResolvedValue({ error: null })
   mocks.verifyOtp.mockResolvedValue({ data: { user: { id: 'user-id' } }, error: null })
   mocks.signOut.mockResolvedValue({ error: null })
+  mocks.signInWithOAuth.mockResolvedValue({ error: null })
+})
+
+describe('local Google OAuth', () => {
+  it('starts Google OAuth with a same-origin callback only when enabled locally', async () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_GOOGLE_AUTH_ENABLED', 'true')
+    render(<MemoryRouter><AuthPage kind="signIn" /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: '使用 Google 登录' }))
+    await waitFor(() => expect(mocks.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google', options: { redirectTo: `${window.location.origin}/account` },
+    }))
+  })
+
+  it('does not expose Google sign-in in production even if the flag is set', () => {
+    vi.stubEnv('DEV', false)
+    vi.stubEnv('VITE_GOOGLE_AUTH_ENABLED', 'true')
+    render(<MemoryRouter><AuthPage kind="signIn" /></MemoryRouter>)
+    expect(screen.queryByRole('button', { name: '使用 Google 登录' })).not.toBeInTheDocument()
+    expect(screen.getByText('Google 登录尚未配置。')).toBeVisible()
+  })
+
+  it('reports a provider failure without exposing details', async () => {
+    vi.stubEnv('DEV', true)
+    vi.stubEnv('VITE_GOOGLE_AUTH_ENABLED', 'true')
+    mocks.signInWithOAuth.mockResolvedValue({ error: new Error('private provider details') })
+    render(<MemoryRouter><AuthPage kind="signIn" /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: '使用 Google 登录' }))
+    expect(await screen.findByText('无法启动 Google 登录，请稍后重试。')).toBeVisible()
+    expect(screen.queryByText('private provider details')).not.toBeInTheDocument()
+  })
 })
 
 async function prepareEmailDeletion() {
