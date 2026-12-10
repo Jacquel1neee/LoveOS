@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 const localUrl = 'http://127.0.0.1:54321'
 const password = 'LocalTest123!'
 
-it('requires a new authenticated session before deleting an account', async () => {
+function localKeys() {
   const status = execFileSync(
     './node_modules/.bin/supabase',
     ['status', '-o', 'env'],
@@ -19,10 +19,15 @@ it('requires a new authenticated session before deleting an account', async () =
   }
   if (value('API_URL') !== localUrl)
     throw new Error('Tests require local Supabase')
+  return { service: value('SERVICE_ROLE_KEY'), anon: value('ANON_KEY') }
+}
+
+it('requires a new authenticated session before deleting an account', async () => {
+  const keys = localKeys()
   const options = { auth: { persistSession: false, autoRefreshToken: false } }
-  const admin = createClient(localUrl, value('SERVICE_ROLE_KEY'), options)
-  const client = createClient(localUrl, value('ANON_KEY'), options)
-  const other = createClient(localUrl, value('ANON_KEY'), options)
+  const admin = createClient(localUrl, keys.service, options)
+  const client = createClient(localUrl, keys.anon, options)
+  const other = createClient(localUrl, keys.anon, options)
   const fixtures: { id: string; email: string; deleted: boolean }[] = []
   const allowed: string[] = []
   const errors: unknown[] = []
@@ -70,7 +75,7 @@ it('requires a new authenticated session before deleting an account', async () =
     const otherSession = await other.auth.getSession()
     if (otherSession.error || !otherSession.data.session)
       throw otherSession.error ?? new Error('Second session unavailable')
-    const oldOther = createClient(localUrl, value('ANON_KEY'), {
+    const oldOther = createClient(localUrl, keys.anon, {
       ...options,
       global: {
         headers: {
@@ -156,10 +161,11 @@ it('requires a new authenticated session before deleting an account', async () =
     if (deleted.error) throw deleted.error
     fixtures[0].deleted = true
     expect((await client.auth.getUser()).error).not.toBeNull()
-    const oldClient = createClient(localUrl, value('ANON_KEY'), {
+    const oldClient = createClient(localUrl, keys.anon, {
       ...options,
       global: { headers: { Authorization: `Bearer ${oldToken}` } },
     })
+
     expect((await oldClient.rpc('is_verified_account')).data).toBe(false)
   } catch (error) {
     errors.push(error)
@@ -180,4 +186,74 @@ it('requires a new authenticated session before deleting an account', async () =
   }
   if (errors.length)
     throw new AggregateError(errors, 'Account deletion test failed')
+})
+
+it('allows a synthetic Google-only account to reauthenticate by email before deletion', async () => {
+  const keys = localKeys()
+  const options = { auth: { persistSession: false, autoRefreshToken: false } }
+  const admin = createClient(localUrl, keys.service, options)
+  const client = createClient(localUrl, keys.anon, options)
+  const email = `loveos-delete-otp-${randomUUID()}@example.test`
+  let userId: string | undefined
+  const errors: unknown[] = []
+  try {
+    const allowed = await admin.rpc('manage_beta_signup_allowlist', {
+      candidate_email: email, allow_signup: true,
+    })
+    if (allowed.error) throw allowed.error
+    const created = await admin.auth.admin.createUser({ email, email_confirm: true })
+    if (created.error || !created.data.user)
+      throw created.error ?? new Error('Fixture user unavailable')
+    userId = created.data.user.id
+    const first = await admin.auth.admin.generateLink({ type: 'magiclink', email })
+    if (first.error) throw first.error
+    const signedIn = await client.auth.verifyOtp({
+      email, token: first.data.properties.email_otp, type: 'email',
+    })
+    if (signedIn.error) throw signedIn.error
+    if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error('Invalid fixture user ID')
+    execFileSync('docker', [
+      'exec', 'supabase_db_LoveOS', 'psql', '-U', 'postgres', '-d', 'postgres',
+      '-v', 'ON_ERROR_STOP=1', '-c',
+      `delete from auth.identities where user_id = '${userId}'::uuid;
+       insert into auth.identities (provider_id,user_id,identity_data,provider,created_at,updated_at)
+       select id::text, id, jsonb_build_object('sub',id::text,'email',email,'email_verified',true), 'google', now(), now()
+       from auth.users where id = '${userId}'::uuid;
+       update auth.users set raw_app_meta_data='{"provider":"google","providers":["google"]}'::jsonb
+       where id = '${userId}'::uuid;`,
+    ], { stdio: 'ignore' })
+    const challenge = await client.rpc('prepare_account_deletion')
+    if (challenge.error) throw challenge.error
+    expect((await client.rpc('delete_own_account', {
+      challenge_id: challenge.data,
+    })).error?.message).toContain('reauthentication required')
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    const sent = await client.auth.signInWithOtp({
+      email, options: { shouldCreateUser: false },
+    })
+    if (sent.error) throw sent.error
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    const second = await admin.auth.admin.generateLink({ type: 'magiclink', email })
+    if (second.error) throw second.error
+    const reauthenticated = await client.auth.verifyOtp({
+      email, token: second.data.properties.email_otp, type: 'email',
+    })
+    if (reauthenticated.error) throw reauthenticated.error
+    expect(reauthenticated.data.user?.id).toBe(userId)
+    const deleted = await client.rpc('delete_own_account', { challenge_id: challenge.data })
+    if (deleted.error) throw deleted.error
+    userId = undefined
+  } catch (error) {
+    errors.push(error)
+  } finally {
+    if (userId) {
+      const deleted = await admin.auth.admin.deleteUser(userId)
+      if (deleted.error) errors.push(deleted.error)
+    }
+    const removed = await admin.rpc('manage_beta_signup_allowlist', {
+      candidate_email: email, allow_signup: false,
+    })
+    if (removed.error) errors.push(removed.error)
+  }
+  if (errors.length) throw new AggregateError(errors, 'Passwordless deletion test failed')
 })

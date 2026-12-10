@@ -12,7 +12,7 @@ Reports are visible to trusted administrators, not the reported person. Their te
 
 ## Sharing and deletion
 
-Active partners can access records intended to be shared. Unbinding ends active access, cancels pending reward reservations, and redacts AI request snapshots/results; other historical records may remain. Deleting an account with the locally implemented password reauthentication removes its active and historical couples and their shared records **for both partners**, the Auth user and sessions, and its allowlist entry. Reports may remain. Google-only reauthentication, Storage and provider-side erasure, backup handling and hosted verification are not implemented.
+Active partners can access records intended to be shared. Unbinding ends active access, cancels pending reward reservations, and redacts AI request snapshots/results; other historical records may remain. Deleting an account with the locally implemented password or email-code reauthentication removes its active and historical couples and their shared records **for both partners**, the Auth user and sessions, and its allowlist entry. Reports may remain. Google-only identity behavior, Storage and provider-side erasure, backup handling and hosted verification remain unverified.
 
 The proposed local retention behavior and outstanding work are in [data retention](DATA_RETENTION.md). No retention period or erasure guarantee should be promised until the missing operational and legal review is complete.
 

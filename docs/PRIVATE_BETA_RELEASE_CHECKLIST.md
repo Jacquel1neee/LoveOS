@@ -2,11 +2,11 @@
 
 This is a release gate, not evidence that a deployment exists. Do not deploy, push, activate paid services or invite participants without explicit authorization.
 
-- [ ] Complete local account-safety work: Google-only reauthentication, comprehensive cleanup, abuse response and exhaustive concurrency tests. Review and verify the disabled scheduled retention Worker before enabling it.
+- [ ] Complete local account-safety work: verify email-code reauthentication for an actual Google-only identity, comprehensive cleanup, abuse response and exhaustive concurrency tests. Review and verify the disabled scheduled retention Worker before enabling it.
 - [ ] Review and publish localized [privacy](PRIVACY_POLICY.md), [terms](TERMS_OF_SERVICE.md), [AI notice](AI_PROCESSING_NOTICE.md) and [retention](DATA_RETENTION.md), including operator contact and eligibility.
 - [ ] Create only authorized free Supabase and Cloudflare resources; check current quotas and prohibit paid-plan activation. Keep service keys and OAuth secrets out of the browser and repository.
 - [ ] Replay migrations on a new isolated Supabase project without applying `supabase/seed.sql`; verify RLS, grants, PostgREST connection identity, allowlist hook, revoked sessions and cross-couple isolation on the hosted project.
-- [ ] Configure Auth URLs, email delivery, Google OAuth and test both allowed and denied signups. Google sign-in and Google-only deletion are not yet implemented in the app.
+- [ ] Configure Auth URLs, email delivery and the email-code template, Google OAuth and test both allowed and denied signups. Google sign-in is not implemented; Google-only deletion has not been verified.
 - [ ] Review trusted Worker grants, secret blast radius, quota concurrency, consent withdrawal, provider terms and actual free-tier model behavior. Test hosted inference using synthetic content only.
 - [ ] Implement and test production Auth, explicit AI consent notice and client integration before exposing private features. The current production client intentionally refuses hosted Auth.
 - [ ] Verify Cloudflare Pages headers, SPA routes, PWA update/offline behavior and policy links at the deployed origin; verify cleanup and error monitoring.

@@ -215,6 +215,9 @@ export function AccountPage() {
   const [profileMessage, setProfileMessage] = useState('')
   const [deleting, setDeleting] = useState(false)
   const [deletePassword, setDeletePassword] = useState('')
+  const [deleteMethod, setDeleteMethod] = useState<'password' | 'email'>('password')
+  const [deleteChallenge, setDeleteChallenge] = useState<string | null>(null)
+  const [deleteCode, setDeleteCode] = useState('')
   const [deleteConfirmed, setDeleteConfirmed] = useState(false)
   const [deleted, setDeleted] = useState(false)
   const userId = session?.user.id
@@ -285,15 +288,28 @@ export function AccountPage() {
     setError('')
     let accountDeleted = false
     try {
-      const challenge = await client.rpc('prepare_account_deletion')
-      if (challenge.error) throw challenge.error
-      const reauthentication = await client.auth.signInWithPassword({
-        email: session.user.email,
-        password: deletePassword,
-      })
+      let challengeId = deleteChallenge
+      if (deleteMethod === 'password') {
+        const challenge = await client.rpc('prepare_account_deletion')
+        if (challenge.error) throw challenge.error
+        challengeId = challenge.data
+      }
+      if (!challengeId) throw new Error('Deletion challenge unavailable')
+      const reauthentication = deleteMethod === 'password'
+        ? await client.auth.signInWithPassword({
+            email: session.user.email,
+            password: deletePassword,
+          })
+        : await client.auth.verifyOtp({
+            email: session.user.email,
+            token: deleteCode,
+            type: 'email',
+          })
       if (reauthentication.error) throw reauthentication.error
+      if (reauthentication.data.user?.id !== userId)
+        throw new Error('Reauthenticated account does not match')
       const result = await client.rpc('delete_own_account', {
-        challenge_id: challenge.data,
+        challenge_id: challengeId,
       })
       if (result.error) throw result.error
       accountDeleted = true
@@ -311,6 +327,31 @@ export function AccountPage() {
       )
     } finally {
       setDeletePassword('')
+      setDeleteCode('')
+      setBusy(false)
+    }
+  }
+
+  async function sendDeletionCode() {
+    if (!client || !session?.user.email) return
+    setBusy(true)
+    setError('')
+    setDeleteChallenge(null)
+    setDeleteCode('')
+    try {
+      const challenge = await client.rpc('prepare_account_deletion')
+      if (challenge.error) throw challenge.error
+      if (typeof challenge.data !== 'string' || !challenge.data)
+        throw new Error('Deletion challenge unavailable')
+      const sent = await client.auth.signInWithOtp({
+        email: session.user.email,
+        options: { shouldCreateUser: false },
+      })
+      if (sent.error) throw sent.error
+      setDeleteChallenge(challenge.data)
+    } catch {
+      setError(t('auth.deleteCodeError'))
+    } finally {
       setBusy(false)
     }
   }
@@ -379,15 +420,44 @@ export function AccountPage() {
             <h2>{t('auth.deleteAccount')}</h2>
             <p>{t('auth.deleteWarning')}</p>
             <label>
-              {t('auth.deletePassword')}
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={deletePassword}
-                onChange={(event) => setDeletePassword(event.target.value)}
-                required
-              />
+              {t('auth.deleteMethod')}
+              <select value={deleteMethod} onChange={(event) => {
+                setDeleteMethod(event.target.value === 'email' ? 'email' : 'password')
+                setDeleteChallenge(null)
+                setDeleteCode('')
+                setDeletePassword('')
+              }}>
+                <option value="password">{t('auth.deleteMethodPassword')}</option>
+                <option value="email">{t('auth.deleteMethodEmail')}</option>
+              </select>
             </label>
+            {deleteMethod === 'password' ? (
+              <label>
+                {t('auth.deletePassword')}
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={deletePassword}
+                  onChange={(event) => setDeletePassword(event.target.value)}
+                  required
+                />
+              </label>
+            ) : (
+              <>
+                <button type="button" className="auth-link-button" disabled={busy}
+                  onClick={() => void sendDeletionCode()}>
+                  {t('auth.deleteSendCode')}
+                </button>
+                {deleteChallenge && (
+                  <label>
+                    {t('auth.deleteCodeSent')}
+                    <input type="text" inputMode="numeric" autoComplete="one-time-code"
+                      pattern="[0-9]{6}" maxLength={6} value={deleteCode}
+                      onChange={(event) => setDeleteCode(event.target.value)} required />
+                  </label>
+                )}
+              </>
+            )}
             <label>
               <input
                 type="checkbox"
@@ -397,7 +467,8 @@ export function AccountPage() {
               />
               {t('auth.deleteConfirm')}
             </label>
-            <button type="submit" className="auth-submit" disabled={busy}>
+            <button type="submit" className="auth-submit"
+              disabled={busy || (deleteMethod === 'email' && !deleteChallenge)}>
               {t('auth.deleteAction')}
             </button>
             <button
@@ -407,6 +478,9 @@ export function AccountPage() {
               onClick={() => {
                 setDeleting(false)
                 setDeletePassword('')
+                setDeleteChallenge(null)
+                setDeleteCode('')
+                setDeleteMethod('password')
                 setDeleteConfirmed(false)
               }}
             >
