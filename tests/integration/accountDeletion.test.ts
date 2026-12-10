@@ -78,26 +78,56 @@ it('requires a new authenticated session before deleting an account', async () =
         },
       },
     })
+    const profile = await other.from('profiles').insert({
+      user_id: fixtures[1].id,
+      display_name: 'Synthetic account',
+    })
+    if (profile.error) throw profile.error
+    async function expectRestricted() {
+      expect((await oldOther.rpc('is_verified_account')).data).toBe(false)
+      const visibleProfile = await oldOther
+        .from('profiles')
+        .select('user_id')
+        .eq('user_id', fixtures[1].id)
+      expect(visibleProfile.error).toBeNull()
+      expect(visibleProfile.data).toEqual([])
+      for (const name of [
+        'expire_love_inventory',
+        'expire_love_gift_requests',
+        'expire_love_agreements',
+        'expire_love_violation_reports',
+        'expire_reward_redemptions',
+      ]) {
+        expect((await oldOther.rpc(name)).error?.message).toContain(
+          'verified account required',
+        )
+      }
+      expect(
+        (await oldOther.rpc('set_love_gift_monthly_budget', { p_limit_cents: 100 }))
+          .error?.message,
+      ).toContain('verified account required')
+      expect(
+        (await oldOther.rpc('create_challenge_wheel', { p_name: 'Synthetic' }))
+          .error?.message,
+      ).toContain('verified account required')
+      expect(
+        (
+          await oldOther.rpc('create_ai_mediation_request', {
+            p_session_id: randomUUID(),
+            p_provider: 'ollama-local',
+            p_model: 'qwen3:4b',
+            p_idempotency_key: randomUUID(),
+          })
+        ).error?.message,
+      ).toContain('verified account required')
+    }
     expect((await oldOther.rpc('is_verified_account')).data).toBe(true)
     const removed = await admin.rpc('manage_beta_signup_allowlist', {
       candidate_email: fixtures[1].email,
       allow_signup: false,
     })
     if (removed.error) throw removed.error
-    expect((await oldOther.rpc('is_verified_account')).data).toBe(false)
-    expect((await oldOther.rpc('expire_love_inventory')).error?.message).toContain(
-      'verified account required',
-    )
-    expect(
-      (
-        await oldOther.rpc('create_ai_mediation_request', {
-          p_session_id: randomUUID(),
-          p_provider: 'ollama-local',
-          p_model: 'qwen3:4b',
-          p_idempotency_key: randomUUID(),
-        })
-      ).error?.message,
-    ).toContain('verified account required')
+    await expectRestricted()
     const restored = await admin.rpc('manage_beta_signup_allowlist', {
       candidate_email: fixtures[1].email,
       allow_signup: true,
@@ -106,10 +136,7 @@ it('requires a new authenticated session before deleting an account', async () =
     expect((await oldOther.rpc('is_verified_account')).data).toBe(true)
     const revoked = await other.auth.signOut({ scope: 'global' })
     if (revoked.error) throw revoked.error
-    expect((await oldOther.rpc('is_verified_account')).data).toBe(false)
-    expect((await oldOther.rpc('expire_love_inventory')).error?.message).toContain(
-      'verified account required',
-    )
+    await expectRestricted()
     expect(
       (
         await client.auth.signInWithPassword({
