@@ -3425,3 +3425,12 @@ h1 {
   border-radius: 10px;
   background: var(--color-surface);
 }
+
+.repair-ai-task {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}

@@ -22,6 +22,12 @@ The provider interface validates neutral summary, both perspectives, misundersta
 
 Zod rejects unsupported participant types, oversized fields, HTML-like payload ambiguity, and invalid task objects. Invalid output is never converted into missions or actions.
 
+## Phase 5D repair missions
+
+AI repair tasks are proposals only. Each selected task becomes a `repair_ai_suggestions` row and requires both partners to approve. Only an approved suggestion can invoke the existing mission RPC.
+
+AI output cannot assign, deduct, punish, change wallets, or create a mission automatically. Shared improvement plans store goals and linked mission IDs, not relationship-worth judgments.
+
 ## Privacy and fallback
 
 Only local shared perspectives are sent to Ollama in development. Ollama is not enabled in production. The UI offers no-AI fallback for quota or provider failure.

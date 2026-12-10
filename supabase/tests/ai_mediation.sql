@@ -20,6 +20,11 @@ insert into public.profiles values(auth.uid(),'AI2',now(),now());
 select public.accept_couple_invitation((select token from ai_fixtures where key='a'));
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
 select public.confirm_couple_invitation((select id from ai_fixtures where key='a'));
+insert into ai_fixtures(key,id)
+values('mode',public.propose_couple_modes(array['mission'],null,null));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+select public.decide_couple_modes((select id from ai_fixtures where key='mode'),true);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
 
 insert into ai_fixtures(key,id)
 values('session',public.create_repair_session(
@@ -81,6 +86,35 @@ select lives_ok(
 select is(
  (select state from public.ai_mediation_requests where id=(select id from ai_fixtures where key='request')),
  'completed','AI request completes'
+);
+
+insert into ai_fixtures(key,id)
+values('plan',public.create_repair_improvement_plan(
+ (select id from ai_fixtures where key='session'),
+ 'Shared communication plan',
+ '["Discuss schedules","Use clear updates"]'::jsonb,
+ 7
+));
+insert into ai_fixtures(key,id)
+values('suggestion',public.create_repair_ai_suggestion(
+ (select id from ai_fixtures where key='request'),
+ 'Schedule a calm check-in','Review availability for ten minutes.',15,'both'
+));
+select lives_ok(
+ format('select public.approve_repair_ai_suggestion(%L::uuid)',(select id from ai_fixtures where key='suggestion')),
+ 'partner A approves AI repair suggestion'
+);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+select lives_ok(
+ format('select public.approve_repair_ai_suggestion(%L::uuid)',(select id from ai_fixtures where key='suggestion')),
+ 'partner B approves AI repair suggestion'
+);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+insert into ai_fixtures(key,id)
+select 'mission',public.create_repair_ai_mission((select id from ai_fixtures where key='suggestion'));
+select is(
+ (select mission_task_id is not null from public.repair_ai_suggestions where id=(select id from ai_fixtures where key='suggestion')),
+ true,'mutually approved AI suggestion creates an existing mission'
 );
 
 insert into ai_fixtures(key,id)

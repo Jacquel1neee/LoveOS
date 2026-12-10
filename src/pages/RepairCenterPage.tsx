@@ -21,11 +21,15 @@ import {
 } from '../features/repair/repairService'
 import {
   createAiMediationRequest,
+  createRepairAiSuggestion,
+  approveRepairAiSuggestion,
+  createRepairAiMission,
   grantAiConsent,
   loadAiMediation,
   publishAiResult,
   reserveAiQuota,
   withdrawAiConsent,
+  type AiRepairSuggestion,
   type AiConsent,
   type AiMediationRequest,
 } from '../features/ai/aiService'
@@ -99,6 +103,7 @@ function RepairWorkspace({
   const [success, setSuccess] = useState('')
   const [aiRequests, setAiRequests] = useState<AiMediationRequest[]>([])
   const [aiConsents, setAiConsents] = useState<AiConsent[]>([])
+  const [aiSuggestions, setAiSuggestions] = useState<AiRepairSuggestion[]>([])
 
   useEffect(() => {
     if (!couple?.id) return
@@ -106,10 +111,13 @@ function RepairWorkspace({
       .then((value) => {
         setAiRequests(value.requests)
         setAiConsents(value.consents)
+        setAiSuggestions(value.suggestions)
+        setAiSuggestions(value.suggestions)
       })
       .catch(() => {
         setAiRequests([])
         setAiConsents([])
+        setAiSuggestions([])
       })
   }, [client, couple?.id])
 
@@ -548,8 +556,78 @@ function RepairWorkspace({
                                 <div className="repair-ai-result">
                                   <h4>{t('repairCenter.aiResult')}</h4>
                                   <p>{String((request.result as { neutral_summary: unknown }).neutral_summary)}</p>
+                                  {Array.isArray((request.result as { repair_tasks?: unknown }).repair_tasks) &&
+                                    ((request.result as unknown as { repair_tasks: Array<{ title: string; description: string; suggested_duration_minutes: number; participant_type: 'both' | 'initiator' | 'recipient'; reason: string }> }).repair_tasks).map((task, index) => (
+                                      <div className="repair-ai-task" key={`${task.title}-${index}`}>
+                                        <strong>{task.title}</strong>
+                                        <p>{task.description}</p>
+                                        <button
+                                          className="secondary-button"
+                                          disabled={busy}
+                                          onClick={() =>
+                                            void run(
+                                              async () => {
+                                                await createRepairAiSuggestion(
+                                                  client,
+                                                  request.id,
+                                                  task.title,
+                                                  task.description,
+                                                  task.suggested_duration_minutes,
+                                                  task.participant_type,
+                                                )
+                                              },
+                                              t('repairCenter.aiSuggestionCreated'),
+                                            )
+                                          }
+                                          type="button"
+                                        >
+                                          {t('repairCenter.approvalSuggestion')}
+                                        </button>
+                                      </div>
+                                    ))}
                                 </div>
                               )}
+                            {aiSuggestions
+                              .filter((suggestion) => suggestion.ai_request_id === request.id)
+                              .map((suggestion) => (
+                                <div className="repair-ai-task" key={suggestion.id}>
+                                  <strong>{suggestion.title}</strong>
+                                  <p>{suggestion.state}</p>
+                                  {suggestion.state === 'proposed' && (
+                                    <button
+                                      className="auth-submit"
+                                      disabled={busy}
+                                      onClick={() =>
+                                        void run(
+                                          () => approveRepairAiSuggestion(client, suggestion.id),
+                                          t('repairCenter.aiSuggestionApproved'),
+                                        )
+                                      }
+                                      type="button"
+                                    >
+                                      {t('repairCenter.approve')}
+                                    </button>
+                                  )}
+                                  {suggestion.state === 'approved' && (
+                                    <button
+                                      className="auth-submit"
+                                      disabled={busy}
+                                      onClick={() =>
+                                        void run(
+                                          async () => {
+                                            await createRepairAiMission(client, suggestion.id)
+                                            await refreshAi()
+                                          },
+                                          t('repairCenter.aiMissionCreated'),
+                                        )
+                                      }
+                                      type="button"
+                                    >
+                                      {t('repairCenter.createMission')}
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
                           </div>
                         )
                       })

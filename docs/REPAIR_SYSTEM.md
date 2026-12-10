@@ -39,3 +39,9 @@ Seven predefined repair programs and 60 editable repair-task templates are avail
 Mutual approval activates a repair program or activity. The existing mission service creates a zero-reward relationship-improvement mission only after both participants approve an activity and an authorized member creates the mission. Reflections are private until explicitly shared.
 
 Private perspectives can be withdrawn or deleted through authenticated RPCs. Unshared perspectives are excluded by RLS and RPC response data. Former members cannot access old program or mission records.
+
+## Phase 5C and 5D
+
+Phase 5C binds canonical shared perspectives to exact dual consent and a local Ollama provider. Perspective changes invalidate consents and redact snapshots/results. Cloudflare remains unconfigured.
+
+Phase 5D AI repair tasks are proposals. Both partners approve a suggestion before it creates an existing Love Mission. AI output never executes wallet, punishment, or mission actions directly.

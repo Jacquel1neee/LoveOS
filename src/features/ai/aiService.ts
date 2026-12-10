@@ -44,11 +44,43 @@ const consentSchema = z.object({
 export type AiMediationRequest = z.infer<typeof aiRequestSchema>
 export type AiConsent = z.infer<typeof consentSchema>
 
+const suggestionSchema = z.object({
+  id: z.string().uuid(),
+  ai_request_id: z.string().uuid(),
+  session_id: z.string().uuid(),
+  couple_id: z.string().uuid(),
+  created_by: z.string().uuid(),
+  title: z.string(),
+  description: z.string(),
+  duration_minutes: z.number().int(),
+  participant_type: z.enum(['both', 'initiator', 'recipient']),
+  state: z.enum(['proposed', 'approved', 'declined', 'mission_created', 'withdrawn']),
+  mission_task_id: z.string().uuid().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+
+const planSchema = z.object({
+  id: z.string().uuid(),
+  session_id: z.string().uuid(),
+  couple_id: z.string().uuid(),
+  creator_user_id: z.string().uuid(),
+  title: z.string(),
+  goals: z.array(z.unknown()),
+  duration_days: z.number().int(),
+  state: z.enum(['proposed', 'active', 'paused', 'completed', 'withdrawn', 'declined']),
+  mission_ids: z.array(z.string().uuid()),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+
+export type AiRepairSuggestion = z.infer<typeof suggestionSchema>
+
 export async function loadAiMediation(
   client: SupabaseClient,
   coupleId: string,
 ) {
-  const [requests, consents] = await Promise.all([
+  const [requests, consents, suggestions, plans] = await Promise.all([
     client
       .from('ai_mediation_requests')
       .select('*')
@@ -57,12 +89,25 @@ export async function loadAiMediation(
     client
       .from('ai_mediation_consents')
       .select('*')
+    ,
+    client
+      .from('repair_ai_suggestions')
+      .select('*')
+      .eq('couple_id', coupleId),
+    client
+      .from('repair_improvement_plans')
+      .select('*')
+      .eq('couple_id', coupleId),
   ])
   if (requests.error) throw requests.error
   if (consents.error) throw consents.error
+  if (suggestions.error) throw suggestions.error
+  if (plans.error) throw plans.error
   return {
     requests: z.array(aiRequestSchema).parse(requests.data),
     consents: z.array(consentSchema).parse(consents.data),
+    suggestions: z.array(suggestionSchema).parse(suggestions.data),
+    plans: z.array(planSchema).parse(plans.data),
   }
 }
 
@@ -124,4 +169,44 @@ export async function publishAiResult(
     p_result: result,
   })
   if (error) throw error
+}
+
+export async function createRepairAiSuggestion(
+  client: SupabaseClient,
+  aiRequestId: string,
+  title: string,
+  description: string,
+  durationMinutes: number,
+  participantType: 'both' | 'initiator' | 'recipient',
+) {
+  const { data, error } = await client.rpc('create_repair_ai_suggestion', {
+    p_ai_request_id: aiRequestId,
+    p_title: title,
+    p_description: description,
+    p_duration_minutes: durationMinutes,
+    p_participant_type: participantType,
+  })
+  if (error) throw error
+  return z.string().uuid().parse(data)
+}
+
+export async function approveRepairAiSuggestion(
+  client: SupabaseClient,
+  suggestionId: string,
+) {
+  const { error } = await client.rpc('approve_repair_ai_suggestion', {
+    p_suggestion_id: suggestionId,
+  })
+  if (error) throw error
+}
+
+export async function createRepairAiMission(
+  client: SupabaseClient,
+  suggestionId: string,
+) {
+  const { data, error } = await client.rpc('create_repair_ai_mission', {
+    p_suggestion_id: suggestionId,
+  })
+  if (error) throw error
+  return z.string().uuid().parse(data)
 }

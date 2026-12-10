@@ -60,6 +60,8 @@ The repair suite verifies invitation accept/decline/more-time/withdraw/complete 
 
 The AI suite verifies canonical shared snapshots, both-partner consent, stale snapshot invalidation, quota, direct-write denial, withdrawal, and invalid result rejection. A real Ollama `qwen3:4b` synthetic request passed Zod structured-result validation. Mock and real provider evidence are reported separately. Cloudflare has no hosted inference claim.
 
+Phase 5D verifies completed AI results can create mutually approved repair suggestions and existing Love Mission records. It rejects unapproved, stale, duplicate, or cross-couple suggestion conversion.
+
 ## Phase 5C AI mediation
 
 The AI suite verifies dual consent, exact canonical snapshots, quota reservation, consent withdrawal, stale snapshot invalidation, direct-write denial, cross-couple isolation, structured result publication, and private snapshot redaction.
