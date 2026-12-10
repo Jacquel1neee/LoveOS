@@ -13,8 +13,8 @@ React + TypeScript + Vite PWA client; Supabase Auth/PostgreSQL/Realtime/Storage;
 - `src/locales/`: i18next resources.
 - `src/stores/`: transient client preferences only.
 - `src/config/`: cross-route navigation metadata.
-- `supabase/`: local configuration, Phase 2 and Phase 3A/3B/3C-1 migrations, and database security tests. The local development app connects to Supabase Auth and authorized Postgres RPCs; no hosted backend is connected.
-- `workers/ai/` contains a trusted Worker handler and AI adapter with a fail-closed enable switch. The repair UI is connected behind a build-time feature flag and validated Worker endpoint; it sends only a request ID and Auth token, and displays the authorized database result. Local Auth/database integration uses mocked inference. No hosted backend or AI provider is configured or deployed.
+- `supabase/`: local configuration, migrations, and database security tests. The dedicated hosted Free project is migrated without development seeds; signup and anonymous access are disabled and the configured allowlist is empty. The PWA's hosted Auth client remains disabled pending release checks.
+- `workers/ai/` contains a trusted Worker handler and AI adapter with a fail-closed enable switch. The repair UI is connected behind a build-time feature flag and validated Worker endpoint; it sends only a request ID and Auth token, and displays the authorized database result. The hosted Worker has protected backend configuration and is disabled. Initial synthetic inference exposed a response-envelope defect; the corrected adapter still requires hosted and multilingual verification.
 
 The frontend must not be treated as an authority for balances, consent, couple membership, or other security-sensitive state. Backend-backed feature work must define authorization boundaries and tests before release.
 

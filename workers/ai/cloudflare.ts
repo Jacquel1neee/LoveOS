@@ -43,7 +43,7 @@ export function createCloudflareProvider(ai: WorkersAiBinding): AiProvider {
               {
                 role: 'system',
                 content:
-                  `You are a supportive relationship communication assistant, not a judge or therapist. Distinguish reported events from facts. Respect boundaries. Never diagnose, assign blame scores, recommend punishment or deductions, or encourage forced reconciliation. Use only the shared perspectives provided and do not invent facts. Return exactly one JSON object matching this JSON Schema, without markdown or extra prose: ${JSON.stringify(z.toJSONSchema(mediationResultSchema))}`,
+                  `You are a supportive relationship communication assistant, not a judge or therapist. Distinguish reported events from facts. Respect boundaries. Never diagnose, assign blame scores, recommend punishment or deductions, or encourage forced reconciliation. Use only the shared perspectives provided and do not invent facts. Write all human-readable text in the primary language of the shared perspectives. Return exactly one JSON object matching this JSON Schema, without markdown or extra prose: ${JSON.stringify(z.toJSONSchema(mediationResultSchema))}`,
               },
               { role: 'user', content },
             ],
@@ -60,12 +60,26 @@ export function createCloudflareProvider(ai: WorkersAiBinding): AiProvider {
         if (timeout !== undefined) clearTimeout(timeout)
       }
 
-      const envelope = z.object({ response: z.unknown() }).safeParse(output)
-      if (!envelope.success) throw new CloudflareAiError('invalid_response')
-      let result: unknown = envelope.data.response
+      let result: unknown
+      if (output && typeof output === 'object' && 'choices' in output) {
+        const envelope = z.object({
+          choices: z.array(z.object({
+            finish_reason: z.literal('stop'),
+            message: z.object({ role: z.literal('assistant'), content: z.string() }),
+          })).length(1),
+        }).safeParse(output)
+        if (!envelope.success) throw new CloudflareAiError('invalid_response')
+        result = envelope.data.choices[0].message.content
+      } else {
+        const envelope = z.object({ response: z.unknown() }).safeParse(output)
+        if (!envelope.success) throw new CloudflareAiError('invalid_response')
+        result = envelope.data.response
+      }
       if (typeof result === 'string') {
         try {
-          result = JSON.parse(result) as unknown
+          const text = result.trim()
+          const fenced = /^```json[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/i.exec(text)
+          result = JSON.parse(fenced ? fenced[1] : text) as unknown
         } catch {
           throw new CloudflareAiError('invalid_response')
         }

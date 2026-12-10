@@ -2,6 +2,8 @@
 
 This is a release gate, not evidence that a deployment exists. Do not deploy, push, activate paid services or invite participants without explicit authorization.
 
+The authorized Free Supabase project has all 61 migrations and a configured signup hook; signup remains disabled. Selected hosted checks passed with two synthetic couples. The authorized Pages project has no application deployment. The configured AI Worker remains disabled; initial synthetic SEA-LION inference failed and the adapter fix requires retesting. No checklist item below is implied complete by those partial results.
+
 - [ ] Complete local account-safety work: verify email-code reauthentication for an actual Google-only identity, comprehensive cleanup, abuse response and exhaustive concurrency tests. Review and verify the disabled scheduled retention Worker before enabling it.
 - [ ] Review and publish localized [privacy](PRIVACY_POLICY.md), [terms](TERMS_OF_SERVICE.md), [AI notice](AI_PROCESSING_NOTICE.md) and [retention](DATA_RETENTION.md), including operator contact and eligibility.
 - [ ] Create only authorized free Supabase and Cloudflare resources; check current quotas and prohibit paid-plan activation. Keep service keys and OAuth secrets out of the browser and repository.

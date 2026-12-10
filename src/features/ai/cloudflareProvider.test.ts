@@ -33,7 +33,38 @@ describe('Cloudflare AI provider adapter', () => {
     )
     const [, input] = run.mock.calls[0]
     expect(input.messages[0].content).toContain('"neutral_summary"')
+    expect(input.messages[0].content).toContain('primary language of the shared perspectives')
     expect(input).not.toHaveProperty('response_format')
+  })
+
+  it('accepts a complete SEA-LION chat completion containing fenced JSON', async () => {
+    const provider = createCloudflareProvider({
+      run: vi.fn().mockResolvedValue({
+        choices: [{
+          finish_reason: 'stop',
+          message: { role: 'assistant', content: `\`\`\`json\n${JSON.stringify(result)}\n\`\`\`` },
+        }],
+      }),
+    })
+    expect(await provider.analyze({ shared: 'synthetic' })).toEqual(result)
+  })
+
+  it('rejects truncated completions and fenced JSON with surrounding text', async () => {
+    const run = vi.fn().mockResolvedValue({
+      choices: [{
+        finish_reason: 'length',
+        message: { role: 'assistant', content: JSON.stringify(result) },
+      }],
+    })
+    const provider = createCloudflareProvider({ run })
+    await expect(provider.analyze({ shared: 'synthetic' })).rejects.toThrow('invalid_response')
+    run.mockResolvedValue({
+      choices: [{
+        finish_reason: 'stop',
+        message: { role: 'assistant', content: `extra\n\`\`\`json\n${JSON.stringify(result)}\n\`\`\`` },
+      }],
+    })
+    await expect(provider.analyze({ shared: 'synthetic' })).rejects.toThrow('invalid_response')
   })
 
   it('rejects malformed or oversized data without returning a result', async () => {
