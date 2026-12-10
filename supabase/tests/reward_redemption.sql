@@ -273,6 +273,11 @@ select throws_ok(
 );
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000071', true);
+insert into reward_redemption_fixtures(key, id)
+values ('unbind_pending', public.redeem_couple_reward(
+  (select id from reward_redemption_fixtures where key = 'reward'),
+  '10000000-0000-0000-0000-000000000077'
+));
 select lives_ok('select public.pause_couple_game(null)', 'member pauses game participation');
 select throws_ok(
   format($$select public.redeem_couple_reward(%L::uuid, '10000000-0000-0000-0000-000000000076')$$,
@@ -286,6 +291,24 @@ select lives_ok('select public.unbind_couple()', 'partner unbinds couple');
 select is(
   (select count(*) from public.reward_redemptions),
   0::bigint, 'former partner loses redemption record access'
+);
+
+reset role;
+select is(
+  (select state from public.reward_redemptions where id = (select id from reward_redemption_fixtures where key = 'unbind_pending')),
+  'cancelled', 'unbinding cancels pending redemption'
+);
+select is(
+  (select reserved_balance from public.wallets where owner_user_id = '00000000-0000-0000-0000-000000000071'),
+  0, 'unbinding releases reserved points'
+);
+select is(
+  (select available_balance from public.wallets where owner_user_id = '00000000-0000-0000-0000-000000000071'),
+  1000, 'unbinding restores available points'
+);
+select is(
+  (select stock_reserved from public.couple_rewards where id = (select id from reward_redemption_fixtures where key = 'reward')),
+  0, 'unbinding releases reserved stock'
 );
 
 select * from finish();

@@ -143,5 +143,40 @@ select throws_ok(
  'authenticated clients cannot directly write AI requests'
 );
 
+insert into ai_fixtures(key,id)
+values('unbind_request',public.create_ai_mediation_request(
+ (select id from ai_fixtures where key='session'),
+ 'ollama-local','qwen3:4b',
+ '10000000-0000-0000-0000-0000000000e3'
+));
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='unbind_request'));
+select lives_ok('select public.unbind_couple()', 'partner can unbind with AI requests');
+reset role;
+select is(
+ (select state from public.ai_mediation_requests where id=(select id from ai_fixtures where key='unbind_request')),
+ 'consent_withdrawn', 'unbinding invalidates AI request'
+);
+select is(
+ (select canonical_content from public.ai_mediation_requests where id=(select id from ai_fixtures where key='unbind_request')),
+ '{}'::jsonb, 'unbinding redacts AI snapshot'
+);
+select is(
+ (select result from public.ai_mediation_requests where id=(select id from ai_fixtures where key='request')),
+ null::jsonb, 'unbinding removes retained AI results'
+);
+select is(
+ (select count(*) from public.ai_mediation_consents where request_id=(select id from ai_fixtures where key='unbind_request') and withdrawn_at is null),
+ 0::bigint, 'unbinding withdraws consent'
+);
+select throws_ok(
+ $$insert into public.ai_mediation_requests (
+   session_id,couple_id,requester_user_id,provider,model,content_hash,
+   canonical_content,state,idempotency_key
+ ) select session_id,couple_id,requester_user_id,provider,model,content_hash,
+   canonical_content,'awaiting_consent',gen_random_uuid()
+ from public.ai_mediation_requests where id=(select id from ai_fixtures where key='unbind_request')$$,
+ 'P0001','active couple required','an unbound couple cannot create an AI snapshot'
+);
+
 select * from finish();
 rollback;

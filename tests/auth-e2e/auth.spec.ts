@@ -88,6 +88,11 @@ test('registers, verifies, signs in, resets password and logs out through the UI
   let userId: string | undefined
   const errors: unknown[] = []
   try {
+    const { error } = await admin.rpc('manage_beta_signup_allowlist', {
+      candidate_email: email,
+      allow_signup: true,
+    })
+    if (error) throw error
     await page.goto('/account')
     await expect(page).toHaveURL(/\/account\/sign-in$/)
     await page.getByRole('link', { name: '注册' }).click()
@@ -146,6 +151,11 @@ test('registers, verifies, signs in, resets password and logs out through the UI
     } catch (error) {
       errors.push(error)
     }
+    const { error } = await admin.rpc('manage_beta_signup_allowlist', {
+      candidate_email: email,
+      allow_signup: false,
+    })
+    if (error) errors.push(error)
   }
   if (errors.length)
     throw new AggregateError(errors, 'Local browser test failed')

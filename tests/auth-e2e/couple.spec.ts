@@ -77,6 +77,7 @@ test('four independent users bind two couples and unbinding revokes access', asy
     auth: { persistSession: false },
   })
   const users: { id: string; email: string }[] = []
+  const allowedEmails: string[] = []
   const contexts: BrowserContext[] = []
   const pages: Page[] = []
   const errors: unknown[] = []
@@ -84,6 +85,12 @@ test('four independent users bind two couples and unbinding revokes access', asy
   try {
     for (let index = 0; index < 4; index++) {
       const email = `loveos-couple-${randomUUID()}@example.test`
+      const { error: allowlistError } = await admin.rpc(
+        'manage_beta_signup_allowlist',
+        { candidate_email: email, allow_signup: true },
+      )
+      if (allowlistError) throw allowlistError
+      allowedEmails.push(email)
       const { data, error } = await admin.auth.admin.createUser({
         email,
         password,
@@ -597,6 +604,13 @@ test('four independent users bind two couples and unbinding revokes access', asy
     }
     for (const user of users) {
       const { error } = await admin.auth.admin.deleteUser(user.id)
+      if (error) errors.push(error)
+    }
+    for (const email of allowedEmails) {
+      const { error } = await admin.rpc('manage_beta_signup_allowlist', {
+        candidate_email: email,
+        allow_signup: false,
+      })
       if (error) errors.push(error)
     }
   }

@@ -65,12 +65,27 @@ it('verifies email and isolates two independently authenticated couples', async 
   const admin = createClient(localUrl, keys.service, options)
   const clients: SupabaseClient[] = []
   const users: string[] = []
+  const allowedEmails: string[] = []
   const errors: unknown[] = []
   let missionId: string | null = null
 
   try {
+    const denied = await createClient(localUrl, keys.anon, options).auth.signUp({
+      email: `loveos-denied-${randomUUID()}@example.test`,
+      password,
+    })
+    expect(denied.error).not.toBeNull()
+    expect(denied.data.user).toBeNull()
+
     for (let index = 0; index < 4; index++) {
       const email = `loveos-integration-${randomUUID()}@example.test`
+      requireSuccess(
+        await admin.rpc('manage_beta_signup_allowlist', {
+          candidate_email: email,
+          allow_signup: true,
+        }),
+      )
+      allowedEmails.push(email)
       const client = createClient(localUrl, keys.anon, options)
       const signup = requireSuccess(
         await client.auth.signUp({ email, password }),
@@ -387,6 +402,13 @@ it('verifies email and isolates two independently authenticated couples', async 
     }
     for (const id of users) {
       const { error } = await admin.auth.admin.deleteUser(id)
+      if (error) errors.push(error)
+    }
+    for (const email of allowedEmails) {
+      const { error } = await admin.rpc('manage_beta_signup_allowlist', {
+        candidate_email: email,
+        allow_signup: false,
+      })
       if (error) errors.push(error)
     }
   }

@@ -2,7 +2,15 @@
 
 ## Current milestone
 
-Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 3D, Phase 4A, Phase 4B, Phase 4C, and Phase 5A relationship repair are implemented and locally validated. LoveOS does not transfer money or collect payment credentials. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
+Phases 0–5 include locally accepted slices as described in the roadmap. Private Beta account safety is in progress and is not ready for deployment. LoveOS does not transfer money or collect payment credentials. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
+
+### Private Beta checkpoint: Task 1 in progress
+
+- Added a fail-closed Supabase Auth before-user-created hook, enabled in the local Auth configuration. It permits only explicitly allowlisted email addresses using the email or Google provider. The list is private and can be managed only by a trusted service role or database administrator; test fixtures add and remove their own entries.
+- Local Auth integration tests verify that unlisted signup is rejected and allowlisted email signup succeeds. The hook restricts **new account creation**, not existing sessions or later email changes. Removing an address does not revoke a session. Hosted signup must stay closed until the hosted hook is explicitly configured and tested.
+- Unbinding now transactionally cancels pending reward redemptions, restores reserved Love Coins and finite reward stock, withdraws AI consent and redacts stored AI request snapshots/results. An insert-time couple lock prevents new AI snapshots from being inserted after unbinding. This does not delete perspectives, derived AI suggestions, other couple records, or provider-side data; exhaustive concurrent behavior has not been verified.
+- The local database was migrated without resetting its existing volume. No hosted resources were configured or deployed.
+- **Next unfinished task:** implement server-enforced access revocation for existing and changed-email accounts, reauthenticated account deletion with retention and complete cleanup, partner blocking, user reporting, session revocation, and their UI and regression tests. Then implement the trusted production AI backend; client-published local AI results are not a production trust boundary. Follow with deployment preparation and two-iPhone acceptance only after the remaining security and external-configuration gates.
 
 ### Completed
 
@@ -60,7 +68,7 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 
 - This remains a local-only development implementation. Hosted Supabase, Cloudflare services, OAuth providers, native adapters, physical-device behavior, production rate limits, and deployment are not configured.
 - Expanded profile onboarding, a complete account-deletion UI/retention policy, broader abuse prevention, exhaustive concurrency/deadlock testing, realtime revocation, and hosted security review remain outstanding. These are not assertions of production readiness.
-- Phase 3A, 3B, and 3C-1 are complete locally. Redemption/reservations, voucher effects, external gift requests, agreements, relationship repair, AI, chat, and other later-phase workflows are not implemented. No real-money services or entitlements exist.
+- Phase 3–5 local slices are implemented as described above; hosted AI, chat, and later-phase workflows are not implemented. No real-money services or entitlements exist.
 - Authentication sessions remain in browser storage, accessible to same-origin scripts; this is not native secure storage or XSS protection.
 - Full dependency audit still reports four moderate development/build-chain advisories in the Vite PWA/Workbox dependency tree. No forced incompatible downgrade was applied. Production-only audit reports zero vulnerabilities.
 - Physical iPhone installation, hosted security behavior, and app-store compliance have not been verified.
@@ -69,10 +77,10 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- - Latest standalone TypeScript runtime validation (`mode: standalone`, `retryCount: 0`) — passed 10/10 assertions: home route, lint, typecheck, 32 unit tests, security tests, 431 database assertions, integration tests, browser acceptance, production build, and production dependency audit.
+- Latest standalone TypeScript runtime validation (`mode: standalone`, `retryCount: 1`) — passed all 10 assertions after the final migrations. Its local eval plan's unnecessary `npm ci` setup was removed; all assertions were retained.
 - `npm test` — passed, 32 tests across 13 files.
 - `npm run test:security` — passed, 7 tests.
-- `npm run test:db` — passed, 431 pgTAP assertions across 16 files.
+- `npm run test:db` — passed, 454 pgTAP assertions across 17 files.
 - `npm run test:integration` — passed, 1 test.
 - `npm run test:e2e` — passed, 5 browser tests across the app and authentication/couple suites.
 - `npm run lint`, `npm run typecheck`, `npm run build`, and `npm audit --omit=dev` — all passed in the standalone plan.
@@ -82,4 +90,4 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 
 ### Next
 
-Phase 5 local repair and AI-mediation implementation is complete for local acceptance. Genuine Ollama `qwen3:4b` structured inference passed Zod validation. AI tasks require dual approval before existing Love Missions are created. Cloudflare remains unconfigured and hosted AI verification remains pending. Next: private Beta release preparation without deployment.
+Continue Private Beta Task 1 as listed above. Cloudflare remains unconfigured and hosted AI verification remains pending; no deployment is authorized.

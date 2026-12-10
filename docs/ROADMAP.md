@@ -19,6 +19,10 @@ The authoritative feature requirements are in [`PRODUCT_SPEC.md`](PRODUCT_SPEC.m
 
 Build phases incrementally. Public release must remain blocked until the applicable security, privacy, operational, and free-tier gates pass.
 
+## Private Beta preparation (in progress; not a new product phase)
+
+Local signup restriction and unbinding cleanup are implemented with tests. The signup hook must be explicitly configured and verified in hosted Supabase; it does not revoke existing sessions or restrict email changes. Complete account access revocation, reauthenticated deletion and retention, partner blocking and reporting, full cleanup and security tests before enabling production authentication. Trusted Cloudflare AI, production configuration, release policies and two-device acceptance remain outstanding. No deployment or paid services are authorized.
+
 Phase 2's defined local acceptance is complete: local email authentication and recovery, owner-scoped profiles, invitation/mutual binding/unbinding, shared settings with private member preferences, mutually approved modes, pause/resume, RLS isolation, and four-user/two-couple tests. The competing-confirmation 40P01 fix passed 20 repeated integration iterations. This is not production-ready. Hosted configuration, provider OAuth/email, account deletion, distributed abuse protection, exhaustive concurrency/realtime revocation, physical-device testing, and deployment review remain release gates. Profile avatars, blocking, rebinding, and retention/deletion policy are documented product backlog, not prerequisites for the local task module.
 
 Phase 3A–3D and Phase 4A–4C are implemented for local acceptance. Phase 4B includes mutual confirmations and server-authoritative Love Coin deductions. Phase 4C includes voluntary challenge lifecycle and wheel selection. Phase 4D integrated acceptance and production gates remain. See `MISSION_SYSTEM.md`, `WALLET_SYSTEM.md`, `REWARD_SYSTEM.md`, `VOUCHER_SYSTEM.md`, `GIFT_SYSTEM.md`, `AGREEMENT_SYSTEM.md`, `DEDUCTION_SYSTEM.md`, and `PUNISHMENT_SYSTEM.md`.

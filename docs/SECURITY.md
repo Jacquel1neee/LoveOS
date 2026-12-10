@@ -1,5 +1,7 @@
 # Security status
 
+Private Beta signup is locally restricted by an Auth hook backed by a private allowlist. It must be separately enabled and verified in hosted Supabase; it does not prevent already-created users from signing in, revoke their tokens, or prevent email changes. Production account authorization and revocation remain release blockers. On local unbinding, pending reward reservations are reconciled and AI request snapshots/results are redacted; other private data and AI-derived suggestions remain retained. Do not describe this as complete deletion or erasure.
+
 Development mode connects authentication, display-name profiles, invitations, couple settings, mutually approved relationship modes, pause/resume, and activity history to local Supabase only. Hosted backend integration and production release remain unavailable. This is not a production-ready secure multi-user product.
 
 Before Phase 2 release:
