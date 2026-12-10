@@ -33,3 +33,5 @@ AI output cannot assign, deduct, punish, change wallets, or create a mission aut
 ## Privacy and fallback
 
 Only local shared perspectives are sent to Ollama in development. Ollama is not enabled in production. The UI offers no-AI fallback for quota or provider failure.
+
+Database client RPCs permit quota reservation and result publication only for `ollama-local`, not Cloudflare requests. This prevents those RPCs from publishing Cloudflare-labeled results, but local clients can still submit fabricated local results; therefore this is not a production trust boundary. The Cloudflare Worker remains disabled until a trusted publication path is implemented and verified.

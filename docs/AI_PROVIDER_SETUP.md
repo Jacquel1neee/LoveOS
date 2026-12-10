@@ -26,6 +26,10 @@ Official Cloudflare setup will require:
 
 No credentials or deployment are configured.
 
+Cloudflare's [pricing documentation](https://developers.cloudflare.com/workers-ai/platform/pricing/) describes a free allocation of 10,000 Neurons per day, resetting at 00:00 UTC; usage beyond that requires a paid Workers plan. Its [limits documentation](https://developers.cloudflare.com/workers-ai/platform/limits/) lists a default text-generation limit of 300 requests per minute and says local Workers AI development also consumes the allowance. Recheck both before release and do not enable paid billing.
+
+`@cf/openai/gpt-oss-20b` is a candidate free-plan model: its [official model page](https://developers.cloudflare.com/workers-ai/models/gpt-oss-20b/) documents the Workers AI binding and zero data retention, and it is not among the models requiring a paid billing method on the pricing page. Its suitability, actual inference, output quality, privacy terms, and availability have not been verified for LoveOS.
+
 ## Status
 
 | Target | Status |

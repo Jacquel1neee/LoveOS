@@ -139,6 +139,28 @@ select throws_ok(
 );
 
 insert into ai_fixtures(key,id)
+values('cloud_request',public.create_ai_mediation_request(
+ (select id from ai_fixtures where key='session'),
+ 'cloudflare-workers-ai','synthetic-cloud-model',
+ '10000000-0000-0000-0000-0000000000e4'
+));
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_request'));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_request'));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+select throws_ok(
+ format('select public.reserve_ai_mediation_quota(%L::uuid)',(select id from ai_fixtures where key='cloud_request')),
+ 'P0001','local AI request required','browser cannot reserve a Cloudflare request'
+);
+reset role;
+update public.ai_mediation_requests set state='processing' where id=(select id from ai_fixtures where key='cloud_request');
+set local role authenticated;
+select throws_ok(
+ format($$select public.publish_ai_mediation_result(%L::uuid,'{"neutral_summary":"fabricated"}'::jsonb)$$,(select id from ai_fixtures where key='cloud_request')),
+ 'P0001','local AI request required','browser cannot publish a Cloudflare result'
+);
+
+insert into ai_fixtures(key,id)
 values('withdraw_request',public.create_ai_mediation_request(
  (select id from ai_fixtures where key='session'),
  'ollama-local','qwen3:4b',

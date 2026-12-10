@@ -15,6 +15,7 @@ Phases 0–5 include locally accepted slices as described in the roadmap. Privat
 - Added a service-role-only retention cleanup for expired deletion challenges and reports resolved at least 90 days ago. Pending reports are retained; cleanup is not scheduled and the proposed retention period requires privacy/legal and operational review. The local database suite passed 507 assertions across 21 files after this migration.
 - Withdrawing AI consent now clears the stored snapshot and result and invalidates both approvals. The UI permits withdrawal after authorization, during processing, and after completion; resuming requires a new request. Previously created suggestions and missions remain. The local database suite passed 512 assertions across 21 files; lint, typecheck, and five browser tests passed.
 - Inspected local authenticated security-definer functions and RLS policies for indirect verified-account guards. The 18 functions without a direct guard call use private helpers that invoke it; seven indirect read policies rely on parent-table RLS. This is a local catalog inspection, not proof of exhaustive revocation or hosted security.
+- Local client RPCs now reject Cloudflare-labeled quota reservations and result publication; the existing local quota reservation also uses a database advisory lock. Local clients can still fabricate `ollama-local` results, and hosted AI remains disabled. Database tests passed 514 assertions across 21 files; no concurrent quota stress test has been run.
 - The local database was migrated without resetting its existing volume. No hosted resources were configured or deployed.
 - **Next unfinished task:** complete the RPC/RLS authorization audit, retention and Storage cleanup design and implementation, Google reauthentication, concurrency and hosted verification. Then implement the trusted production AI backend; client-published local AI results are not a production trust boundary. Follow with deployment preparation and two-iPhone acceptance only after the remaining security and external-configuration gates.
 
@@ -81,7 +82,7 @@ Phases 0–5 include locally accepted slices as described in the roadmap. Privat
 
 ### Validation
 
-After the account-safety changes, standalone runtime validation (`mode: standalone`, `retryCount: 0`) passed all 10 assertions, including lint, typecheck, unit, security, database, integration, browser, build, and production audit checks. The local database suite passed 501 assertions across 20 files; two integration tests and five browser tests passed. `git diff --check` passed.
+After the latest local AI-publication guard, standalone runtime validation (`mode: standalone`, `retryCount: 0`) passed all 10 assertions, including lint, typecheck, unit, security, database, integration, browser, build, and production audit checks. The local database suite passed 514 assertions across 21 files; two integration tests and five browser tests passed.
 
 Earlier checkpoint `62778cc` validation:
 
