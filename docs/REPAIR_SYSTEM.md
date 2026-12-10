@@ -25,3 +25,11 @@ At least 60 repair task templates are seeded. Repair tasks may later integrate w
 Database tests cover invitation states, private perspective isolation, explicit share visibility, completion, direct-write denial, cross-couple isolation, and former-member access.
 
 The PWA browser test verifies that mobile navigation opens the repair center, its localized heading is visible, and the unavailable local-auth service status is displayed when no client is configured. Standalone runtime validation passed all 10 assertions; result: `.tsupgrader/runtime-validation/standalone-result.json`.
+
+## Phase 5B guided programs
+
+Seven predefined repair programs and 60 editable repair-task templates are available. Programs are flexible, voluntarily approved, and paused or withdrawn without penalties.
+
+Mutual approval activates a repair program or activity. The existing mission service creates a zero-reward relationship-improvement mission only after both participants approve an activity and an authorized member creates the mission. Reflections are private until explicitly shared.
+
+Private perspectives can be withdrawn or deleted through authenticated RPCs. Unshared perspectives are excluded by RLS and RPC response data. Former members cannot access old program or mission records.

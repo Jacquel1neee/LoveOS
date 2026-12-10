@@ -3333,3 +3333,69 @@ h1 {
     flex-direction: column;
   }
 }
+
+.repair-program-section {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.repair-program-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+}
+
+.repair-program-card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.repair-program-card h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.repair-program-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.repair-program-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.repair-program-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.repair-program-form input,
+.repair-program-form select,
+.repair-program-form textarea {
+  min-height: 42px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.repair-program-form button {
+  grid-column: 1 / -1;
+  justify-self: end;
+}

@@ -69,10 +69,10 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- Latest standalone TypeScript runtime validation (`mode: standalone`, `retryCount: 0`) — passed 10/10 assertions: home route, lint, typecheck, 30 unit tests, security tests, 398 database assertions, integration tests, browser acceptance, production build, and production dependency audit. Result: `.tsupgrader/runtime-validation/standalone-result.json`.
+- Latest standalone TypeScript runtime validation (`mode: standalone`, `retryCount: 0`) — passed 10/10 assertions: home route, lint, typecheck, unit tests, security tests, database tests, integration tests, browser acceptance, production build, and production dependency audit. The latest Phase 5B database suite has 412 assertions across 15 files.
 - `npm test` — passed, 30 tests across 12 files.
 - `npm run test:security` — passed, 7 tests.
-- `npm run test:db` — passed, 398 pgTAP assertions across 14 files.
+- `npm run test:db` — passed, 412 pgTAP assertions across 15 files.
 - `npm run test:integration` — passed, 1 test.
 - `npm run test:e2e` — passed, 5 browser tests across the app and authentication/couple suites.
 - `npm run lint`, `npm run typecheck`, `npm run build`, and `npm audit --omit=dev` — all passed in the standalone plan.
@@ -82,4 +82,4 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 
 ### Next
 
-Phase 5A relationship repair is complete locally and standalone runtime validation is 10/10. Phase 5B guided repair programs remain the next slice. Hosted AI, Cloudflare Workers, private Beta, and production gates remain blocked until explicit authorization and provider configuration. Continue RM0 local development without deployment or paid services.
+Phase 5A and Phase 5B relationship repair are complete locally. Phase 5B adds 7 guided programs, 60 repair activities, mutual approval, mission handoff, private reflections, and account-cleanup coverage. Ollama is installed locally with suitable models, so genuine local 5C inference can proceed. Hosted AI, Cloudflare Workers, private Beta, and production gates remain blocked until explicit authorization and provider configuration.

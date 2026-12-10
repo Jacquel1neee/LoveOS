@@ -56,6 +56,10 @@ The challenge suite verifies 80 templates, create/accept/decline/submit/complete
 
 The repair suite verifies invitation accept/decline/more-time/withdraw/complete states, private drafts, explicit share visibility, direct-write denial, cross-couple isolation, and former-member access. The browser suite verifies mobile repair navigation and the implemented repair-center heading.
 
+## Phase 5B repair programs
+
+The repair-program suite verifies seven program templates, 60 task templates, mutual program/activity approval, existing-mission handoff, private/reflected sharing, pause/withdrawal, direct-write denial, cross-couple isolation, and repair-mission account cleanup. The browser flow creates a reconciliation, records a private perspective, selects a program, mutually approves an activity, and creates an existing mission task.
+
 Production gates still include hosted configuration and privileges, provider OAuth/email, full account deletion/retention, distributed abuse protection, exhaustive concurrency, realtime revocation, and physical-device review.
 
 ## Later phases
