@@ -242,6 +242,61 @@ it('verifies email and isolates two independently authenticated couples', async 
         .eq('couple_id', coupleB[0].id),
     )
     expect(crossCoupleWallet).toHaveLength(0)
+
+    const rewardId = requireSuccess(
+      await clients[0].rpc('create_couple_reward', {
+        p_template_id: null,
+        p_name: 'Concurrent dinner invitation',
+        p_description: 'A mutually agreed dinner plan.',
+        p_category: 'custom_rewards',
+        p_icon: 'meal',
+        p_price_lc: 60,
+        p_stock_quantity: 1,
+        p_unlimited_stock: false,
+        p_rarity: 'common',
+        p_starts_on: null,
+        p_expires_on: null,
+        p_redemption_instructions: 'Plan the meal together.',
+        p_fulfillment_requirements: 'Respect dietary preferences.',
+        p_requires_consent: true,
+        p_consent_requirements: 'Either partner may decline or reschedule.',
+        p_responsible_user_id: users[0],
+      }),
+    )
+    requireSuccess(
+      await clients[0].rpc('set_couple_reward_enabled', {
+        p_reward_id: rewardId,
+        p_enabled: true,
+      }),
+    )
+    const userOneWallet = await admin
+      .from('wallets')
+      .update({ available_balance: 100 })
+      .eq('couple_id', coupleA[0].id)
+      .eq('owner_user_id', users[1])
+      .select('id')
+    if (userOneWallet.error) throw userOneWallet.error
+    const concurrentRedemptions = await Promise.all([
+      clients[1].rpc('redeem_couple_reward', {
+        p_reward_id: rewardId,
+        p_idempotency_key: randomUUID(),
+      }),
+      clients[1].rpc('redeem_couple_reward', {
+        p_reward_id: rewardId,
+        p_idempotency_key: randomUUID(),
+      }),
+    ])
+    expect(
+      concurrentRedemptions.filter((result) => !result.error),
+    ).toHaveLength(1)
+    expect(
+      concurrentRedemptions.find((result) => result.error)?.error?.code,
+    ).not.toBe('40P01')
+    const rewardWallet = requireSuccess(
+      await clients[1].rpc('get_wallet_overview'),
+    ).find((wallet) => wallet.wallet_type === 'personal')
+    expect(rewardWallet?.available_balance).toBe(40)
+    expect(rewardWallet?.reserved_balance).toBe(60)
     const { error: missionDeleteError } = await admin
       .from('mission_tasks')
       .delete()

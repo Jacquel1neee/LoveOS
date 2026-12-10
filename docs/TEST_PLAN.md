@@ -22,11 +22,15 @@ The wallet database suite adds 63 pgTAP assertions for zero wallet creation, amo
 
 ## Phase 3C-1 reward catalog
 
-`supabase/tests/reward_marketplace.sql` verifies all 60 templates, four-language copy, localized import, disabled-by-default import/create/duplicate, editing and explicitly enabling a draft, archive behavior, consent and stock validation, no direct writes, designated-lead and equal-mode permissions, pause/mode denial, cross-couple denial, and former-member revocation. The four-user browser flow confirms both partners can browse the 60 templates, a non-manager cannot import, the manager imports and edits a disabled draft, and custom rewards are persisted as disabled drafts. Redemption and reservation tests are intentionally deferred until Phase 3C-2. The complete local database suite has 277 assertions across eight SQL files.
+`supabase/tests/reward_marketplace.sql` verifies all 60 templates, four-language copy, localized import, disabled-by-default import/create/duplicate, editing and explicitly enabling a draft, archive behavior, consent and stock validation, no direct writes, designated-lead and equal-mode permissions, pause/mode denial, cross-couple denial, and former-member revocation. The complete local database suite has 313 assertions across nine SQL files after adding reward redemption coverage.
 
 ## Couple confirmation concurrency
 
 The integration suite races replayed same-invitation confirmations and competing invitations accepted by one recipient. It checks active relationship, couple, wallet, and isolation state after each path. After migration `20261209140000_couple_confirmation_lock_order.sql`, the normal suite passed and 20/20 repeated fresh-fixture iterations passed with no PostgreSQL 40P01 deadlock.
+
+## Phase 3C-2 reward redemption
+
+`supabase/tests/reward_redemption.sql` covers request/reserve/accept/reject/cancel/submit/confirm/refund/expire states, immutable snapshots, finite stock, balance availability/reservation, duplicate settlement/refund denial, direct-write denial, pause, cross-couple, and former-partner access. The integration suite races simultaneous redemption requests against one personal wallet and finite stock. The four-user browser flow confirms redeem, incoming accept/reject, fulfillment submission, recipient confirmation, and reservation visibility.
 
 Production gates still include hosted configuration and privileges, provider OAuth/email, full account deletion/retention, distributed abuse protection, exhaustive concurrency, realtime revocation, and physical-device review.
 

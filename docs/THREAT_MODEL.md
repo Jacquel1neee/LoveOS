@@ -42,3 +42,11 @@ Local pgTAP covers manager-role behavior, both-member behavior when no lead is a
 - **Wallet initialization race:** the couple and wallet trigger execute in the same confirmation transaction. Wallet unique indexes prevent duplicate personal/shared rows for the same couple and owner.
 
 The integration suite confirms replayed and competing invitation behavior. 20/20 repeated fresh-fixture iterations passed with no 40P01; hosted and exhaustive interleavings remain unverified.
+
+## Phase 3C-2 reward redemption threats
+
+- **Overspending or overselling:** reservation locks the requester wallet and reward row, verifies available balance and stock, updates both atomically, and creates an idempotency-bound redemption row.
+- **Duplicate settlement/refund:** state transitions and row locks ensure only one settlement or refund can progress. Settlement subtracts reservation, total spending, and stock once.
+- **Unauthorized fulfillment:** only the snapshot responsible partner can accept or submit; only the snapshot requester can confirm; refunds require an authorized manager/requester/responsible participant.
+- **Cross-couple/former-member access:** all mutations bind the redemption to the caller's active couple and RLS/current membership gates reads. Unbinding does not leave a usable active reservation record.
+- **Expiration race:** lazy expiration and settlement both lock the redemption row. An expired redemption cannot settle; a concurrent settlement that wins prevents expiration release.

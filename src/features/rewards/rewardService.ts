@@ -29,6 +29,7 @@ const rewardSchema = z.object({
   icon: z.string(),
   price_lc: z.number().int(),
   stock_quantity: z.number().int().nullable(),
+  stock_reserved: z.number().int(),
   unlimited_stock: z.boolean(),
   rarity: z.string(),
   is_enabled: z.boolean(),
@@ -45,6 +46,47 @@ const rewardSchema = z.object({
 
 export type RewardTemplate = z.infer<typeof templateSchema>
 export type CoupleReward = z.infer<typeof rewardSchema>
+const redemptionSchema = z.object({
+  id: z.string().uuid(),
+  couple_id: z.string().uuid(),
+  reward_id: z.string().uuid(),
+  requester_user_id: z.string().uuid(),
+  responsible_user_id: z.string().uuid(),
+  idempotency_key: z.string().uuid(),
+  state: z.enum([
+    'requested',
+    'accepted',
+    'fulfillment_submitted',
+    'fulfilled',
+    'rejected',
+    'cancelled',
+    'expired',
+    'refunded',
+    'disputed',
+  ]),
+  snapshot_name: z.string(),
+  snapshot_description: z.string(),
+  snapshot_price_lc: z.number().int(),
+  snapshot_responsible_user_id: z.string().uuid(),
+  snapshot_redemption_instructions: z.string(),
+  snapshot_consent_requirements: z.string(),
+  fulfillment_notes: z.string(),
+  settlement_group_id: z.string().uuid().nullable(),
+  refund_group_id: z.string().uuid().nullable(),
+  requested_at: z.string(),
+  accepted_at: z.string().nullable(),
+  fulfillment_submitted_at: z.string().nullable(),
+  fulfilled_at: z.string().nullable(),
+  rejected_at: z.string().nullable(),
+  cancelled_at: z.string().nullable(),
+  expired_at: z.string().nullable(),
+  refunded_at: z.string().nullable(),
+  disputed_at: z.string().nullable(),
+  expires_at: z.string(),
+  updated_at: z.string(),
+})
+
+export type RewardRedemption = z.infer<typeof redemptionSchema>
 
 export type RewardFields = {
   templateId: string | null
@@ -69,7 +111,7 @@ export async function loadRewardWorkspace(
   client: SupabaseClient,
   coupleId: string,
 ) {
-  const [rewards, templates] = await Promise.all([
+  const [rewards, templates, redemptions] = await Promise.all([
     client
       .from('couple_rewards')
       .select('*')
@@ -80,12 +122,19 @@ export async function loadRewardWorkspace(
       .select('*')
       .eq('enabled', true)
       .order('sort_order'),
+    client
+      .from('reward_redemptions')
+      .select('*')
+      .eq('couple_id', coupleId)
+      .order('requested_at', { ascending: false }),
   ])
   if (rewards.error) throw rewards.error
   if (templates.error) throw templates.error
+  if (redemptions.error) throw redemptions.error
   return {
     rewards: z.array(rewardSchema).parse(rewards.data),
     templates: z.array(templateSchema).parse(templates.data),
+    redemptions: z.array(redemptionSchema).parse(redemptions.data),
   }
 }
 
@@ -159,6 +208,87 @@ export async function archiveCoupleReward(
 ) {
   const { error } = await client.rpc('archive_couple_reward', {
     p_reward_id: rewardId,
+  })
+  if (error) throw error
+}
+
+export async function redeemCoupleReward(
+  client: SupabaseClient,
+  rewardId: string,
+  idempotencyKey: string,
+) {
+  const { data, error } = await client.rpc('redeem_couple_reward', {
+    p_reward_id: rewardId,
+    p_idempotency_key: idempotencyKey,
+  })
+  if (error) throw error
+  return z.string().uuid().parse(data)
+}
+
+export async function acceptRewardRedemption(
+  client: SupabaseClient,
+  redemptionId: string,
+) {
+  const { error } = await client.rpc('accept_reward_redemption', {
+    p_redemption_id: redemptionId,
+  })
+  if (error) throw error
+}
+
+export async function rejectRewardRedemption(
+  client: SupabaseClient,
+  redemptionId: string,
+) {
+  const { error } = await client.rpc('reject_reward_redemption', {
+    p_redemption_id: redemptionId,
+  })
+  if (error) throw error
+}
+
+export async function cancelRewardRedemption(
+  client: SupabaseClient,
+  redemptionId: string,
+) {
+  const { error } = await client.rpc('cancel_reward_redemption', {
+    p_redemption_id: redemptionId,
+  })
+  if (error) throw error
+}
+
+export async function submitRewardFulfillment(
+  client: SupabaseClient,
+  redemptionId: string,
+  notes: string,
+) {
+  const { error } = await client.rpc('submit_reward_fulfillment', {
+    p_redemption_id: redemptionId,
+    p_notes: notes,
+  })
+  if (error) throw error
+}
+
+export async function confirmRewardRedemption(
+  client: SupabaseClient,
+  redemptionId: string,
+) {
+  const { error } = await client.rpc('confirm_reward_redemption', {
+    p_redemption_id: redemptionId,
+  })
+  if (error) throw error
+}
+
+export async function expireRewardRedemptions(client: SupabaseClient) {
+  const { data, error } = await client.rpc('expire_reward_redemptions')
+  if (error) throw error
+  return z.number().int().nonnegative().parse(data)
+}
+
+export async function refundRewardRedemption(
+  client: SupabaseClient,
+  redemptionId: string,
+) {
+  const { error } = await client.rpc('refund_reward_redemption', {
+    p_redemption_id: redemptionId,
   })
   if (error) throw error
 }

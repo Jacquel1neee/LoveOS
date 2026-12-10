@@ -301,11 +301,45 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await pages[1].getByRole('button', { name: '创建自定义奖励' }).click()
     await pages[1].getByLabel('奖励名称').fill('共同散步邀请')
     await pages[1].getByLabel('描述').fill('一起选择时间和路线。')
+    await pages[1].getByLabel('Love Coin 价格').fill('20')
     await pages[1].getByLabel('同意与界限说明').fill('双方都可以随时改期或拒绝。')
     await pages[1].getByRole('button', { name: '保存为停用草稿' }).click()
     await expect(
       pages[1].locator('.reward-card').filter({ hasText: '共同散步邀请' }),
     ).toBeVisible()
+    const customReward = pages[1]
+      .locator('.reward-card')
+      .filter({ hasText: '共同散步邀请' })
+    await customReward.getByRole('button', { name: '启用' }).click()
+    await expect(customReward.getByText('已启用')).toBeVisible()
+    pages[1].once('dialog', (dialog) => void dialog.accept())
+    await customReward.getByRole('button', { name: '兑换 20 LC' }).click()
+    await expect(pages[1].locator('.wallet-success')).toContainText(
+      '兑换请求已创建并预留点数与库存。',
+    )
+    await expect(pages[1].getByText('待处理', { exact: true })).toBeVisible()
+
+    await pages[0].goto('/rewards')
+    const incomingRequest = pages[0]
+      .locator('.reward-redemption-card')
+      .filter({ hasText: '共同散步邀请' })
+    await expect(incomingRequest).toBeVisible()
+    await incomingRequest.getByRole('button', { name: '接受' }).click()
+    await expect(incomingRequest.getByText('已接受')).toBeVisible()
+    await incomingRequest.getByRole('button', { name: '提交履行' }).click()
+    await incomingRequest
+      .getByLabel('履行说明')
+      .fill('We agreed on a quiet walk together.')
+    await incomingRequest.getByRole('button', { name: '提交履行' }).click()
+    await expect(incomingRequest.getByText('已提交履行')).toBeVisible()
+
+    await pages[1].goto('/rewards')
+    const outgoingRequest = pages[1]
+      .locator('.reward-redemption-card')
+      .filter({ hasText: '共同散步邀请' })
+    await expect(outgoingRequest).toBeVisible()
+    await outgoingRequest.getByRole('button', { name: '确认履行' }).click()
+    await expect(outgoingRequest.getByText('已完成')).toBeVisible()
 
     const clients = users.map(() =>
       createClient(localUrl, localKeys.anon, {

@@ -2516,3 +2516,76 @@ h1 {
     flex: 1 1 auto;
   }
 }
+
+.reward-redemptions-section {
+  margin-top: 26px;
+}
+
+.reward-redemption-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.reward-redemption-card {
+  display: grid;
+  gap: 11px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-soft);
+}
+
+.reward-redemption-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reward-redemption-card h3 {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.reward-redemption-card p,
+.reward-redemption-card strong {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.reward-redemption-card > p {
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.reward-redemption-card .reward-redemption-meta {
+  color: var(--color-rose-dark);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.reward-fulfillment-form {
+  display: grid;
+  width: 100%;
+  gap: 9px;
+}
+
+.reward-fulfillment-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.reward-fulfillment-form textarea {
+  min-height: 90px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}

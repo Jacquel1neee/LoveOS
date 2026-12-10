@@ -31,6 +31,10 @@ Phase 3C-1 reward management uses verified security-definer RPCs and RLS-scoped 
 
 Couple confirmation now uses a stable participant-pair lock order and revalidates invitation/couple state after locking. An active-pair unique index and active-member primary key reduce replay and race exposure. The integration suite tests replayed confirmation and competing invitations; 20 repeated fresh-fixture iterations passed without a deadlock.
 
+Phase 3C-2 reward redemptions are server-authoritative. Reservation, settlement, refund, and stock changes execute in the same database transaction; direct writes are revoked; RLS scopes redemption reads to the active couple. Requesters reserve balance and stock, responsible partners accept/reject/submit, and requesters confirm. Duplicate settlement/refund is prevented by state and row locks. Lazy expiration releases reservations idempotently. Pause blocks new redemption obligations; unbinding revokes active-member access. Hosted RLS/grants and exhaustive concurrency remain unverified.
+
+A scoped security review identified that accept, submit, and confirm could otherwise operate on an old redemption after rebinding if a former participant joined another couple. Migration `20261209170000_reward_redemption_rebind_guard.sql` corrected this by requiring the redemption couple to match `public.my_couple()`. A follow-up review found no remaining vulnerabilities in the rebind guard scope.
+
 See `THREAT_MODEL.md` and the security test requirements in `PRODUCT_SPEC.md`.
 
 Future iOS/Android builds must use platform-appropriate secure session storage and validated OAuth callbacks; do not place a service-role key in any client. Feature availability is not authorization: enforce age, consent, region, membership, and compliance restrictions on the server, even when a UI is hidden. Recheck current store policies before distribution and do not conceal prohibited functionality.

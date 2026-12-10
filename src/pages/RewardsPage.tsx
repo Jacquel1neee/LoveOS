@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import {
   BookOpen,
   CalendarDays,
@@ -25,10 +25,18 @@ import { useCouple } from '../features/couple/useCouple'
 import { useWalletOverview } from '../features/wallet/useWallet'
 import {
   archiveCoupleReward,
+  acceptRewardRedemption,
+  cancelRewardRedemption,
+  confirmRewardRedemption,
   createCoupleReward,
   duplicateCoupleReward,
+  expireRewardRedemptions,
   importRewardTemplate,
+  redeemCoupleReward,
+  rejectRewardRedemption,
+  refundRewardRedemption,
   setCoupleRewardEnabled,
+  submitRewardFulfillment,
   updateCoupleReward,
   type CoupleReward,
   type RewardFields,
@@ -148,6 +156,22 @@ function RewardsWorkspace({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [fulfillmentId, setFulfillmentId] = useState<string | null>(null)
+  const [fulfillmentNotes, setFulfillmentNotes] = useState('')
+
+  useEffect(() => {
+    if (!client || !coupleId) return
+    void expireRewardRedemptions(client)
+      .then(() => {
+        void queryClient.invalidateQueries({
+          queryKey: ['couple-rewards', userId, coupleId],
+        })
+        void queryClient.invalidateQueries({
+          queryKey: ['wallet-overview', coupleId],
+        })
+      })
+      .catch(() => undefined)
+  }, [client, coupleId, queryClient, userId])
 
   if (coupleQuery.isPending) return <p role="status">{t('auth.loading')}</p>
   if (coupleQuery.isError || !coupleQuery.data)
@@ -206,6 +230,28 @@ function RewardsWorkspace({
     await queryClient.invalidateQueries({
       queryKey: ['couple-rewards', userId, activeCouple.id],
     })
+    await queryClient.invalidateQueries({
+      queryKey: ['wallet-overview', activeCouple.id],
+    })
+  }
+
+  async function redeemReward(reward: CoupleReward) {
+    if (!window.confirm(t('market.redeemConfirm', { name: reward.name, price: reward.price_lc }))) {
+      return
+    }
+    await runAction(
+      async () => {
+        await redeemCoupleReward(client, reward.id, crypto.randomUUID())
+      },
+      t('market.redeemSuccess'),
+    )
+  }
+
+  async function transitionRedemption(
+    action: () => Promise<void>,
+    message: string,
+  ) {
+    await runAction(action, message)
   }
 
   async function runAction(action: () => Promise<void>, message: string) {
@@ -395,6 +441,168 @@ function RewardsWorkspace({
         )}
       </section>
 
+      <section className="reward-redemptions-section settings-card couple-card">
+        <div className="reward-section-heading">
+          <div>
+            <h2>{t('market.redemptionRequests')}</h2>
+            <p>{t('market.redemptionHint')}</p>
+          </div>
+        </div>
+        {rewardsQuery.data.redemptions.length === 0 ? (
+          <p className="reward-empty">{t('market.noRedemptions')}</p>
+        ) : (
+          <div className="reward-redemption-list">
+            {rewardsQuery.data.redemptions.map((redemption) => {
+              const incoming = redemption.responsible_user_id === userId
+              const outgoing = redemption.requester_user_id === userId
+              return (
+                <article className="reward-redemption-card" key={redemption.id}>
+                  <header>
+                    <div>
+                      <span className="phase-pill">
+                        {t(`market.redemptionStates.${redemption.state}`)}
+                      </span>
+                      <h3>{redemption.snapshot_name}</h3>
+                    </div>
+                    <strong>{t('market.points', { count: redemption.snapshot_price_lc })}</strong>
+                  </header>
+                  <p>{redemption.snapshot_description}</p>
+                  {redemption.snapshot_consent_requirements && (
+                    <p className="reward-consent-note">
+                      {redemption.snapshot_consent_requirements}
+                    </p>
+                  )}
+                  {redemption.fulfillment_notes && (
+                    <p>{t('market.fulfillmentNotes')}: {redemption.fulfillment_notes}</p>
+                  )}
+                  <p className="reward-redemption-meta">
+                    {t(incoming ? 'market.incomingRequest' : 'market.outgoingRequest')}
+                  </p>
+                  <div className="reward-card-actions">
+                    {incoming && redemption.state === 'requested' && (
+                      <>
+                        <button
+                          className="auth-submit"
+                          disabled={busy || paused}
+                          onClick={() => void transitionRedemption(
+                            () => acceptRewardRedemption(client, redemption.id),
+                            t('market.acceptedSuccess'),
+                          )}
+                          type="button"
+                        >
+                          {t('market.accept')}
+                        </button>
+                        <button
+                          className="secondary-button"
+                          disabled={busy}
+                          onClick={() => void transitionRedemption(
+                            () => rejectRewardRedemption(client, redemption.id),
+                            t('market.rejectedSuccess'),
+                          )}
+                          type="button"
+                        >
+                          {t('market.reject')}
+                        </button>
+                      </>
+                    )}
+                    {incoming && redemption.state === 'accepted' && fulfillmentId !== redemption.id && (
+                      <>
+                        <button
+                          className="secondary-button"
+                          disabled={busy || paused}
+                          onClick={() => setFulfillmentId(redemption.id)}
+                          type="button"
+                        >
+                          {t('market.submitFulfillment')}
+                        </button>
+                        <button
+                          className="secondary-button"
+                          disabled={busy}
+                          onClick={() => void transitionRedemption(
+                            () => rejectRewardRedemption(client, redemption.id),
+                            t('market.rejectedSuccess'),
+                          )}
+                          type="button"
+                        >
+                          {t('market.reject')}
+                        </button>
+                      </>
+                    )}
+                    {fulfillmentId === redemption.id && (
+                      <form
+                        className="reward-fulfillment-form"
+                        onSubmit={(event) => {
+                          event.preventDefault()
+                          void transitionRedemption(
+                            () => submitRewardFulfillment(client, redemption.id, fulfillmentNotes),
+                            t('market.fulfillmentSuccess'),
+                          ).finally(() => {
+                            setFulfillmentId(null)
+                            setFulfillmentNotes('')
+                          })
+                        }}
+                      >
+                        <label>
+                          {t('market.fulfillmentNotes')}
+                          <textarea
+                            required
+                            maxLength={2000}
+                            value={fulfillmentNotes}
+                            onChange={(event) => setFulfillmentNotes(event.target.value)}
+                          />
+                        </label>
+                        <button className="auth-submit" disabled={busy} type="submit">
+                          {t('market.submitFulfillment')}
+                        </button>
+                      </form>
+                    )}
+                    {outgoing && ['requested', 'accepted', 'fulfillment_submitted'].includes(redemption.state) && (
+                      <button
+                        className="secondary-button"
+                        disabled={busy}
+                        onClick={() => void transitionRedemption(
+                          () => cancelRewardRedemption(client, redemption.id),
+                          t('market.cancelledSuccess'),
+                        )}
+                        type="button"
+                      >
+                        {t('market.cancel')}
+                      </button>
+                    )}
+                    {outgoing && redemption.state === 'fulfillment_submitted' && (
+                      <button
+                        className="auth-submit"
+                        disabled={busy || paused}
+                        onClick={() => void transitionRedemption(
+                          () => confirmRewardRedemption(client, redemption.id),
+                          t('market.fulfilledSuccess'),
+                        )}
+                        type="button"
+                      >
+                        {t('market.confirmFulfillment')}
+                      </button>
+                    )}
+                    {redemption.state === 'fulfilled' && (incoming || outgoing) && (
+                      <button
+                        className="secondary-button"
+                        disabled={busy || paused}
+                        onClick={() => void transitionRedemption(
+                          () => refundRewardRedemption(client, redemption.id),
+                          t('market.refundSuccess'),
+                        )}
+                        type="button"
+                      >
+                        {t('market.refund')}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
       <section className="reward-list-section">
         <div className="reward-list-heading">
           <h2>{t('market.manage')}</h2>
@@ -485,6 +693,16 @@ function RewardsWorkspace({
                       {reward.redemption_instructions && <p>{reward.redemption_instructions}</p>}
                       {reward.fulfillment_requirements && <p>{reward.fulfillment_requirements}</p>}
                     </details>
+                  )}
+                  {rewardStatus(reward) === 'enabled' && !paused && (
+                    <button
+                      className="auth-submit"
+                      disabled={busy}
+                      onClick={() => void redeemReward(reward)}
+                      type="button"
+                    >
+                      {t('market.redeem', { price: reward.price_lc })}
+                    </button>
                   )}
                   {canManage && !paused && reward.archived_at === null && (
                     <div className="reward-card-actions">
