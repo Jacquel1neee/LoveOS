@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 3D, Phase 4A Love Rules, Phase 4B deductions, and Phase 4C voluntary challenges are implemented and locally validated. LoveOS does not transfer money or collect payment credentials. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
+Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 3D, Phase 4A, Phase 4B, Phase 4C, and Phase 5A relationship repair are implemented and locally validated. LoveOS does not transfer money or collect payment credentials. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
 
 ### Completed
 
@@ -36,6 +36,7 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 - Added Phase 4A Love Rules with 60 templates, versioned agreement drafts, immutable rule copies, mutual approval records, amendment, suspension, lazy expiration, direct-write denial, and the `/rules` four-language UI.
 - Added Phase 4B violations and deductions with explanations, appeals, cancellation/rejection, equal mutual confirmations, exact-once settlement/reversal, limits, and the `/deductions` four-language UI.
 - Added Phase 4C 80 safe challenge templates, voluntary challenge lifecycle, submission/review/withdrawal, weighted/idempotent wheel selection, and the `/challenges` four-language UI.
+- Added Phase 5A relationship repair invitations, active/completed states, 60 repair templates, private perspectives, explicit sharing, and the `/repair` repair-center UI.
 
 ### Phase 2 local acceptance matrix
 
@@ -68,10 +69,10 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- Latest standalone TypeScript runtime validation (`mode: standalone`, `retryCount: 0`) — passed 10/10 assertions: home route, lint, typecheck, unit tests, security tests, database tests, integration tests, browser acceptance, production build, and production dependency audit. Result: `.tsupgrader/runtime-validation/standalone-result.json`.
-- `npm test` — passed, 29 tests across 11 files.
+- Latest standalone TypeScript runtime validation (`mode: standalone`, `retryCount: 0`) — passed 10/10 assertions: home route, lint, typecheck, 30 unit tests, security tests, 398 database assertions, integration tests, browser acceptance, production build, and production dependency audit. Result: `.tsupgrader/runtime-validation/standalone-result.json`.
+- `npm test` — passed, 30 tests across 12 files.
 - `npm run test:security` — passed, 7 tests.
-- `npm run test:db` — passed, 387 pgTAP assertions across 13 files.
+- `npm run test:db` — passed, 398 pgTAP assertions across 14 files.
 - `npm run test:integration` — passed, 1 test.
 - `npm run test:e2e` — passed, 5 browser tests across the app and authentication/couple suites.
 - `npm run lint`, `npm run typecheck`, `npm run build`, and `npm audit --omit=dev` — all passed in the standalone plan.
@@ -81,4 +82,4 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 
 ### Next
 
-Phase 4A–4C and integrated 4D acceptance are complete locally. Begin Phase 5A relationship repair next. Continue recording hosted, production, privacy, and store-review gates; do not deploy, add paid services, or add native packaging without authorization.
+Phase 5A relationship repair is complete locally and standalone runtime validation is 10/10. Phase 5B guided repair programs remain the next slice. Hosted AI, Cloudflare Workers, private Beta, and production gates remain blocked until explicit authorization and provider configuration. Continue RM0 local development without deployment or paid services.

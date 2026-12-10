@@ -5,7 +5,7 @@ import { AppLayout } from './layouts/AppLayout'
 import { ConnectPage } from './pages/ConnectPage'
 import { HomePage } from './pages/HomePage'
 import { ProfilePage } from './pages/ProfilePage'
-import { RepairPage } from './pages/RepairPage'
+import { RepairCenterPage } from './pages/RepairCenterPage'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { AccountPage, AuthPage } from './pages/AuthPage'
@@ -101,7 +101,7 @@ function App() {
               element={<RouteContent><ChallengesPage /></RouteContent>}
             />
             <Route path="connect" element={<ConnectPage />} />
-            <Route path="repair" element={<RepairPage />} />
+            <Route path="repair" element={<RepairCenterPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="couple/invite" element={<CouplePage />} />
             <Route path="couple/settings" element={<CoupleSettingsPage />} />

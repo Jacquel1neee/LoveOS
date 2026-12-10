@@ -36,7 +36,7 @@ test('opens a cached public screen after the app goes offline', async ({
   await expect(page.getByRole('heading', { name: '共同任务' })).toBeVisible()
 })
 
-test('mobile navigation opens the repair information screen', async ({
+test('mobile navigation opens the repair center screen', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -47,8 +47,8 @@ test('mobile navigation opens the repair information screen', async ({
     .getByRole('link', { name: '修复' })
     .click()
 
-  await expect(page.getByRole('heading', { name: '关系修复' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '关系修复中心' })).toBeVisible()
   await expect(
-    page.getByText('此功能尚未启用；账户和数据服务就绪后才会开放。'),
-  ).toBeVisible()
+    page.getByRole('status'),
+  ).toContainText('本地认证服务尚未配置或不可用。')
 })

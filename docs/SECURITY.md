@@ -41,6 +41,8 @@ Phase 3D external gift requests are couple-scoped and role-scoped. Payer, recipi
 
 Phase 4A Love Rules use mutual approval and immutable versions. Phase 4B deductions require equal two-party confirmation amounts and enforce expiry, limits, and reserved-balance separation. The scoped reviews corrected premature supersession and amount/expiry issues. Phase 4C challenges are voluntary and owner/role scoped; a follow-up review found no confirmed vulnerabilities.
 
+Phase 5A reconciliation sessions are couple-scoped. Perspectives remain private unless explicitly shared, and RLS prevents the partner from reading unshared drafts. The scoped repair review found no confirmed vulnerabilities. AI is not configured or claimed.
+
 Phase 4A Love Rules use couple-scoped RLS and verified RPCs. The creator submits and records the creator approval, while the partner must independently decide. Amendment drafts leave the active source agreement active until mutual approval. The scoped review identified and corrected premature supersession. Cross-couple and former-member access are denied.
 
 See `THREAT_MODEL.md` and the security test requirements in `PRODUCT_SPEC.md`.

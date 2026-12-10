@@ -52,6 +52,10 @@ The deduction suite verifies mutual confirmation, matching final amounts, expiry
 
 The challenge suite verifies 80 templates, create/accept/decline/submit/complete/withdraw states, direct-write denial, cross-couple and former-member access, wheel entry creation and idempotent spin selection.
 
+## Phase 5A relationship repair
+
+The repair suite verifies invitation accept/decline/more-time/withdraw/complete states, private drafts, explicit share visibility, direct-write denial, cross-couple isolation, and former-member access. The browser suite verifies mobile repair navigation and the implemented repair-center heading.
+
 Production gates still include hosted configuration and privileges, provider OAuth/email, full account deletion/retention, distributed abuse protection, exhaustive concurrency, realtime revocation, and physical-device review.
 
 ## Later phases

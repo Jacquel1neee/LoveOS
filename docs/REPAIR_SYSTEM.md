@@ -1,0 +1,27 @@
+# Relationship repair system
+
+## Status
+
+Phase 5A is implemented locally. It provides reconciliation invitations, accepted/active/completed/declined/need-more-time/paused/withdrawn states, private perspectives, explicit sharing, and a couple repair center. It does not use AI.
+
+Declining or withdrawing reconciliation has no Love Coin deduction or punishment effect.
+
+## Invitations
+
+Either active member can create a repair invitation for the partner. The recipient can accept, decline, or request more time. The initiator can withdraw a pending or active invitation.
+
+## Private perspectives
+
+Each participant has one perspective record per session. Perspective drafts are private by RLS and remain hidden until the author sets `shared=true`. A shared perspective is visible to the active partner but never authorizes a cross-couple session.
+
+The perspective includes what happened, feelings, perspective, needs, hope to be understood, willingness to change, and preferred next steps.
+
+## Repair tasks
+
+At least 60 repair task templates are seeded. Repair tasks may later integrate with mission infrastructure through normal authorized confirmation workflows. No repair task is auto-created or rewarded for conflict.
+
+## Validation
+
+Database tests cover invitation states, private perspective isolation, explicit share visibility, completion, direct-write denial, cross-couple isolation, and former-member access.
+
+The PWA browser test verifies that mobile navigation opens the repair center, its localized heading is visible, and the unavailable local-auth service status is displayed when no client is configured. Standalone runtime validation passed all 10 assertions; result: `.tsupgrader/runtime-validation/standalone-result.json`.
