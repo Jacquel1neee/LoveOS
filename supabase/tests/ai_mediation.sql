@@ -269,10 +269,15 @@ update public.ai_mediation_requests set state='processing', updated_at=now()-int
 where id=(select id from ai_fixtures where key='cloud_success');
 insert into private.cloud_ai_quota_reservations(request_id,day)
 values ('30000000-0000-0000-0000-0000000000e1',(now() at time zone 'UTC')::date-1);
+set local role authenticated;
+select throws_ok('select public.expire_stale_trusted_cloud_ai()',
+ '42501',null,'client cannot invoke trusted AI cleanup');
+reset role;
 set local role service_role;
 select throws_ok('select * from private.cloud_ai_quota_reservations',
  '42501',null,'service role cannot directly alter quota reservations');
 select is(public.expire_stale_trusted_cloud_ai(),1,'stale processing request is expired');
+select is(public.expire_stale_trusted_cloud_ai(),0,'trusted AI cleanup is idempotent');
 reset role;
 select is(
  (select state from public.ai_mediation_requests where id=(select id from ai_fixtures where key='cloud_success')),
@@ -281,6 +286,9 @@ select is(
 select is((select count(*) from private.cloud_ai_quota_reservations
  where request_id='30000000-0000-0000-0000-0000000000e1'),
  0::bigint,'prior-day quota reservations are purged');
+select is((select count(*) from private.cloud_ai_quota_reservations
+ where request_id=(select id from ai_fixtures where key='cloud_success')),
+ 1::bigint,'current-day quota reservations remain');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
 
