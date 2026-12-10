@@ -25,7 +25,8 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
     'accountDeleted' in navigationState &&
     navigationState.accountDeleted === true
   const googleEnabled =
-    import.meta.env.DEV && import.meta.env.VITE_GOOGLE_AUTH_ENABLED === 'true'
+    import.meta.env.VITE_GOOGLE_AUTH_ENABLED === 'true' &&
+    (import.meta.env.DEV || import.meta.env.VITE_HOSTED_AUTH_ENABLED === 'true')
 
   if (!client) return <p role="status">{t('auth.unavailable')}</p>
   if (loading) return <p role="status">{t('auth.loading')}</p>

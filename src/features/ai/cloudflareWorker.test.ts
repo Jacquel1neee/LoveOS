@@ -14,7 +14,7 @@ const session = '10000000-0000-4000-8000-000000000002'
 const requestId = '10000000-0000-4000-8000-000000000003'
 const token = `x.${btoa(JSON.stringify({ sub: actor, session_id: session }))}.x`
 const result = {
-  neutral_summary: 'Synthetic summary',
+  neutral_summary: 'The partners can discuss this together.',
   partner_a_perspective: '',
   partner_b_perspective: '',
   possible_misunderstandings: [],
@@ -64,7 +64,10 @@ describe('Cloudflare AI Worker', () => {
     )
     mocks.rpc.mockImplementation((name: string) => {
       if (name === 'begin_trusted_cloud_ai')
-        return Promise.resolve({ data: { started: true, content: { shared: 'synthetic' } }, error: null })
+        return Promise.resolve({ data: {
+          started: true, content: { shared: 'synthetic' }, output_locale: 'en',
+          model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+        }, error: null })
       if (name === 'check_trusted_cloud_ai')
         return Promise.resolve({ data: true, error: null })
       return Promise.resolve({ data: null, error: null })
@@ -99,7 +102,10 @@ describe('Cloudflare AI Worker', () => {
     const { env, run, request } = setup()
     mocks.rpc.mockImplementation((name: string) => Promise.resolve(
       name === 'begin_trusted_cloud_ai'
-        ? { data: { started: true, content: {} }, error: null }
+        ? { data: {
+            started: true, content: {}, output_locale: 'en',
+            model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+          }, error: null }
         : { data: false, error: null },
     ))
     expect((await worker.fetch(request(), env)).status).toBe(409)
@@ -110,7 +116,10 @@ describe('Cloudflare AI Worker', () => {
     const { env, request } = setup()
     mocks.rpc.mockImplementation((name: string) => {
       if (name === 'begin_trusted_cloud_ai')
-        return Promise.resolve({ data: { started: true, content: {} }, error: null })
+        return Promise.resolve({ data: {
+          started: true, content: {}, output_locale: 'en',
+          model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+        }, error: null })
       if (name === 'check_trusted_cloud_ai')
         return Promise.resolve({ data: true, error: null })
       return Promise.resolve({
@@ -134,6 +143,7 @@ describe('Cloudflare AI Worker', () => {
     run.mockRejectedValue(new Error('synthetic private data'))
     const response = await worker.fetch(request(), env)
     expect(response.status).toBe(502)
+    expect(response.headers.get('x-loveos-ai-failure-category')).toBe('provider_error')
     expect(await response.text()).not.toContain('synthetic private data')
     expect(mocks.rpc).toHaveBeenLastCalledWith('fail_trusted_cloud_ai', {
       p_request_id: requestId, p_actor: actor, p_state: 'provider_unavailable',

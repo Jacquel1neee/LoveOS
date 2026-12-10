@@ -2,9 +2,9 @@ const trustedCloudAiResources = {
   en: {
     providerLabel: 'AI provider',
     localModelLabel: 'Local Ollama · development only',
-    cloudModelLabel: 'Cloudflare Workers AI · SEA-LION v4 27B',
+    cloudModelLabel: 'Cloudflare Workers AI · Llama 3.3 70B',
     cloudStart: 'Send for cloud analysis',
-    cloudDisclosure: 'Cloudflare Workers AI will process only the exact shared-content snapshot shown below, using the SEA-LION v4 27B model. Cloudflare documents zero data retention for this model and says standard inference inputs are not used to train models; provider terms have exceptions and operational metadata may remain. LoveOS stores the request and result for this shared repair session until consent withdrawal or its retention cleanup.',
+    cloudDisclosure: 'Cloudflare Workers AI will process only the exact shared-content snapshot shown below, using the Llama 3.3 70B model. Cloudflare marks this model as zero data retention and supports JSON Mode for schema-guided output. Provider terms and operational metadata still require review. LoveOS stores the request and result for this shared repair session until consent withdrawal or retention cleanup.',
     cloudReviewContent: 'Review the complete snapshot to be sent',
     cloudReviewApproval: 'I reviewed this exact snapshot and agree to processing by the named provider and model',
     cloudProcessing: 'Request sent securely. Waiting for the server to finish and save the result…',
@@ -18,9 +18,9 @@ const trustedCloudAiResources = {
   'zh-CN': {
     providerLabel: 'AI 提供商',
     localModelLabel: '本地 Ollama · 仅限开发环境',
-    cloudModelLabel: 'Cloudflare Workers AI · SEA-LION v4 27B',
+    cloudModelLabel: 'Cloudflare Workers AI · Llama 3.3 70B',
     cloudStart: '发送进行云端分析',
-    cloudDisclosure: 'Cloudflare Workers AI 只会处理下方显示的完整共享内容快照，并使用 SEA-LION v4 27B 模型。Cloudflare 为此模型说明了零数据保留，并表示标准推理输入不会用于训练模型；提供商条款存在例外，且可能保留运行元数据。LoveOS 会在双方撤回同意或保留期限清理前，将请求和结果保存在此共享修复会话中。',
+    cloudDisclosure: 'Cloudflare Workers AI 只会处理下方显示的完整共享内容快照，并使用 Llama 3.3 70B 模型。Cloudflare 将此模型标记为零数据保留，并支持用于结构化输出的 JSON 模式。提供商条款和运行元数据仍需审查。LoveOS 会在双方撤回同意或保留清理前，将请求和结果保存在此共享修复会话中。',
     cloudReviewContent: '查看即将发送的完整快照',
     cloudReviewApproval: '我已查看此确切快照，并同意由所列提供商和模型处理',
     cloudProcessing: '请求已安全发送，正在等待服务器完成并保存结果……',
@@ -34,9 +34,9 @@ const trustedCloudAiResources = {
   'zh-TW': {
     providerLabel: 'AI 提供者',
     localModelLabel: '本機 Ollama · 僅限開發環境',
-    cloudModelLabel: 'Cloudflare Workers AI · SEA-LION v4 27B',
+    cloudModelLabel: 'Cloudflare Workers AI · Llama 3.3 70B',
     cloudStart: '傳送以進行雲端分析',
-    cloudDisclosure: 'Cloudflare Workers AI 只會處理下方顯示的完整共享內容快照，並使用 SEA-LION v4 27B 模型。Cloudflare 說明此模型採零資料保留，且標準推論輸入不會用於訓練模型；提供者條款仍有例外，且可能保留作業中繼資料。LoveOS 會在雙方撤回同意或保留期限清理前，將請求與結果保存在此共享修復會話中。',
+    cloudDisclosure: 'Cloudflare Workers AI 只會處理下方顯示的完整共享內容快照，並使用 Llama 3.3 70B 模型。Cloudflare 將此模型標記為零資料保留，並支援用於結構化輸出的 JSON 模式。提供者條款與作業中繼資料仍需審查。LoveOS 會在雙方撤回同意或保留清理前，將請求與結果保存在此共享修復會話中。',
     cloudReviewContent: '檢視即將傳送的完整快照',
     cloudReviewApproval: '我已檢視此確切快照，並同意由所列提供者和模型處理',
     cloudProcessing: '請求已安全傳送，正在等待伺服器完成並儲存結果……',
@@ -50,9 +50,9 @@ const trustedCloudAiResources = {
   ms: {
     providerLabel: 'Penyedia AI',
     localModelLabel: 'Ollama tempatan · pembangunan sahaja',
-    cloudModelLabel: 'Cloudflare Workers AI · SEA-LION v4 27B',
+    cloudModelLabel: 'Cloudflare Workers AI · Llama 3.3 70B',
     cloudStart: 'Hantar untuk analisis awan',
-    cloudDisclosure: 'Cloudflare Workers AI akan memproses hanya petikan kandungan kongsi tepat yang dipaparkan di bawah menggunakan model SEA-LION v4 27B. Cloudflare mendokumenkan pengekalan data sifar untuk model ini dan menyatakan input inferens standard tidak digunakan untuk melatih model; terma penyedia mempunyai pengecualian dan metadata operasi mungkin disimpan. LoveOS menyimpan permintaan dan hasil untuk sesi pemulihan bersama ini sehingga persetujuan ditarik balik atau pembersihan pengekalan dijalankan.',
+    cloudDisclosure: 'Cloudflare Workers AI akan memproses hanya petikan kandungan kongsi tepat yang dipaparkan di bawah menggunakan model Llama 3.3 70B. Cloudflare menandakan model ini sebagai pengekalan data sifar dan menyokong JSON Mode untuk output berstruktur. Terma penyedia dan metadata operasi masih perlu disemak. LoveOS menyimpan permintaan dan hasil untuk sesi pemulihan bersama ini sehingga persetujuan ditarik balik atau pembersihan pengekalan dijalankan.',
     cloudReviewContent: 'Semak petikan penuh yang akan dihantar',
     cloudReviewApproval: 'Saya telah menyemak petikan tepat ini dan bersetuju dengan pemprosesan oleh penyedia serta model yang dinyatakan',
     cloudProcessing: 'Permintaan dihantar dengan selamat. Menunggu pelayan selesai dan menyimpan hasil…',
@@ -93,7 +93,7 @@ export const repairCenterResources={
  pause:'暂停',activityPaused:'修复活动已暂停。',activityWithdrawn:'修复活动已撤回。',
  programStates:{proposed:'待批准',active:'进行中',paused:'已暂停',withdrawn:'已撤回',completed:'已完成',declined:'已拒绝'},
  activityStates:{proposed:'待批准',active:'进行中',completed:'已完成',declined:'已拒绝',withdrawn:'已撤回',paused:'已暂停'},
- aiTitle:'Love AI 修复建议',approvalSuggestion:'提交互相批准',aiSuggestionCreated:'AI 修复建议已创建。',aiNotice:'本地 Ollama 模型仅在开发环境使用；必须获得双方明确同意，且不会发送未共享的观点。',createAi:'创建 AI 分析请求',aiCreated:'AI 分析请求已创建。',aiConsent:'我同意处理当前共享内容',aiConsented:'AI 处理同意已记录。',aiWithdraw:'撤回同意',aiWithdrawn:'AI 同意已撤回。',startAi:'开始本地 AI 分析',aiCompleted:'AI 结构化结果已保存。',aiQuota:'免费配额不可用。请使用非 AI 修复练习。',aiContentHash:'内容版本',aiConsentCount:'已获得 {{count}} / 2 份同意', aiResult:'AI 结构化摘要',aiSuggestionApproved:'AI 修复建议已获得批准。',aiMissionCreated:'AI 修复建议已创建 Love Mission。',aiStates:{draft:'草稿',awaiting_consent:'等待双方同意',authorized:'已授权',processing:'处理中',completed:'已完成',consent_withdrawn:'同意已撤回',failed:'失败',timed_out:'超时',cancelled:'已取消',quota_exhausted:'配额耗尽',provider_unavailable:'提供者不可用',invalid_response:'无效响应'},
+ aiTitle:'Love AI 修复建议',approvalSuggestion:'提交互相批准',aiSuggestionCreated:'AI 修复建议已创建。',aiNotice:'本地 Ollama 模型仅在开发环境使用；必须获得双方明确同意，且不会发送未共享的观点。',aiOutputLanguage:'结果语言：{{locale}}',createAi:'创建 AI 分析请求',aiCreated:'AI 分析请求已创建。',aiConsent:'我同意处理当前共享内容',aiConsented:'AI 处理同意已记录。',aiWithdraw:'撤回同意',aiWithdrawn:'AI 同意已撤回。',startAi:'开始本地 AI 分析',aiCompleted:'AI 结构化结果已保存。',aiQuota:'免费配额不可用。请使用非 AI 修复练习。',aiContentHash:'内容版本',aiConsentCount:'已获得 {{count}} / 2 份同意', aiResult:'AI 结构化摘要',aiSuggestionApproved:'AI 修复建议已获得批准。',aiMissionCreated:'AI 修复建议已创建 Love Mission。',aiStates:{draft:'草稿',awaiting_consent:'等待双方同意',authorized:'已授权',processing:'处理中',completed:'已完成',consent_withdrawn:'同意已撤回',failed:'失败',timed_out:'超时',cancelled:'已取消',quota_exhausted:'配额耗尽',provider_unavailable:'提供者不可用',invalid_response:'无效响应'},
  states:{pending:'待处理',accepted:'已接受',active:'进行中',completed:'已完成',need_more_time:'需要更多时间',declined:'已拒绝',paused:'已暂停',withdrawn:'已撤回'}
 },
 en:{
@@ -122,7 +122,7 @@ en:{
  pause:'Pause',activityPaused:'Repair activity paused.',activityWithdrawn:'Repair activity withdrawn.',
  programStates:{proposed:'Pending approval',active:'Active',paused:'Paused',withdrawn:'Withdrawn',completed:'Completed',declined:'Declined'},
  activityStates:{proposed:'Pending approval',active:'Active',completed:'Completed',declined:'Declined',withdrawn:'Withdrawn',paused:'Paused'},
- aiTitle:'Love AI repair guidance',approvalSuggestion:'Create mutual approval',aiSuggestionCreated:'AI repair suggestion created.',aiNotice:'The local Ollama model is development-only. Both partners must consent, and unshared perspectives are never sent.',createAi:'Create AI analysis request',aiCreated:'AI analysis request created.',aiConsent:'I consent to processing selected shared content',aiConsented:'AI consent recorded.',aiWithdraw:'Withdraw consent',aiWithdrawn:'AI consent withdrawn.',startAi:'Start local AI analysis',aiCompleted:'Structured AI result saved.',aiQuota:'Local quota unavailable. Use guided non-AI exercises instead.',aiContentHash:'Content version',aiConsentCount:'{{count}} / 2 consents granted', aiResult:'AI structured summary',aiSuggestionApproved:'AI repair suggestion approved.',aiMissionCreated:'AI repair suggestion created a Love Mission.',aiStates:{draft:'Draft',awaiting_consent:'Awaiting consent',authorized:'Authorized',processing:'Processing',completed:'Completed',consent_withdrawn:'Consent withdrawn',failed:'Failed',timed_out:'Timed out',cancelled:'Cancelled',quota_exhausted:'Quota exhausted',provider_unavailable:'Provider unavailable',invalid_response:'Invalid response'},
+ aiTitle:'Love AI repair guidance',approvalSuggestion:'Create mutual approval',aiSuggestionCreated:'AI repair suggestion created.',aiNotice:'The local Ollama model is development-only. Both partners must consent, and unshared perspectives are never sent.',aiOutputLanguage:'Result language: {{locale}}',createAi:'Create AI analysis request',aiCreated:'AI analysis request created.',aiConsent:'I consent to processing selected shared content',aiConsented:'AI consent recorded.',aiWithdraw:'Withdraw consent',aiWithdrawn:'AI consent withdrawn.',startAi:'Start local AI analysis',aiCompleted:'Structured AI result saved.',aiQuota:'Local quota unavailable. Use guided non-AI exercises instead.',aiContentHash:'Content version',aiConsentCount:'{{count}} / 2 consents granted', aiResult:'AI structured summary',aiSuggestionApproved:'AI repair suggestion approved.',aiMissionCreated:'AI repair suggestion created a Love Mission.',aiStates:{draft:'Draft',awaiting_consent:'Awaiting consent',authorized:'Authorized',processing:'Processing',completed:'Completed',consent_withdrawn:'Consent withdrawn',failed:'Failed',timed_out:'Timed out',cancelled:'Cancelled',quota_exhausted:'Quota exhausted',provider_unavailable:'Provider unavailable',invalid_response:'Invalid response'},
  states:{pending:'Pending',accepted:'Accepted',active:'Active',completed:'Completed',need_more_time:'Need more time',declined:'Declined',paused:'Paused',withdrawn:'Withdrawn'}
 },
 'zh-TW':{
@@ -151,7 +151,7 @@ en:{
  pause:'暫停',activityPaused:'修復活動已暫停。',activityWithdrawn:'修復活動已撤回。',
  programStates:{proposed:'待批准',active:'進行中',paused:'已暫停',withdrawn:'已撤回',completed:'已完成',declined:'已拒絕'},
  activityStates:{proposed:'待批准',active:'進行中',completed:'已完成',declined:'已拒絕',withdrawn:'已撤回',paused:'已暫停'},
- aiTitle:'Love AI 修復建議',approvalSuggestion:'提交互相批准',aiSuggestionCreated:'AI 修復建議已建立。',aiNotice:'本地 Ollama 模型僅供開發使用；雙方必須同意且不會傳送未共享觀點。',createAi:'建立 AI 分析請求',aiCreated:'AI 分析請求已建立。',aiConsent:'我同意處理目前共享內容',aiConsented:'AI 處理同意已記錄。',aiWithdraw:'撤回同意',aiWithdrawn:'AI 同意已撤回。',startAi:'開始本地 AI 分析',aiCompleted:'AI 結構化結果已儲存。',aiQuota:'配額不可用；請使用非 AI 修復練習。',aiContentHash:'內容版本',aiConsentCount:'已獲得 {{count}} / 2 份同意', aiResult:'AI 結構化摘要',aiSuggestionApproved:'AI 修復建議已獲批准。',aiMissionCreated:'AI 修復建議已建立 Love Mission。',aiStates:{draft:'草稿',awaiting_consent:'等待雙方同意',authorized:'已授權',processing:'處理中',completed:'已完成',consent_withdrawn:'同意已撤回',failed:'失敗',timed_out:'逾時',cancelled:'已取消',quota_exhausted:'配額耗盡',provider_unavailable:'提供者不可用',invalid_response:'無效回應'},
+ aiTitle:'Love AI 修復建議',approvalSuggestion:'提交互相批准',aiSuggestionCreated:'AI 修復建議已建立。',aiNotice:'本地 Ollama 模型僅供開發使用；雙方必須同意且不會傳送未共享觀點。',aiOutputLanguage:'結果語言：{{locale}}',createAi:'建立 AI 分析請求',aiCreated:'AI 分析請求已建立。',aiConsent:'我同意處理目前共享內容',aiConsented:'AI 處理同意已記錄。',aiWithdraw:'撤回同意',aiWithdrawn:'AI 同意已撤回。',startAi:'開始本地 AI 分析',aiCompleted:'AI 結構化結果已儲存。',aiQuota:'配額不可用；請使用非 AI 修復練習。',aiContentHash:'內容版本',aiConsentCount:'已獲得 {{count}} / 2 份同意', aiResult:'AI 結構化摘要',aiSuggestionApproved:'AI 修復建議已獲批准。',aiMissionCreated:'AI 修復建議已建立 Love Mission。',aiStates:{draft:'草稿',awaiting_consent:'等待雙方同意',authorized:'已授權',processing:'處理中',completed:'已完成',consent_withdrawn:'同意已撤回',failed:'失敗',timed_out:'逾時',cancelled:'已取消',quota_exhausted:'配額耗盡',provider_unavailable:'提供者不可用',invalid_response:'無效回應'},
  states:{pending:'待處理',accepted:'已接受',active:'進行中',completed:'已完成',need_more_time:'需要更多時間',declined:'已拒絕',paused:'已暫停',withdrawn:'已撤回'}
 },
 ms:{
@@ -180,7 +180,7 @@ ms:{
  pause:'Jeda',activityPaused:'Aktiviti pemulihan dijeda.',activityWithdrawn:'Aktiviti pemulihan ditarik balik.',
  programStates:{proposed:'Menunggu kelulusan',active:'Aktif',paused:'Dijeda',withdrawn:'Ditarik balik',completed:'Selesai',declined:'Ditolak'},
  activityStates:{proposed:'Menunggu kelulusan',active:'Aktif',completed:'Selesai',declined:'Ditolak',withdrawn:'Ditarik balik',paused:'Dijeda'},
- aiTitle:'Bimbingan Love AI',approvalSuggestion:'Cipta kelulusan bersama',aiSuggestionCreated:'Cadangan pemulihan AI dicipta.',aiNotice:'Model Ollama tempatan hanya untuk pembangunan. Kedua-duanya mesti bersetuju dan perspektif tidak dikongsi tidak dihantar.',createAi:'Cipta permintaan analisis AI',aiCreated:'Permintaan analisis AI dicipta.',aiConsent:'Saya bersetuju memproses kandungan dikongsi semasa',aiConsented:'Persetujuan AI direkodkan.',aiWithdraw:'Tarik balik persetujuan',aiWithdrawn:'Persetujuan AI ditarik balik.',startAi:'Mulakan analisis Ollama tempatan',aiCompleted:'Keputusan AI berstruktur disimpan.',aiQuota:'Kuota tidak tersedia; gunakan latihan pemulihan tanpa AI.',aiContentHash:'Versi kandungan',aiConsentCount:'{{count}} / 2 persetujuan diperoleh', aiResult:'Ringkasan berstruktur AI',aiSuggestionApproved:'Cadangan pemulihan AI diluluskan.',aiMissionCreated:'Cadangan pemulihan AI mencipta Love Mission.',aiStates:{draft:'Draf',awaiting_consent:'Menunggu persetujuan',authorized:'Dibenarkan',processing:'Diproses',completed:'Selesai',consent_withdrawn:'Persetujuan ditarik balik',failed:'Gagal',timed_out:'Tamat masa',cancelled:'Dibatalkan',quota_exhausted:'Kuota habis',provider_unavailable:'Pembekal tidak tersedia',invalid_response:'Respons tidak sah'},
+ aiTitle:'Bimbingan Love AI',approvalSuggestion:'Cipta kelulusan bersama',aiSuggestionCreated:'Cadangan pemulihan AI dicipta.',aiNotice:'Model Ollama tempatan hanya untuk pembangunan. Kedua-duanya mesti bersetuju dan perspektif tidak dikongsi tidak dihantar.',aiOutputLanguage:'Bahasa hasil: {{locale}}',createAi:'Cipta permintaan analisis AI',aiCreated:'Permintaan analisis AI dicipta.',aiConsent:'Saya bersetuju memproses kandungan dikongsi semasa',aiConsented:'Persetujuan AI direkodkan.',aiWithdraw:'Tarik balik persetujuan',aiWithdrawn:'Persetujuan AI ditarik balik.',startAi:'Mulakan analisis Ollama tempatan',aiCompleted:'Keputusan AI berstruktur disimpan.',aiQuota:'Kuota tidak tersedia; gunakan latihan pemulihan tanpa AI.',aiContentHash:'Versi kandungan',aiConsentCount:'{{count}} / 2 persetujuan diperoleh', aiResult:'Ringkasan berstruktur AI',aiSuggestionApproved:'Cadangan pemulihan AI diluluskan.',aiMissionCreated:'Cadangan pemulihan AI mencipta Love Mission.',aiStates:{draft:'Draf',awaiting_consent:'Menunggu persetujuan',authorized:'Dibenarkan',processing:'Diproses',completed:'Selesai',consent_withdrawn:'Persetujuan ditarik balik',failed:'Gagal',timed_out:'Tamat masa',cancelled:'Dibatalkan',quota_exhausted:'Kuota habis',provider_unavailable:'Pembekal tidak tersedia',invalid_response:'Respons tidak sah'},
  states:{pending:'Menunggu',accepted:'Diterima',active:'Aktif',completed:'Selesai',need_more_time:'Perlu lebih masa',declined:'Ditolak',paused:'Dijeda',withdrawn:'Ditarik balik'}
 }
 } as const

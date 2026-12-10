@@ -34,7 +34,8 @@ import {
   type AiMediationRequest,
 } from '../features/ai/aiService'
 import { createOllamaProvider } from '../features/ai/provider'
-import { trustedCloudAiModel } from '../features/ai/constants'
+import { previousTrustedCloudAiModel, trustedCloudAiModel } from '../features/ai/constants'
+import { resolveAiOutputLocale } from '../features/ai/outputLanguage'
 import {
   isTrustedCloudAiEndpoint,
   runTrustedCloudAi,
@@ -65,6 +66,7 @@ const issueCategories = [
 const emptyAiRequests: AiMediationRequest[] = []
 const emptyAiConsents: AiConsent[] = []
 const emptyAiSuggestions: AiRepairSuggestion[] = []
+const trustedCloudAiModels = new Set([trustedCloudAiModel, previousTrustedCloudAiModel])
 
 export function RepairCenterPage() {
   const { t } = useTranslation()
@@ -290,6 +292,7 @@ function RepairWorkspace({
           selectedAiProvider,
           cloud ? trustedCloudAiModel : 'qwen3:4b',
           crypto.randomUUID(),
+          resolveAiOutputLocale(i18n.resolvedLanguage ?? i18n.language),
         )
         await refreshAi()
       },
@@ -335,7 +338,7 @@ function RepairWorkspace({
         const provider = createOllamaProvider(request.model)
         const started = await reserveAiQuota(client, request.id)
         if (!started) throw new Error(t('repairCenter.aiQuota'))
-        const result = await provider.analyze(request.canonical_content)
+        const result = await provider.analyze(request.canonical_content, request.output_locale)
         await publishAiResult(client, request.id, result)
         await refreshAi()
       },
@@ -632,6 +635,7 @@ function RepairWorkspace({
                               consent.request_id === request.id &&
                               consent.withdrawn_at === null &&
                               consent.content_hash === request.content_hash &&
+                              consent.output_locale === request.output_locale &&
                               consent.provider === request.provider &&
                               consent.model === request.model,
                           ).length
@@ -641,6 +645,7 @@ function RepairWorkspace({
                             consent.approver_user_id === userId &&
                             consent.withdrawn_at === null &&
                             consent.content_hash === request.content_hash &&
+                            consent.output_locale === request.output_locale &&
                             consent.provider === request.provider &&
                             consent.model === request.model,
                         )
@@ -658,10 +663,11 @@ function RepairWorkspace({
                             <p>
                               {t('repairCenter.aiContentHash')}: {request.content_hash.slice(0, 12)}
                             </p>
+                            <p>{t('repairCenter.aiOutputLanguage', { locale: request.output_locale })}</p>
                             {isCloudRequest && (
                               <>
                                 <p>
-                                  {request.model === trustedCloudAiModel
+                                    {trustedCloudAiModels.has(request.model)
                                     ? t('repairCenter.cloudDisclosure')
                                     : t('repairCenter.cloudUnavailable')}
                                 </p>
@@ -677,7 +683,7 @@ function RepairWorkspace({
                                   <summary>{t('repairCenter.cloudReviewContent')}</summary>
                                   <pre>{JSON.stringify(request.canonical_content, null, 2)}</pre>
                                   {request.state === 'awaiting_consent' &&
-                                    request.model === trustedCloudAiModel && (
+                                    trustedCloudAiModels.has(request.model) && (
                                       <label className="repair-share-check">
                                         <input
                                           checked={reviewedAiRequests.has(request.id)}
@@ -700,7 +706,7 @@ function RepairWorkspace({
                               </>
                             )}
                             {request.state === 'awaiting_consent' &&
-                              (!isCloudRequest || request.model === trustedCloudAiModel) && (
+                              (!isCloudRequest || trustedCloudAiModels.has(request.model)) && (
                               <div className="repair-actions">
                                 {consentedByUser ? (
                                   <p role="status">{t('repairCenter.aiConsented')}</p>
@@ -748,7 +754,7 @@ function RepairWorkspace({
                                 </p>
                               )}
                             {request.state === 'authorized' &&
-                              (!isCloudRequest || request.model === trustedCloudAiModel) && (
+                              (!isCloudRequest || trustedCloudAiModels.has(request.model)) && (
                               <button
                                 className="auth-submit"
                                 disabled={busy || request.requester_user_id !== userId}

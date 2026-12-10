@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
+import { aiOutputLocales, type AiOutputLocale } from './outputLanguage'
 
 const aiRequestSchema = z.object({
   id: z.string().uuid(),
@@ -8,6 +9,7 @@ const aiRequestSchema = z.object({
   requester_user_id: z.string().uuid(),
   provider: z.enum(['ollama-local', 'cloudflare-workers-ai', 'unconfigured']),
   model: z.string(),
+  output_locale: z.enum(aiOutputLocales),
   content_hash: z.string(),
   canonical_content: z.unknown(),
   state: z.enum([
@@ -37,6 +39,7 @@ const consentSchema = z.object({
   content_hash: z.string(),
   provider: z.string(),
   model: z.string(),
+  output_locale: z.enum(aiOutputLocales),
   granted_at: z.string(),
   withdrawn_at: z.string().nullable(),
 })
@@ -117,12 +120,14 @@ export async function createAiMediationRequest(
   provider: 'ollama-local' | 'cloudflare-workers-ai',
   model: string,
   idempotencyKey: string,
+  outputLocale: AiOutputLocale = 'en',
 ) {
   const { data, error } = await client.rpc('create_ai_mediation_request', {
     p_session_id: sessionId,
     p_provider: provider,
     p_model: model,
     p_idempotency_key: idempotencyKey,
+    p_output_locale: outputLocale,
   })
   if (error) throw error
   return z.string().uuid().parse(data)

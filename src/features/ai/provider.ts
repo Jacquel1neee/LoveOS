@@ -1,11 +1,12 @@
 import { mediationResultSchema, type MediationResult } from './mediationSchema'
+import type { AiOutputLocale } from './outputLanguage'
 
 export type MediationProvider = 'ollama-local' | 'cloudflare-workers-ai'
 
 export interface AiMediationProvider {
   provider: MediationProvider
   model: string
-  analyze(canonicalContent: unknown): Promise<MediationResult>
+  analyze(canonicalContent: unknown, outputLocale?: AiOutputLocale): Promise<MediationResult>
 }
 
 export function createOllamaProvider(model = 'qwen3:4b'): AiMediationProvider {

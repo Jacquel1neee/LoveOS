@@ -50,14 +50,14 @@ beforeEach(() => {
   mocks.signInWithOAuth.mockResolvedValue({ error: null })
 })
 
-describe('local Google OAuth', () => {
+describe('Google OAuth availability', () => {
   it('describes cloud storage rather than local-only development in production', () => {
     vi.stubEnv('DEV', false)
     render(<MemoryRouter><AuthPage kind="signIn" /></MemoryRouter>)
     expect(screen.getByText('私人测试：账户及伴侣数据存储于已配置的云服务。')).toBeVisible()
   })
 
-  it('starts Google OAuth with a same-origin callback only when enabled locally', async () => {
+  it('starts Google OAuth with a same-origin callback when enabled locally', async () => {
     vi.stubEnv('DEV', true)
     vi.stubEnv('VITE_GOOGLE_AUTH_ENABLED', 'true')
     render(<MemoryRouter><AuthPage kind="signIn" /></MemoryRouter>)
@@ -67,12 +67,23 @@ describe('local Google OAuth', () => {
     }))
   })
 
-  it('does not expose Google sign-in in production even if the flag is set', () => {
+  it('keeps Google sign-in hidden in production until hosted Auth is enabled', () => {
     vi.stubEnv('DEV', false)
     vi.stubEnv('VITE_GOOGLE_AUTH_ENABLED', 'true')
     render(<MemoryRouter><AuthPage kind="signIn" /></MemoryRouter>)
     expect(screen.queryByRole('button', { name: '使用 Google 登录' })).not.toBeInTheDocument()
     expect(screen.getByText('Google 登录尚未配置。')).toBeVisible()
+  })
+
+  it('supports the production UI behind both hosted Auth and Google flags', async () => {
+    vi.stubEnv('DEV', false)
+    vi.stubEnv('VITE_HOSTED_AUTH_ENABLED', 'true')
+    vi.stubEnv('VITE_GOOGLE_AUTH_ENABLED', 'true')
+    render(<MemoryRouter><AuthPage kind="signIn" /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: '使用 Google 登录' }))
+    await waitFor(() => expect(mocks.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google', options: { redirectTo: `${window.location.origin}/account` },
+    }))
   })
 
   it('reports a provider failure without exposing details', async () => {

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import { CloudflareAiError, createCloudflareProvider, type WorkersAiBinding } from './cloudflare'
+import { CloudflareAiError, createCloudflareProvider, type AiFailureCategory, type WorkersAiBinding } from './cloudflare'
+import { previousTrustedCloudAiModel, trustedCloudAiModel } from '../../src/features/ai/constants'
 
 interface Env {
   AI: WorkersAiBinding
@@ -15,16 +16,22 @@ const requestSchema = z.object({ requestId: z.string().uuid() }).strict()
 const claimsSchema = z.object({ sub: z.string().uuid(), session_id: z.string().uuid() })
 const reservationSchema = z.discriminatedUnion('started', [
   z.object({ started: z.literal(false), reason: z.enum(['quota_exhausted', 'circuit_open']) }),
-  z.object({ started: z.literal(true), content: z.record(z.string(), z.unknown()) }),
+  z.object({
+    started: z.literal(true),
+    content: z.record(z.string(), z.unknown()),
+    output_locale: z.enum(['zh-CN', 'zh-TW', 'en', 'ms']),
+      model: z.enum([trustedCloudAiModel, previousTrustedCloudAiModel]),
+  }),
 ])
 
-function response(status: number, message: string, origin?: string) {
+function response(status: number, message: string, origin?: string, failureCategory?: AiFailureCategory) {
   return Response.json({ message }, {
     status,
     headers: {
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
       vary: 'Origin',
+      ...(failureCategory ? { 'x-loveos-ai-failure-category': failureCategory } : {}),
       ...(origin ? { 'access-control-allow-origin': origin } : {}),
     },
   })
@@ -153,11 +160,19 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     }
     let result: unknown
     try {
-      result = await createCloudflareProvider(env.AI).analyze(parsed.data.content)
+      result = await createCloudflareProvider(env.AI, parsed.data.model).analyze(
+        parsed.data.content,
+        parsed.data.output_locale,
+      )
     } catch (error) {
       const state = error instanceof CloudflareAiError ? error.state : 'failed'
       if (!await recordFailure(state)) return response(503, 'AI service unavailable', appOrigin)
-      return response(state === 'timed_out' ? 504 : 502, 'AI processing failed', appOrigin)
+      return response(
+        state === 'timed_out' ? 504 : 502,
+        'AI processing failed',
+        appOrigin,
+        error instanceof CloudflareAiError ? error.category : 'provider_error',
+      )
     }
     const published = await admin.rpc('publish_trusted_cloud_ai', { ...args, p_result: result })
     if (published.error) {

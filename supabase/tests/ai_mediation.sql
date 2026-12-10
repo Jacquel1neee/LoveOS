@@ -174,6 +174,36 @@ select public.grant_ai_mediation_consent((select id from ai_fixtures where key='
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
 select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_request'));
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+
+insert into ai_fixtures(key,id)
+values('cloud_locale_ms',public.create_ai_mediation_request(
+ (select id from ai_fixtures where key='session'),
+ 'cloudflare-workers-ai','@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+ '10000000-0000-0000-0000-0000000000e7','ms'
+));
+select is(
+ (select output_locale from public.ai_mediation_requests where id=(select id from ai_fixtures where key='cloud_locale_ms')),
+ 'ms'::text,'the selected locale is stored with the immutable AI request'
+);
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_locale_ms'));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_locale_ms'));
+select is(
+ (select count(*) from public.ai_mediation_consents
+  where request_id=(select id from ai_fixtures where key='cloud_locale_ms')
+    and output_locale='ms' and withdrawn_at is null),
+ 2::bigint,'both consent rows inherit the request output locale'
+);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+reset role;
+set local role service_role;
+select throws_ok(
+ format('update public.ai_mediation_requests set output_locale=''en'' where id=%L::uuid',
+   (select id from ai_fixtures where key='cloud_locale_ms')),
+ 'P0001','AI output locale is immutable','service role cannot change the authorized output locale'
+);
+reset role;
+set local role authenticated;
 select throws_ok(
  format('select public.reserve_ai_mediation_quota(%L::uuid)',(select id from ai_fixtures where key='cloud_request')),
  'P0001','local AI request required','browser cannot reserve a Cloudflare request'

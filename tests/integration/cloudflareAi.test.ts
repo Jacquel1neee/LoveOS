@@ -12,7 +12,7 @@ const workerUrl = 'https://loveos-test.workers.dev/ai'
 const password = 'LocalTest123!'
 const options = { auth: { persistSession: false, autoRefreshToken: false } }
 const result = {
-  neutral_summary: 'Synthetic summary',
+  neutral_summary: 'The partners can discuss this together.',
   partner_a_perspective: '',
   partner_b_perspective: '',
   possible_misunderstandings: [],

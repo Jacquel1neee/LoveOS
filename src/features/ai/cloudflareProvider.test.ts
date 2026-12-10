@@ -33,8 +33,12 @@ describe('Cloudflare AI provider adapter', () => {
     )
     const [, input] = run.mock.calls[0]
     expect(input.messages[0].content).toContain('"neutral_summary"')
-    expect(input.messages[0].content).toContain('primary language of the shared perspectives')
-    expect(input).not.toHaveProperty('response_format')
+    expect(input.messages[0].content).toContain('Write every user-facing text value in English')
+    expect(input.messages[0].content).toContain('never copy JSON keys or technical identifiers')
+    expect(input.response_format).toMatchObject({
+      type: 'json_schema',
+      json_schema: expect.objectContaining({ type: 'object', additionalProperties: false }),
+    })
   })
 
   it('accepts a complete SEA-LION chat completion containing fenced JSON', async () => {
@@ -49,6 +53,30 @@ describe('Cloudflare AI provider adapter', () => {
     expect(await provider.analyze({ shared: 'synthetic' })).toEqual(result)
   })
 
+  it.each([
+    ['zh-CN', '这是一段清晰的中文摘要。'],
+    ['zh-TW', '這是一段清晰的中文摘要。'],
+    ['ms', 'Saya memahami perasaan anda dan keperluan pasangan.'],
+  ] as const)('instructs and accepts user-facing text in %s', async (locale, summary) => {
+    const localized = { ...result, neutral_summary: summary }
+    const run = vi.fn().mockResolvedValue({ response: JSON.stringify(localized) })
+    const provider = createCloudflareProvider({ run })
+    expect(await provider.analyze({ synthetic: true }, locale)).toEqual(localized)
+    const [, input] = run.mock.calls[0]
+    expect(input.messages[0].content).toContain('every user-facing text value')
+  })
+
+  it.each([
+    ['zh-CN', 'This is a clear summary of their relationship.'],
+    ['zh-TW', 'This is a clear summary of their relationship.'],
+    ['ms', 'This is a clear summary of their relationship.'],
+  ] as const)('rejects English output for %s', async (locale, summary) => {
+    const provider = createCloudflareProvider({
+      run: vi.fn().mockResolvedValue({ response: JSON.stringify({ ...result, neutral_summary: summary }) }),
+    })
+    await expect(provider.analyze({ synthetic: true }, locale)).rejects.toThrow('invalid_response')
+  })
+
   it('rejects truncated completions and fenced JSON with surrounding text', async () => {
     const run = vi.fn().mockResolvedValue({
       choices: [{
@@ -57,14 +85,30 @@ describe('Cloudflare AI provider adapter', () => {
       }],
     })
     const provider = createCloudflareProvider({ run })
-    await expect(provider.analyze({ shared: 'synthetic' })).rejects.toThrow('invalid_response')
+    await expect(provider.analyze({ shared: 'synthetic' })).rejects.toMatchObject({
+      state: 'invalid_response', category: 'output_truncated',
+    })
     run.mockResolvedValue({
       choices: [{
         finish_reason: 'stop',
         message: { role: 'assistant', content: `extra\n\`\`\`json\n${JSON.stringify(result)}\n\`\`\`` },
       }],
     })
-    await expect(provider.analyze({ shared: 'synthetic' })).rejects.toThrow('invalid_response')
+    await expect(provider.analyze({ shared: 'synthetic' })).rejects.toMatchObject({
+      state: 'invalid_response', category: 'invalid_json',
+    })
+  })
+
+  it.each([
+    ['invalid_json', { response: '{not-json' }],
+    ['missing_required_fields', { response: JSON.stringify({ neutral_summary: 'The partners should talk.' }) }],
+    ['incorrect_field_types', { response: JSON.stringify({ ...result, neutral_summary: 42 }) }],
+    ['language_validation', { response: JSON.stringify({ ...result, neutral_summary: 'The partners should talk.' }) }],
+    ['provider_envelope_mismatch', { unexpected: JSON.stringify(result) }],
+  ] as const)('classifies synthetic %s failures without retaining provider text', async (category, output) => {
+    const provider = createCloudflareProvider({ run: vi.fn().mockResolvedValue(output) })
+    await expect(provider.analyze({ synthetic: true }, category === 'language_validation' ? 'ms' : 'en'))
+      .rejects.toMatchObject({ state: 'invalid_response', category })
   })
 
   it('rejects malformed or oversized data without returning a result', async () => {

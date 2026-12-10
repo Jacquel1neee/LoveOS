@@ -6,7 +6,7 @@
 
 LoveOS stores account email and profile details, partner links, shared activity and financial-game records, and any private or shared repair perspectives users enter. Supabase Auth manages passwords; the application does not receive payment credentials. Love Coins have no monetary value. Browser session credentials are accessible to same-origin scripts.
 
-When enabled and consented to by both partners, AI mediation sends selected shared perspectives to the named provider and model. Unshared perspectives are not selected. See [AI processing notice](AI_PROCESSING_NOTICE.md). The Cloudflare integration is not deployed or connected to the app.
+When enabled and consented to by both partners, AI mediation sends selected shared perspectives to the named provider and model. Unshared perspectives are not selected. See [AI processing notice](AI_PROCESSING_NOTICE.md). The Cloudflare Worker is configured and has been exercised with synthetic data, but AI remains disabled and the production app is not deployed. Do not submit real relationship content to hosted AI during this restricted test phase.
 
 Reports are visible to trusted administrators, not the reported person. Their text can identify people even after an account is deleted. There is currently no moderator, emergency response, or automatic report-retention schedule.
 
@@ -18,4 +18,4 @@ The proposed local retention behavior and outstanding work are in [data retentio
 
 ## Providers and contact
 
-The intended free-tier providers are Supabase and Cloudflare; Google OAuth is optional and not configured. Provider policies, processing locations, logs, backups and any international transfers require review. The beta operator must publish a verified privacy contact and a process for access, correction, deletion and complaints before release.
+The intended free-tier providers are Supabase and Cloudflare. Google OAuth is enabled in hosted Auth configuration and its authorization redirect was checked, but no Google identity login has completed. Gmail SMTP is configured, but Auth rejected credentials during controlled delivery testing. Provider policies, processing locations, logs, backups and any international transfers require review. The beta operator must publish a verified privacy contact and a process for access, correction, deletion and complaints before release.

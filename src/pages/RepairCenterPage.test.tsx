@@ -71,7 +71,7 @@ const request = {
   couple_id: '20000000-0000-4000-8000-000000000001',
   requester_user_id: '10000000-0000-4000-8000-000000000001',
   provider: 'cloudflare-workers-ai' as const,
-  model: '@cf/aisingapore/gemma-sea-lion-v4-27b-it',
+  model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   content_hash: 'abc123',
   canonical_content: { shared: 'Discussing a schedule calmly.' },
   state: 'awaiting_consent' as const,
@@ -80,6 +80,7 @@ const request = {
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z',
   consent_withdrawn_at: null,
+  output_locale: 'en' as const,
 }
 
 function renderPage() {
@@ -113,6 +114,22 @@ afterEach(() => {
 })
 
 describe('trusted cloud AI consent UI', () => {
+  it('passes the selected interface locale into the immutable AI request configuration', async () => {
+    await i18n.changeLanguage('zh-TW')
+    mocks.createAiMediationRequest.mockResolvedValue('40000000-0000-4000-8000-000000000002')
+    mocks.loadAiMediation.mockResolvedValue({ requests: [], consents: [], suggestions: [] })
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: '建立 AI 分析請求' }))
+    await waitFor(() => expect(mocks.createAiMediationRequest).toHaveBeenCalledWith(
+      expect.anything(),
+      '30000000-0000-4000-8000-000000000001',
+      'ollama-local',
+      'qwen3:4b',
+      expect.any(String),
+      'zh-TW',
+    ))
+  })
+
   it('requires opening and acknowledging the exact snapshot before granting consent', async () => {
     renderPage()
 
