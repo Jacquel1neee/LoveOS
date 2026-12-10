@@ -142,6 +142,16 @@ test('registers, verifies, signs in, resets password and logs out through the UI
     await page.getByRole('button', { name: '继续' }).click()
     await expect(page).toHaveURL(/\/account$/)
     await expect(page.getByLabel('显示名称')).toHaveValue('LoveOS test user')
+    await page.getByRole('button', { name: '删除账户', exact: true }).click()
+    await page.getByLabel('重新输入当前密码').fill('WrongPassword123!')
+    await page.getByLabel('我了解这会删除双方的共同数据。').check()
+    await page.getByRole('button', { name: '永久删除账户' }).click()
+    await expect(page.getByRole('alert')).toContainText('删除未完成')
+    await page.getByLabel('重新输入当前密码').fill('LocalTest456!')
+    await page.getByRole('button', { name: '永久删除账户' }).click()
+    await expect(page).toHaveURL(/\/account\/sign-in$/)
+    await expect(page.getByRole('status')).toContainText('账户已删除。')
+    userId = undefined
   } catch (error) {
     errors.push(error)
   } finally {

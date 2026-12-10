@@ -178,5 +178,26 @@ select throws_ok(
  'P0001','active couple required','an unbound couple cannot create an AI snapshot'
 );
 
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+insert into ai_fixtures(key,id) values('delete_challenge',public.prepare_account_deletion());
+reset role;
+insert into auth.sessions(id,user_id,created_at,updated_at)
+values (
+ '20000000-0000-0000-0000-0000000000e1',
+ '00000000-0000-0000-0000-0000000000e1',
+ clock_timestamp(),clock_timestamp()
+);
+set local role authenticated;
+select set_config('request.jwt.claims',
+ '{"sub":"00000000-0000-0000-0000-0000000000e1","session_id":"20000000-0000-0000-0000-0000000000e1","role":"authenticated"}',true);
+select lives_ok(
+ format('select public.delete_own_account(%L::uuid)',(select id from ai_fixtures where key='delete_challenge')),
+ 'reauthenticated user can delete repair, AI, and mission history'
+);
+reset role;
+select is((select count(*) from auth.users where id='00000000-0000-0000-0000-0000000000e1'),
+ 0::bigint,'account with AI and mission history is deleted');
+
 select * from finish();
 rollback;

@@ -7,10 +7,13 @@ Phases 0–5 include locally accepted slices as described in the roadmap. Privat
 ### Private Beta checkpoint: Task 1 in progress
 
 - Added a fail-closed Supabase Auth before-user-created hook, enabled in the local Auth configuration. It permits only explicitly allowlisted email addresses using the email or Google provider. The list is private and can be managed only by a trusted service role or database administrator; test fixtures add and remove their own entries.
-- Local Auth integration tests verify that unlisted signup is rejected and allowlisted email signup succeeds. The hook restricts **new account creation**, not existing sessions or later email changes. Removing an address does not revoke a session. Hosted signup must stay closed until the hosted hook is explicitly configured and tested.
+- Local Auth integration tests verify that unlisted signup is rejected and allowlisted email signup succeeds. The hook itself restricts **new account creation**; a separate database guard checks the current verified email against the allowlist and checks the Auth session on guarded API paths. Removing an address denies those paths but does not itself revoke Auth tokens. Hosted signup must stay closed until the hosted hook and API connection identity are explicitly configured and tested.
 - Unbinding now transactionally cancels pending reward redemptions, restores reserved Love Coins and finite reward stock, withdraws AI consent and redacts stored AI request snapshots/results. An insert-time couple lock prevents new AI snapshots from being inserted after unbinding. This does not delete perspectives, derived AI suggestions, other couple records, or provider-side data; exhaustive concurrent behavior has not been verified.
+- Local partner blocking ends the active relationship and prevents blocked-pair invitations; either former partner can submit a private report. Reports are not monitored, can retain identifying free text after deletion, and have no automatic retention schedule. Unblocking does not reconnect a couple.
+- Local account deletion requires a five-minute challenge and a newly authenticated password session; it removes the account and its sessions, current allowlist entry, and all its active and historical couples and their shared records for **both** partners. It does not erase provider data or Storage objects. Google-only reauthentication and hosted erasure remain unimplemented.
+- Sign-out explicitly revokes all Auth sessions; tested guarded database paths deny revoked sessions even while their JWTs remain unexpired. This is not a claim about all RPCs, Realtime, Storage, or hosted deployment.
 - The local database was migrated without resetting its existing volume. No hosted resources were configured or deployed.
-- **Next unfinished task:** implement server-enforced access revocation for existing and changed-email accounts, reauthenticated account deletion with retention and complete cleanup, partner blocking, user reporting, session revocation, and their UI and regression tests. Then implement the trusted production AI backend; client-published local AI results are not a production trust boundary. Follow with deployment preparation and two-iPhone acceptance only after the remaining security and external-configuration gates.
+- **Next unfinished task:** complete the RPC/RLS authorization audit, retention and Storage cleanup design and implementation, Google reauthentication, concurrency and hosted verification. Then implement the trusted production AI backend; client-published local AI results are not a production trust boundary. Follow with deployment preparation and two-iPhone acceptance only after the remaining security and external-configuration gates.
 
 ### Completed
 
@@ -58,7 +61,7 @@ Phases 0–5 include locally accepted slices as described in the roadmap. Privat
 | RLS and cross-couple isolation | Active membership gates couple data; no direct client writes to membership | Two-couple database and browser tests | PASS locally | Hosted configuration and exhaustive concurrency remain unverified |
 | Integration and browser coverage | Local services use real Auth/PostgREST and independent users | Integration test plus 5 Chromium E2E tests, including four-user missions and wallet transfers | PASS locally | Physical iPhone and external providers are not tested |
 
-**Category A — Local implementation blockers:** None against the defined Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, and Phase 3C-3 local acceptance scopes. Expanded onboarding, avatars, blocking/rebinding, and broader concurrency are tracked separately.
+**Category A — Local implementation blockers:** None against the defined Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, and Phase 3C-3 local acceptance scopes. Expanded onboarding, avatars, rebinding, and broader concurrency are tracked separately.
 
 **Category B — Future dependent-module requirements:** Phase 3D external gift-request records and future game/AI actions remain separate slices. Reward reservation/redemption and voucher inventory are locally implemented.
 
@@ -67,13 +70,17 @@ Phases 0–5 include locally accepted slices as described in the roadmap. Privat
 ### Not implemented / release blockers
 
 - This remains a local-only development implementation. Hosted Supabase, Cloudflare services, OAuth providers, native adapters, physical-device behavior, production rate limits, and deployment are not configured.
-- Expanded profile onboarding, a complete account-deletion UI/retention policy, broader abuse prevention, exhaustive concurrency/deadlock testing, realtime revocation, and hosted security review remain outstanding. These are not assertions of production readiness.
+- Expanded profile onboarding, complete account-deletion/retention coverage, Google reauthentication, broader abuse prevention, exhaustive concurrency/deadlock testing, realtime revocation, and hosted security review remain outstanding. These are not assertions of production readiness.
 - Phase 3–5 local slices are implemented as described above; hosted AI, chat, and later-phase workflows are not implemented. No real-money services or entitlements exist.
 - Authentication sessions remain in browser storage, accessible to same-origin scripts; this is not native secure storage or XSS protection.
 - Full dependency audit still reports four moderate development/build-chain advisories in the Vite PWA/Workbox dependency tree. No forced incompatible downgrade was applied. Production-only audit reports zero vulnerabilities.
 - Physical iPhone installation, hosted security behavior, and app-store compliance have not been verified.
 
 ### Validation
+
+After the account-safety changes, standalone runtime validation (`mode: standalone`, `retryCount: 0`) passed all 10 assertions, including lint, typecheck, unit, security, database, integration, browser, build, and production audit checks. The local database suite passed 501 assertions across 20 files; two integration tests and five browser tests passed. `git diff --check` passed.
+
+Earlier checkpoint `62778cc` validation:
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.

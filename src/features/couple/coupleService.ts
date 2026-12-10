@@ -72,6 +72,16 @@ const eventSchema = z.object({
   actor_name: z.string(),
   created_at: z.string(),
 })
+const blockSchema = z.object({
+  blocked_id: z.string().uuid(),
+  display_name: z.string(),
+  created_at: z.string(),
+})
+const formerPartnerSchema = z.object({
+  partner_id: z.string().uuid(),
+  display_name: z.string(),
+  ended_at: z.string(),
+})
 
 const previewSchema = z.object({
   status: z.enum([
@@ -88,24 +98,35 @@ const previewSchema = z.object({
 export type Preview = z.infer<typeof previewSchema>
 
 export async function loadCoupleState(client: SupabaseClient, userId: string) {
-  const [profile, invitations, couple] = await Promise.all([
-    client
-      .from('profiles')
-      .select('display_name')
-      .eq('user_id', userId)
-      .returns<{ display_name: string }[]>()
-      .maybeSingle(),
-    client.rpc('my_couple_invitations'),
-    client.rpc('my_couple'),
-  ])
+  const [profile, invitations, couple, blocks, formerPartners] =
+    await Promise.all([
+      client
+        .from('profiles')
+        .select('display_name')
+        .eq('user_id', userId)
+        .returns<{ display_name: string }[]>()
+        .maybeSingle(),
+      client.rpc('my_couple_invitations'),
+      client.rpc('my_couple'),
+      client.rpc('my_partner_blocks'),
+      client.rpc('my_former_partners'),
+    ])
   if (profile.error) throw profile.error
   if (invitations.error) throw invitations.error
   if (couple.error) throw couple.error
+  if (blocks.error) throw blocks.error
+  if (formerPartners.error) throw formerPartners.error
+  const partnerBlocks = z.array(blockSchema).parse(blocks.data)
+  const previousPartners = z
+    .array(formerPartnerSchema)
+    .parse(formerPartners.data)
   const currentCouple =
     z.array(coupleSchema).max(1).parse(couple.data)[0] ?? null
   if (!currentCouple) {
     return {
       displayName: profile.data?.display_name,
+      blocks: partnerBlocks,
+      formerPartners: previousPartners,
       invitations: z.array(invitationSchema).parse(invitations.data),
       couple: null,
       settings: null,
@@ -144,6 +165,8 @@ export async function loadCoupleState(client: SupabaseClient, userId: string) {
   if (!coupleData) throw new Error('Active couple row is unavailable')
   return {
     displayName: profile.data?.display_name,
+    blocks: partnerBlocks,
+    formerPartners: previousPartners,
     invitations: z.array(invitationSchema).parse(invitations.data),
     couple: {
       ...currentCouple,
@@ -212,6 +235,41 @@ export async function invitationAction(
 export async function unbindCouple(client: SupabaseClient) {
   const { error } = await client.rpc('unbind_couple')
   if (error) throw error
+}
+
+export async function blockPartner(client: SupabaseClient, partnerId: string) {
+  const { error } = await client.rpc('block_current_partner', {
+    expected_partner_id: partnerId,
+  })
+  if (error) throw error
+}
+
+export async function unblockPartner(
+  client: SupabaseClient,
+  partnerId: string,
+) {
+  const { error } = await client.rpc('unblock_partner', {
+    partner_id: partnerId,
+  })
+  if (error) throw error
+}
+
+export type PartnerReportCategory =
+  'harassment' | 'coercion' | 'privacy' | 'other'
+
+export async function reportPartner(
+  client: SupabaseClient,
+  partnerId: string,
+  category: PartnerReportCategory,
+  details: string,
+) {
+  const { data, error } = await client.rpc('report_partner', {
+    partner_id: partnerId,
+    report_category: category,
+    report_details: details,
+  })
+  if (error) throw error
+  return z.string().uuid().parse(data)
 }
 
 export async function saveCoupleSettings(

@@ -7,11 +7,15 @@ import { useAuth } from '../features/auth/AuthContext'
 import { useCouple } from '../features/couple/useCouple'
 import {
   acceptInvitation,
+  blockPartner,
   createInvitation,
   invitationAction,
   previewInvitation,
+  reportPartner,
   unbindCouple,
+  unblockPartner,
   type Preview,
+  type PartnerReportCategory,
 } from '../features/couple/coupleService'
 
 export function CouplePage() {
@@ -54,6 +58,14 @@ function CoupleWorkspace({ client }: { client: SupabaseClient }) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [leaving, setLeaving] = useState(false)
+  const [blocking, setBlocking] = useState(false)
+  const [reportTarget, setReportTarget] = useState<{
+    id: string
+    name: string
+  } | null>(null)
+  const [reportCategory, setReportCategory] =
+    useState<PartnerReportCategory>('harassment')
+  const [reportDetails, setReportDetails] = useState('')
 
   useEffect(() => {
     function clearFragment() {
@@ -191,6 +203,19 @@ function CoupleWorkspace({ client }: { client: SupabaseClient }) {
             </Link>
           </div>
           <p>{t('couple.unavailable')}</p>
+          <button
+            type="button"
+            className="auth-link-button"
+            onClick={() => {
+              if (state.couple)
+                setReportTarget({
+                  id: state.couple.partner_user_id,
+                  name: state.couple.partner_name || '—',
+                })
+            }}
+          >
+            {t('couple.report')}
+          </button>
           {!leaving ? (
             <button
               type="button"
@@ -222,6 +247,47 @@ function CoupleWorkspace({ client }: { client: SupabaseClient }) {
                 type="button"
                 className="auth-link-button"
                 onClick={() => setLeaving(false)}
+              >
+                {t('couple.cancel')}
+              </button>
+            </div>
+          )}
+          {!blocking ? (
+            <button
+              type="button"
+              className="auth-link-button"
+              onClick={() => setBlocking(true)}
+            >
+              {t('couple.block')}
+            </button>
+          ) : (
+            <div className="couple-actions">
+              <p>{t('couple.blockConfirm')}</p>
+              <button
+                type="button"
+                className="auth-submit"
+                disabled={busy}
+                onClick={() =>
+                  void perform(async () => {
+                    const partnerId = state.couple?.partner_user_id
+                    if (!partnerId)
+                      throw new Error('Active partner unavailable')
+                    await blockPartner(client, partnerId)
+                    setCreated(null)
+                    setPreview(null)
+                    setBlocking(false)
+                    await refresh()
+                    setMessage(t('couple.blocked'))
+                  })
+                }
+              >
+                {t('couple.blockAction')}
+              </button>
+              <button
+                type="button"
+                className="auth-link-button"
+                disabled={busy}
+                onClick={() => setBlocking(false)}
               >
                 {t('couple.cancel')}
               </button>
@@ -434,6 +500,154 @@ function CoupleWorkspace({ client }: { client: SupabaseClient }) {
             </button>
           </div>
         </>
+      )}
+      {state.blocks.length > 0 && (
+        <div className="settings-card couple-card">
+          <h2>{t('couple.blockedPeople')}</h2>
+          <p>{t('couple.unblockHint')}</p>
+          {state.blocks.map((block) => (
+            <div className="couple-actions" key={block.blocked_id}>
+              <span>{block.display_name || '—'}</span>
+              <button
+                type="button"
+                className="auth-link-button"
+                disabled={busy}
+                onClick={() =>
+                  void perform(async () => {
+                    await unblockPartner(client, block.blocked_id)
+                    await refresh()
+                    setMessage(t('couple.unblocked'))
+                  })
+                }
+              >
+                {t('couple.unblock')}
+              </button>
+              <button
+                type="button"
+                className="auth-link-button"
+                disabled={busy}
+                onClick={() =>
+                  setReportTarget({
+                    id: block.blocked_id,
+                    name: block.display_name || '—',
+                  })
+                }
+              >
+                {t('couple.report')}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      {state.formerPartners.some(
+        (partner) =>
+          partner.partner_id !== state.couple?.partner_user_id &&
+          !state.blocks.some(
+            (block) => block.blocked_id === partner.partner_id,
+          ),
+      ) && (
+        <div className="settings-card couple-card">
+          <h2>{t('couple.formerPartners')}</h2>
+          {state.formerPartners
+            .filter(
+              (partner) =>
+                partner.partner_id !== state.couple?.partner_user_id &&
+                !state.blocks.some(
+                  (block) => block.blocked_id === partner.partner_id,
+                ),
+            )
+            .map((partner) => (
+              <div className="couple-actions" key={partner.partner_id}>
+                <span>{partner.display_name || '—'}</span>
+                <button
+                  type="button"
+                  className="auth-link-button"
+                  disabled={busy}
+                  onClick={() =>
+                    setReportTarget({
+                      id: partner.partner_id,
+                      name: partner.display_name || '—',
+                    })
+                  }
+                >
+                  {t('couple.report')}
+                </button>
+              </div>
+            ))}
+        </div>
+      )}
+      {reportTarget && (
+        <form
+          className="settings-card couple-card auth-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void perform(async () => {
+              const id = await reportPartner(
+                client,
+                reportTarget.id,
+                reportCategory,
+                reportDetails,
+              )
+              setReportTarget(null)
+              setReportDetails('')
+              setMessage(t('couple.reportSent', { id }))
+            })
+          }}
+        >
+          <h2>{t('couple.reportTarget', { name: reportTarget.name })}</h2>
+          <p>{t('couple.reportNotice')}</p>
+          <label>
+            {t('couple.reportCategory')}
+            <select
+              value={reportCategory}
+              onChange={(event) => {
+                const value = event.target.value
+                if (
+                  value === 'harassment' ||
+                  value === 'coercion' ||
+                  value === 'privacy' ||
+                  value === 'other'
+                )
+                  setReportCategory(value)
+              }}
+            >
+              {(['harassment', 'coercion', 'privacy', 'other'] as const).map(
+                (category) => (
+                  <option value={category} key={category}>
+                    {t(`couple.reportCategories.${category}`)}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          <label>
+            {t('couple.reportDetails')}
+            <textarea
+              value={reportDetails}
+              onChange={(event) => setReportDetails(event.target.value)}
+              maxLength={2000}
+              required
+            />
+          </label>
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={busy || !reportDetails.trim()}
+          >
+            {t('couple.reportSubmit')}
+          </button>
+          <button
+            type="button"
+            className="auth-link-button"
+            disabled={busy}
+            onClick={() => {
+              setReportTarget(null)
+              setReportDetails('')
+            }}
+          >
+            {t('couple.cancel')}
+          </button>
+        </form>
       )}
     </section>
   )

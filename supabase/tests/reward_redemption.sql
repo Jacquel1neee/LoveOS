@@ -311,5 +311,30 @@ select is(
   0, 'unbinding releases reserved stock'
 );
 
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000071', true);
+insert into reward_redemption_fixtures(key,id)
+values ('delete_challenge', public.prepare_account_deletion());
+reset role;
+insert into auth.sessions(id,user_id,created_at,updated_at)
+values (
+  '20000000-0000-0000-0000-000000000071',
+  '00000000-0000-0000-0000-000000000071',
+  clock_timestamp(), clock_timestamp()
+);
+set local role authenticated;
+select set_config('request.jwt.claims',
+ '{"sub":"00000000-0000-0000-0000-000000000071","session_id":"20000000-0000-0000-0000-000000000071","role":"authenticated"}', true);
+select lives_ok(
+ format('select public.delete_own_account(%L::uuid)',
+   (select id from reward_redemption_fixtures where key = 'delete_challenge')),
+ 'reauthenticated user can delete after reward and reservation history'
+);
+reset role;
+select is(
+ (select count(*) from auth.users where id='00000000-0000-0000-0000-000000000071'),
+ 0::bigint, 'account is deleted with historical redemption records'
+);
+
 select * from finish();
 rollback;

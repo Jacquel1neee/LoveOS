@@ -31,10 +31,22 @@ export const authResources = {
     accountTitle: '你的账户',
     signedInAs: '已登录：{{email}}',
     signOutError: '退出失败，请重试。',
+    signOutAllHint:
+      '退出会撤销所有设备的会话。已签发的令牌可能在其他服务中有效至过期。',
     displayName: '显示名称',
     saveProfile: '保存个人资料',
     profileSaved: '个人资料已保存。',
     profileError: '无法读取或保存个人资料，请重试。',
+    deleteAccount: '删除账户',
+    deleteWarning:
+      '此操作将永久删除你的账户及所有共同关系数据，双方都会失去这些数据。举报记录可能保留，且可能包含身份信息。此操作无法撤销。',
+    deletePassword: '重新输入当前密码',
+    deleteConfirm: '我了解这会删除双方的共同数据。',
+    deleteAction: '永久删除账户',
+    deleteCancel: '取消',
+    deleteError: '删除未完成。请检查密码和网络，然后重试。',
+    accountDeleted: '账户已删除。',
+    deletedSignOutError: '账户已删除，但本地退出失败。请重新尝试退出。',
     signedInNote: '你已登录本地测试账户；伴侣功能仍在开发中。',
   },
   en: {
@@ -74,10 +86,24 @@ export const authResources = {
     accountTitle: 'Your account',
     signedInAs: 'Signed in as {{email}}',
     signOutError: 'Sign out failed. Please try again.',
+    signOutAllHint:
+      'Signing out revokes sessions on all devices. Issued tokens may remain valid for other services until expiry.',
     displayName: 'Display name',
     saveProfile: 'Save profile',
     profileSaved: 'Profile saved.',
     profileError: 'Could not load or save your profile. Please try again.',
+    deleteAccount: 'Delete account',
+    deleteWarning:
+      'This permanently deletes your account and all shared relationship data for both partners. Reports may be retained and may contain identifying details. This cannot be undone.',
+    deletePassword: 'Re-enter current password',
+    deleteConfirm: 'I understand shared data will be deleted for both people.',
+    deleteAction: 'Permanently delete account',
+    deleteCancel: 'Cancel',
+    deleteError:
+      'Deletion did not complete. Check your password and connection, then try again.',
+    accountDeleted: 'Account deleted.',
+    deletedSignOutError:
+      'Your account was deleted, but local sign-out failed. Please try signing out again.',
     signedInNote:
       'You are signed in locally; couple features are still in development.',
   },
@@ -113,10 +139,21 @@ export const authResources = {
     accountTitle: '你的帳戶',
     signedInAs: '已登入：{{email}}',
     signOutError: '登出失敗，請重試。',
+    signOutAllHint: '登出會撤銷所有裝置的工作階段。已簽發的權杖可能在其他服務中有效至過期。',
     displayName: '顯示名稱',
     saveProfile: '儲存個人資料',
     profileSaved: '個人資料已儲存。',
     profileError: '無法讀取或儲存個人資料，請重試。',
+    deleteAccount: '刪除帳戶',
+    deleteWarning:
+      '此操作將永久刪除你的帳戶及所有共同關係資料，雙方都會失去這些資料。檢舉紀錄可能保留，且可能包含身分資訊。此操作無法復原。',
+    deletePassword: '重新輸入目前密碼',
+    deleteConfirm: '我了解這會刪除雙方的共同資料。',
+    deleteAction: '永久刪除帳戶',
+    deleteCancel: '取消',
+    deleteError: '刪除未完成，請檢查密碼和網路後重試。',
+    accountDeleted: '帳戶已刪除。',
+    deletedSignOutError: '帳戶已刪除，但本機登出失敗。請重新嘗試登出。',
     signedInNote: '你已登入本機測試帳戶；伴侶功能仍在開發中。',
   },
   ms: {
@@ -157,11 +194,26 @@ export const authResources = {
     accountTitle: 'Akaun anda',
     signedInAs: 'Log masuk sebagai {{email}}',
     signOutError: 'Log keluar gagal. Sila cuba lagi.',
+    signOutAllHint:
+      'Log keluar membatalkan sesi pada semua peranti. Token yang telah dikeluarkan mungkin masih sah untuk perkhidmatan lain sehingga tamat tempoh.',
     displayName: 'Nama paparan',
     saveProfile: 'Simpan profil',
     profileSaved: 'Profil disimpan.',
     profileError:
       'Tidak dapat memuatkan atau menyimpan profil. Sila cuba lagi.',
+    deleteAccount: 'Padam akaun',
+    deleteWarning:
+      'Ini memadam akaun anda dan semua data hubungan bersama untuk kedua-dua pasangan secara kekal. Laporan mungkin disimpan dan mungkin mengandungi butiran pengenalan. Tindakan ini tidak boleh dibatalkan.',
+    deletePassword: 'Masukkan semula kata laluan semasa',
+    deleteConfirm:
+      'Saya faham data bersama akan dipadam untuk kedua-dua pihak.',
+    deleteAction: 'Padam akaun secara kekal',
+    deleteCancel: 'Batal',
+    deleteError:
+      'Pemadaman gagal. Semak kata laluan dan sambungan, kemudian cuba lagi.',
+    accountDeleted: 'Akaun telah dipadam.',
+    deletedSignOutError:
+      'Akaun telah dipadam, tetapi log keluar setempat gagal. Sila cuba log keluar semula.',
     signedInNote:
       'Anda log masuk secara setempat; ciri pasangan masih dibangunkan.',
   },

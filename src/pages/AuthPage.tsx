@@ -1,13 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
+import { queryClient } from '../services/queryClient'
 
 type AuthKind = 'signIn' | 'signUp' | 'forgot' | 'reset' | 'verified'
 
 export function AuthPage({ kind }: { kind: AuthKind }) {
   const { t } = useTranslation()
   const { client, session, loading, recovery } = useAuth()
+  const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
@@ -15,6 +17,12 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const navigationState: unknown = location.state
+  const accountDeleted =
+    typeof navigationState === 'object' &&
+    navigationState !== null &&
+    'accountDeleted' in navigationState &&
+    navigationState.accountDeleted === true
 
   if (!client) return <p role="status">{t('auth.unavailable')}</p>
   if (loading) return <p role="status">{t('auth.loading')}</p>
@@ -82,6 +90,9 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
       <h1>{t(`auth.${title}`)}</h1>
       <p className="page-intro">{t('auth.localOnly')}</p>
       <div className="settings-card auth-card">
+        {kind === 'signIn' && accountDeleted && (
+          <p role="status">{t('auth.accountDeleted')}</p>
+        )}
         {kind === 'verified' ? (
           <>
             <p role={session ? 'status' : 'alert'}>
@@ -196,11 +207,16 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
 export function AccountPage() {
   const { t } = useTranslation()
   const { client, session } = useAuth()
+  const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [profileLoading, setProfileLoading] = useState(true)
   const [displayName, setDisplayName] = useState('')
   const [profileMessage, setProfileMessage] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [deletePassword, setDeletePassword] = useState('')
+  const [deleteConfirmed, setDeleteConfirmed] = useState(false)
+  const [deleted, setDeleted] = useState(false)
   const userId = session?.user.id
 
   useEffect(() => {
@@ -253,11 +269,48 @@ export function AccountPage() {
     setBusy(true)
     setError('')
     try {
-      const { error } = await client.auth.signOut()
+      const { error } = await client.auth.signOut({ scope: 'global' })
       if (error) setError(t('auth.signOutError'))
     } catch {
       setError(t('auth.signOutError'))
     } finally {
+      setBusy(false)
+    }
+  }
+
+  async function deleteAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!client || !session?.user.email || !deleteConfirmed) return
+    setBusy(true)
+    setError('')
+    let accountDeleted = false
+    try {
+      const challenge = await client.rpc('prepare_account_deletion')
+      if (challenge.error) throw challenge.error
+      const reauthentication = await client.auth.signInWithPassword({
+        email: session.user.email,
+        password: deletePassword,
+      })
+      if (reauthentication.error) throw reauthentication.error
+      const result = await client.rpc('delete_own_account', {
+        challenge_id: challenge.data,
+      })
+      if (result.error) throw result.error
+      accountDeleted = true
+      setDeleted(true)
+      queryClient.clear()
+      const signOutResult = await client.auth.signOut({ scope: 'local' })
+      if (signOutResult.error) throw signOutResult.error
+      navigate('/account/sign-in', {
+        replace: true,
+        state: { accountDeleted: true },
+      })
+    } catch {
+      setError(
+        t(accountDeleted ? 'auth.deletedSignOutError' : 'auth.deleteError'),
+      )
+    } finally {
+      setDeletePassword('')
       setBusy(false)
     }
   }
@@ -273,7 +326,9 @@ export function AccountPage() {
             {error}
           </p>
         )}
-        {profileLoading ? (
+        {deleted ? (
+          <p role="status">{t('auth.accountDeleted')}</p>
+        ) : profileLoading ? (
           <p role="status">{t('auth.loading')}</p>
         ) : (
           <form
@@ -305,6 +360,60 @@ export function AccountPage() {
         >
           {busy ? t('auth.loading') : t('auth.signOut')}
         </button>
+        <p>{t('auth.signOutAllHint')}</p>
+        {!deleted && !deleting && (
+          <button
+            type="button"
+            className="auth-link-button"
+            disabled={busy}
+            onClick={() => setDeleting(true)}
+          >
+            {t('auth.deleteAccount')}
+          </button>
+        )}
+        {!deleted && deleting && (
+          <form
+            className="auth-form"
+            onSubmit={(event) => void deleteAccount(event)}
+          >
+            <h2>{t('auth.deleteAccount')}</h2>
+            <p>{t('auth.deleteWarning')}</p>
+            <label>
+              {t('auth.deletePassword')}
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={deletePassword}
+                onChange={(event) => setDeletePassword(event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={deleteConfirmed}
+                onChange={(event) => setDeleteConfirmed(event.target.checked)}
+                required
+              />
+              {t('auth.deleteConfirm')}
+            </label>
+            <button type="submit" className="auth-submit" disabled={busy}>
+              {t('auth.deleteAction')}
+            </button>
+            <button
+              type="button"
+              className="auth-link-button"
+              disabled={busy}
+              onClick={() => {
+                setDeleting(false)
+                setDeletePassword('')
+                setDeleteConfirmed(false)
+              }}
+            >
+              {t('auth.deleteCancel')}
+            </button>
+          </form>
+        )}
       </div>
     </section>
   )
