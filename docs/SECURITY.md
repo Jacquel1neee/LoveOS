@@ -8,6 +8,8 @@ A separate scheduled retention Worker is prepared but disabled and undeployed. I
 
 Development mode connects authentication, display-name profiles, invitations, couple settings, mutually approved relationship modes, pause/resume, and activity history to local Supabase only. A production Auth configuration gate is implemented but default-off and unverified against hosted services. It checks the exact Pages origin and Supabase project URL and rejects recognized privileged keys; legacy JWT payload inspection does not validate signatures. It does not enforce signup, identity, sessions, or RLS. Server-side checks and hosted release verification remain mandatory. This is not a production-ready secure multi-user product.
 
+The production build checks `VITE_SUPABASE_ANON_KEY` before bundling, even with hosted Auth disabled, and rejects recognized secret/service-role keys. This is a narrow misconfiguration guard, not a general secret scanner: legacy JWTs are not signature-verified, other variables and old build output are not checked, and secrets must never be supplied to frontend builds.
+
 Before Phase 2 release:
 
 - Keep all service secrets server-side; only publish explicitly client-safe configuration.

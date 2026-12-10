@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hostedAuthConfig } from './hostedAuth'
+import { hostedAuthConfig, validateHostedAuthBuild } from './hostedAuth'
 
 const origin = 'https://loveos-example.pages.dev'
 const config = {
@@ -48,5 +48,19 @@ describe('hosted authentication configuration', () => {
       { ...config, origin: 'http://loveos-example.pages.dev' },
       'http://loveos-example.pages.dev',
     )).toThrow('Invalid hosted authentication configuration')
+  })
+
+  it('rejects privileged frontend keys before building even when hosted Auth is disabled', () => {
+    expect(() => validateHostedAuthBuild({ publishableKey: 'sb_secret_do-not-use' })).toThrow(
+      'Supabase frontend key must be a publishable or legacy anon key',
+    )
+    expect(() => validateHostedAuthBuild({
+      publishableKey: `header.${btoa(JSON.stringify({ role: 'service_role' }))}.signature`,
+    })).toThrow('Supabase frontend key must be a publishable or legacy anon key')
+    expect(() => validateHostedAuthBuild({ enabled: 'true' })).toThrow(
+      'Invalid hosted authentication configuration',
+    )
+    expect(() => validateHostedAuthBuild(config)).not.toThrow()
+    expect(() => validateHostedAuthBuild({})).not.toThrow()
   })
 })

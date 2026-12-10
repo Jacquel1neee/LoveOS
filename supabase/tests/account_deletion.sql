@@ -31,11 +31,46 @@ values('reward',public.create_couple_reward(
   '00000000-0000-0000-0000-000000000111'
 ));
 select public.set_couple_reward_enabled((select id from delete_fixtures where key='reward'),true);
+insert into delete_fixtures(key,id)
+values('wheel',public.create_challenge_wheel('Deletion test wheel'));
+insert into delete_fixtures(key,id)
+values('entry',public.add_challenge_wheel_entry(
+  (select id from delete_fixtures where key='wheel'),'do_dishes','Wash dishes',10
+));
+insert into delete_fixtures(key,id)
+select 'spin',public.spin_challenge_wheel(
+  (select id from delete_fixtures where key='wheel'),
+  '30000000-0000-0000-0000-000000000111'
+);
+insert into delete_fixtures(key,id)
+values('agreement',public.create_love_agreement(
+  '30000000-0000-0000-0000-000000000112','Deletion test agreement','Synthetic rules.',
+  current_date,null,100,300,500,100,
+  '[{"category":"promises","name":"Keep a promise","description":"An agreed rule.","applicable_participants":["both"],"deduction_lc":100,"challenge_recommendation":"Repair together.","severity":"moderate","effective_start":null,"effective_end":null}]'::jsonb
+));
+select public.submit_love_agreement((select id from delete_fixtures where key='agreement'));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000111',true);
+select public.decide_love_agreement((select id from delete_fixtures where key='agreement'),true);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000110',true);
+insert into delete_fixtures(key,id)
+select 'rule',id from public.love_agreement_rules
+where agreement_id=(select id from delete_fixtures where key='agreement');
+insert into delete_fixtures(key,id)
+values('violation',public.create_love_violation_report(
+  (select id from delete_fixtures where key='agreement'),
+  (select id from delete_fixtures where key='rule'),
+  '00000000-0000-0000-0000-000000000111',current_date,'Synthetic event.',50,
+  '30000000-0000-0000-0000-000000000113'
+));
 reset role;
 update public.wallets set available_balance=100
-where owner_user_id='00000000-0000-0000-0000-000000000110'
+where owner_user_id in ('00000000-0000-0000-0000-000000000110','00000000-0000-0000-0000-000000000111')
   and couple_id=(select id from delete_fixtures where key='couple');
 set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000110',true);
+select public.confirm_love_violation_deduction((select id from delete_fixtures where key='violation'),50);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000111',true);
+select public.confirm_love_violation_deduction((select id from delete_fixtures where key='violation'),50);
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000110',true);
 insert into delete_fixtures(key,id)
 values('redemption',public.redeem_couple_reward(
@@ -83,6 +118,10 @@ select is((select count(*) from public.couples where id=(select id from delete_f
  0::bigint,'shared couple is deleted');
 select is((select count(*) from public.reward_redemptions where id=(select id from delete_fixtures where key='redemption')),
  0::bigint,'pending redemption is deleted with the couple');
+select is((select count(*) from public.challenge_wheel_spins where id=(select id from delete_fixtures where key='spin')),
+ 0::bigint,'challenge wheel history is deleted with the couple');
+select is((select count(*) from public.love_deduction_records where report_id=(select id from delete_fixtures where key='violation')),
+ 0::bigint,'deduction records are deleted with the couple');
 select is((select count(*) from auth.users where id='00000000-0000-0000-0000-000000000111'),
  1::bigint,'other partner account remains');
 select * from finish();

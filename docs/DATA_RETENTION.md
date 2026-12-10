@@ -5,7 +5,7 @@
 | Data | Current local behavior |
 |---|---|
 | Auth account and sessions | Deletion after password or email-code reauthentication removes the user and Auth sessions. Passwordless email reauthentication was tested locally; Google-only identity behavior and hosted email are not verified. |
-| Couple records | Unbinding removes active access but retains other historical records. Account deletion removes all couples involving that user and their shared records for both partners. |
+| Couple records | Unbinding removes active access but retains other historical records. Account deletion removes all couples involving that user and their shared records for both partners. Local deletion coverage includes an unsettled reward, challenge-wheel spin history and a settled deduction; hosted cleanup remains unverified. |
 | Pending reward reservations | Unbinding cancels unsettled redemptions and reconciles wallet reservations and finite stock transactionally. |
 | AI snapshots, results and approvals | Consent withdrawal and unbinding redact snapshots/results and withdraw approvals. Separate suggestions and missions are retained. Data already sent to a provider cannot be recalled. |
 | Reports | Pending reports remain; resolved reports become eligible for deletion 90 days after resolution. A service-role cleanup must be invoked. A scheduled Worker is prepared but disabled and undeployed; no moderator exists. Text may remain identifying after account deletion. |

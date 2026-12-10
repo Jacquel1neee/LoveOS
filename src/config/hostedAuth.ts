@@ -1,4 +1,4 @@
-import type { SupabaseConfig } from '../services/supabase'
+import type { SupabaseConfig } from '../services/supabase.js'
 
 interface HostedAuthEnvironment {
   enabled?: string
@@ -36,4 +36,11 @@ export function hostedAuthConfig(
     throw new Error('Invalid hosted authentication configuration')
   }
   return { url, publishableKey }
+}
+
+export function validateHostedAuthBuild(env: HostedAuthEnvironment): void {
+  if (env.publishableKey && !isPublicKey(env.publishableKey)) {
+    throw new Error('Supabase frontend key must be a publishable or legacy anon key')
+  }
+  if (env.enabled === 'true') hostedAuthConfig(env, env.origin ?? '')
 }
