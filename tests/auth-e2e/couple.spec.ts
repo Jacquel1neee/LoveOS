@@ -209,25 +209,25 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await pages[1].getByRole('button', { name: '保存草稿' }).click()
     await expect(pages[1]).toHaveURL(/\/missions\/[0-9a-f-]+$/)
     missionId = pages[1].url().split('/').at(-1) ?? ''
-    await expect(pages[1].getByText('草稿', { exact: true })).toBeVisible()
+    await expect(pages[1].locator('.mission-status').getByText('草稿', { exact: true })).toBeVisible()
     await pages[1].getByRole('button', { name: '发布任务' }).click()
-    await expect(pages[1].getByText('待接受', { exact: true })).toBeVisible()
+    await expect(pages[1].locator('.mission-status').getByText('待接受', { exact: true })).toBeVisible()
 
     await pages[0].goto('/missions')
     await pages[0].getByRole('link', { name: '查看任务' }).click()
     await pages[0].getByRole('button', { name: '接受任务' }).click()
-    await expect(pages[0].getByText('已接受', { exact: true })).toBeVisible()
+    await expect(pages[0].locator('.mission-status').getByText('已接受', { exact: true })).toBeVisible()
     await pages[0].getByRole('button', { name: '开始任务' }).click()
-    await expect(pages[0].getByText('进行中', { exact: true })).toBeVisible()
+    await expect(pages[0].locator('.mission-status').getByText('进行中', { exact: true })).toBeVisible()
     await pages[0].getByLabel('Confirm dietary preferences first.').check()
     await pages[0].getByLabel('完成说明').fill('Breakfast is ready.')
     await pages[0].getByRole('button', { name: '提交' }).click()
-    await expect(pages[0].getByText('待审核', { exact: true })).toBeVisible()
+    await expect(pages[0].locator('.mission-status').getByText('待审核', { exact: true })).toBeVisible()
 
     await pages[1].reload()
     await pages[1].getByLabel('反馈').fill('Please add the agreed fruit.')
     await pages[1].getByRole('button', { name: '要求修改' }).click()
-    await expect(pages[1].getByText('需要修改', { exact: true })).toBeVisible()
+    await expect(pages[1].locator('.mission-status').getByText('需要修改', { exact: true })).toBeVisible()
     await pages[0].reload()
     await pages[0].getByLabel('完成说明').fill('Added the agreed fruit.')
     await pages[0].getByRole('button', { name: '重新提交' }).click()
@@ -236,11 +236,11 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await pages[1].getByLabel('投入程度 · 40%').fill('100')
     await pages[1].getByLabel('额外奖励点数').fill('30')
     await pages[1].getByRole('button', { name: '认可并评分' }).click()
-    await expect(pages[1].getByText('已审核', { exact: true })).toBeVisible()
+    await expect(pages[1].locator('.mission-status').getByText('已审核', { exact: true })).toBeVisible()
     await pages[1].getByRole('button', { name: '标记已完成' }).click()
-    await expect(pages[1].getByText('已完成', { exact: true })).toBeVisible()
+    await expect(pages[1].locator('.mission-status').getByText('已完成', { exact: true })).toBeVisible()
     await pages[1].reload()
-    await expect(pages[1].getByText('已完成', { exact: true })).toBeVisible()
+    await expect(pages[1].locator('.mission-status').getByText('已完成', { exact: true })).toBeVisible()
     await expect(
       pages[1].getByRole('heading', { name: '任务记录' }),
     ).toBeVisible()
@@ -317,7 +317,7 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await expect(pages[1].locator('.wallet-success')).toContainText(
       '兑换请求已创建并预留点数与库存。',
     )
-    await expect(pages[1].getByText('待处理', { exact: true })).toBeVisible()
+    await expect(pages[1].locator('.reward-redemption-card').getByText('待处理', { exact: true })).toBeVisible()
 
     await pages[0].goto('/rewards')
     const incomingRequest = pages[0]
@@ -340,6 +340,11 @@ test('four independent users bind two couples and unbinding revokes access', asy
     await expect(outgoingRequest).toBeVisible()
     await outgoingRequest.getByRole('button', { name: '确认履行' }).click()
     await expect(outgoingRequest.getByText('已完成')).toBeVisible()
+    await pages[1].goto('/inventory')
+    await expect(pages[1].getByRole('heading', { name: 'Love 库存' })).toBeVisible()
+    await expect(pages[1].getByRole('heading', { name: '心愿邀请券' })).toBeVisible()
+    await pages[1].getByRole('button', { name: '使用', exact: true }).click()
+    await expect(pages[1].locator('.inventory-card').getByText('已使用', { exact: true })).toBeVisible()
 
     const clients = users.map(() =>
       createClient(localUrl, localKeys.anon, {

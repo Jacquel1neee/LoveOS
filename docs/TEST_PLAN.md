@@ -32,6 +32,10 @@ The integration suite races replayed same-invitation confirmations and competing
 
 `supabase/tests/reward_redemption.sql` covers request/reserve/accept/reject/cancel/submit/confirm/refund/expire states, immutable snapshots, finite stock, balance availability/reservation, duplicate settlement/refund denial, direct-write denial, pause, cross-couple, and former-partner access. The integration suite races simultaneous redemption requests against one personal wallet and finite stock. The four-user browser flow confirms redeem, incoming accept/reject, fulfillment submission, recipient confirmation, and reservation visibility.
 
+## Phase 3C-3 Love Inventory
+
+The inventory database suite verifies settlement-triggered issuance, supported item types, duplicate consumption denial, direct-write denial, ownership/couple isolation, lazy expiration, and usage history. Browser acceptance verifies an issued wish invitation is shown in `/inventory` and can be consumed once. Mission retry remains explicitly unavailable, and mission extension consumption follows the existing mission-extension RPC and pending-extension rules.
+
 Production gates still include hosted configuration and privileges, provider OAuth/email, full account deletion/retention, distributed abuse protection, exhaustive concurrency, realtime revocation, and physical-device review.
 
 ## Later phases

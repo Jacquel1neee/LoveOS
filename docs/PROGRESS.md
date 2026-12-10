@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), Phase 3C-1 (reward catalog and management), and Phase 3C-2 (reward redemption and reservations) are implemented and locally validated. Voucher inventory/effects and 3D external gift-request records remain separate roadmap slices. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
+Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), Phase 3C-1 (reward catalog and management), Phase 3C-2 (reward redemption and reservations), and Phase 3C-3 (Love Inventory) are implemented and locally validated. 3D external gift-request records remain the next economy slice. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
 
 ### Completed
 
@@ -31,12 +31,13 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 - Added 39 reward-market pgTAP assertions and extended the four-user browser flow to cover template browsing, non-manager denial, disabled import/edit, custom draft creation, and existing couple isolation.
 - Fixed the competing-confirmation PostgreSQL deadlock with a consistent participant-pair lock order and an active-pair unique index. The integration test now includes replayed same-invitation confirmation and 20 repeated fresh-fixture iterations pass without 40P01.
 - Added Phase 3C-2 reward redemption, immutable snapshots, atomic available/reserved point accounting, finite-stock reservation/release, accept/reject/cancel/fulfillment/settlement/refund/expiration states, and real two-context browser coverage.
+- Added Phase 3C-3 Love Inventory, settlement-triggered voucher issuance, available/used/expired/revoked states, usage history, the supported mission-extension effect, and the `/inventory` four-language UI. Mission retry is explicitly unavailable and unsupported effects are not advertised.
 
 ### Phase 2 local acceptance matrix
 
 | Acceptance criterion | Implementation evidence | Test evidence | Status | Remaining blocker |
 |---|---|---|---|---|
-| Local Supabase configuration and migrations | Versioned local migrations; local Auth/PostgREST configuration | 313 pgTAP assertions; Auth/PostgREST integration | PASS locally | Hosted project/configuration is a release gate |
+| Local Supabase configuration and migrations | Versioned local migrations; local Auth/PostgREST configuration | 319 pgTAP assertions; Auth/PostgREST integration | PASS locally | Hosted project/configuration is a release gate |
 | Authentication, verification, recovery, and profile management | Local email auth and password recovery; owner-only display-name profile | Auth browser journey; verified-account and profile database tests | PASS for local scope | OAuth providers and expanded avatar/profile onboarding remain future/release work |
 | Invitation, mutual binding, and independent unbinding | Server-side invitation and membership RPCs; former members lose active membership | Four-user/two-couple Playwright journey; DB tests | PASS locally | Account deletion, retention policy, and realtime cache revocation remain release gates |
 | Shared settings and private member preferences | Couple fields are shared; nickname/title are member-scoped | pgTAP privacy/isolation assertions; browser read-back and partner check | PASS locally | Hosted RLS/grants need a separate review |
@@ -44,9 +45,9 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 | RLS and cross-couple isolation | Active membership gates couple data; no direct client writes to membership | Two-couple database and browser tests | PASS locally | Hosted configuration and exhaustive concurrency remain unverified |
 | Integration and browser coverage | Local services use real Auth/PostgREST and independent users | Integration test plus 5 Chromium E2E tests, including four-user missions and wallet transfers | PASS locally | Physical iPhone and external providers are not tested |
 
-**Category A — Local implementation blockers:** None against the defined Phase 2, Phase 3A, Phase 3B, and Phase 3C-1 local acceptance scopes. Expanded onboarding, avatars, blocking/rebinding, and broader concurrency are tracked separately.
+**Category A — Local implementation blockers:** None against the defined Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, and Phase 3C-3 local acceptance scopes. Expanded onboarding, avatars, blocking/rebinding, and broader concurrency are tracked separately.
 
-**Category B — Future dependent-module requirements:** Phase 3C-2 redemption/reservations and voucher effects, Phase 3D external gift-request records, and future game/AI actions remain separate slices. Reserved balances stay zero until a reservation workflow is implemented.
+**Category B — Future dependent-module requirements:** Phase 3D external gift-request records and future game/AI actions remain separate slices. Reward reservation/redemption and voucher inventory are locally implemented.
 
 **Category C — Production and release requirements:** Hosted Supabase/RLS/grants review, provider OAuth and external email, a complete account-deletion/retention workflow, distributed abuse controls, realtime/cache revocation, production security review, physical-device checks, current App Store compliance review, and explicit deployment approval remain outstanding. They are not claimed complete and do not block local Phase 3B development.
 
@@ -63,9 +64,9 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- `npm test` — passed, 19 tests.
+- `npm test` — passed, 21 tests.
 - `npm run test:security` — passed, 7 checks.
-- `npm run test:db` — passed, 313 pgTAP assertions across nine files, including 39 catalog assertions and reward redemption/reservation coverage.
+- `npm run test:db` — passed, 319 pgTAP assertions across nine files, including reward redemption/reservation and Love Inventory/refund coverage.
 - `npm run test:integration` — passed once in the normal suite and passed 20/20 fresh-fixture stress iterations after the lock-order migration.
 - `npm run build` — passed; PWA service worker and install manifest generated. The main JavaScript bundle is 589.07 kB; Vite reports a non-fatal over-500-kB chunk warning.
 - `npm run test:e2e` — passed, including the four-user/two-couple journey for mission, wallet, and reward-market flows.
@@ -76,4 +77,4 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 
 ### Next
 
-Phase 3C-2 is complete locally after the separate deadlock checkpoint. Complete Phase 3C-3 voucher inventory and issuance only after all redemption acceptance checks remain green. Phase 3D external gift requests follow 3C-3. Continue recording hosted, production, privacy, and store-review gates; do not deploy, add paid services, or add native packaging without authorization.
+Phase 3C-3 Love Inventory is complete locally after 3C-2 and the deadlock checkpoints. Begin Phase 3D external gift-request records next. Continue recording hosted, production, privacy, and store-review gates; do not deploy, add paid services, or add native packaging without authorization.

@@ -7,6 +7,7 @@ import { coupleSettingsResources } from './coupleSettings'
 import { missionResources } from './missions'
 import { rewardResources } from './rewards'
 import { walletResources } from './wallet'
+import { inventoryResources } from './inventory'
 
 const resources = {
   'zh-CN': {
@@ -392,6 +393,7 @@ for (const language of Object.keys(
     missions: missionResources[language],
     market: rewardResources[language],
     wallet: walletResources[language],
+    inventory: inventoryResources[language],
   })
 }
 

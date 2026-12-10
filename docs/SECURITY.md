@@ -35,6 +35,8 @@ Phase 3C-2 reward redemptions are server-authoritative. Reservation, settlement,
 
 A scoped security review identified that accept, submit, and confirm could otherwise operate on an old redemption after rebinding if a former participant joined another couple. Migration `20261209170000_reward_redemption_rebind_guard.sql` corrected this by requiring the redemption couple to match `public.my_couple()`. A follow-up review found no remaining vulnerabilities in the rebind guard scope.
 
+Phase 3C-3 Love Inventory is couple-scoped and owner-scoped. Settlement issuance is atomic and idempotent; consumption requires active ownership and rejects duplicate use. A refund revokes available source inventory and records usage history in the same transaction. A follow-up security review found no remaining vulnerabilities in the refund-revocation scope.
+
 See `THREAT_MODEL.md` and the security test requirements in `PRODUCT_SPEC.md`.
 
 Future iOS/Android builds must use platform-appropriate secure session storage and validated OAuth callbacks; do not place a service-role key in any client. Feature availability is not authorization: enforce age, consent, region, membership, and compliance restrictions on the server, even when a UI is hidden. Recheck current store policies before distribution and do not conceal prohibited functionality.

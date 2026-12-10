@@ -50,3 +50,10 @@ The integration suite confirms replayed and competing invitation behavior. 20/20
 - **Unauthorized fulfillment:** only the snapshot responsible partner can accept or submit; only the snapshot requester can confirm; refunds require an authorized manager/requester/responsible participant.
 - **Cross-couple/former-member access:** all mutations bind the redemption to the caller's active couple and RLS/current membership gates reads. Unbinding does not leave a usable active reservation record.
 - **Expiration race:** lazy expiration and settlement both lock the redemption row. An expired redemption cannot settle; a concurrent settlement that wins prevents expiration release.
+
+## Phase 3C-3 inventory threats
+
+- **Duplicate inventory issuance:** inventory is unique by source redemption and the settlement trigger is idempotent.
+- **Unauthorized or duplicate consumption:** ownership, active-couple RLS, available state, expiration, and row locks are required. Replaying consumption rejects an item already used.
+- **Cross-couple effects:** inventory RPCs verify owner and active couple before invoking simple consumption or mission extension.
+- **Refund misuse:** refund revokes available source inventory and writes usage history in the refund transaction. Already-consumed items remain consumed and cannot be reused.

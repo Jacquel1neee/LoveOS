@@ -2589,3 +2589,95 @@ h1 {
   color: var(--color-text);
   font: inherit;
 }
+
+.inventory-page {
+  max-width: 900px;
+}
+
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.inventory-card {
+  display: grid;
+  gap: 12px;
+}
+
+.inventory-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inventory-card h2 {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+.inventory-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.inventory-card .inventory-type {
+  color: var(--color-rose-dark);
+  font-weight: 650;
+}
+
+.inventory-extension-form {
+  display: grid;
+  gap: 10px;
+}
+
+.inventory-extension-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.inventory-extension-form input,
+.inventory-extension-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.inventory-history {
+  margin-top: 20px;
+}
+
+.inventory-history ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inventory-history li {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.inventory-history li span {
+  color: var(--color-muted);
+}
+
+@media (max-width: 560px) {
+  .inventory-grid {
+    grid-template-columns: 1fr;
+  }
+}

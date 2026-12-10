@@ -76,6 +76,18 @@ describe('LoveOS application shell', () => {
     )
   })
 
+  it('shows the love inventory route with an explicit backend-unavailable state', async () => {
+    window.history.replaceState({}, '', '/inventory')
+    renderApp()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Love 库存' }),
+    ).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '本地认证服务尚未配置或不可用。',
+    )
+  })
+
   it('applies the selected appearance', () => {
     renderApp()
     fireEvent.click(screen.getAllByRole('link', { name: '我的' })[0])

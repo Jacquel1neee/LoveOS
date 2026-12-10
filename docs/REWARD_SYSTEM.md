@@ -57,6 +57,6 @@ The current local PWA has no hosted Supabase project, Cloudflare deployment, nat
 
 `supabase/tests/reward_marketplace.sql` covers the 60-template catalog, localized import, disabled-by-default import/create/duplicate, editing, explicit enablement, archive behavior, consent and stock validation, no direct writes, designated-manager and equal-mode permissions, pause/mode denial, cross-couple isolation, and former-member access revocation.
 
-`supabase/tests/reward_redemption.sql` covers reservation, acceptance, rejection, cancellation, fulfillment, settlement, refund, lazy expiration, duplicate settlement/refund prevention, pause, direct-write denial, cross-couple isolation, and former-member revocation.
+`supabase/tests/reward_redemption.sql` covers reservation, acceptance, rejection, cancellation, fulfillment, settlement, refund, lazy expiration, duplicate settlement/refund prevention, pause, direct-write denial, cross-couple isolation, former-member revocation, and settled inventory issuance.
 
 The local four-user Playwright flow confirms that both partners can browse templates, a non-manager cannot import, the manager can import/edit/enable an invitation, the requester redeems it, the responsible partner accepts and submits fulfillment, and the requester confirms settlement. `npm run test:db` passes 313 pgTAP assertions across nine SQL files. These are local acceptance results, not hosted or production security verification.

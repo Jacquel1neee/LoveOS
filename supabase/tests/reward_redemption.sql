@@ -131,6 +131,32 @@ select throws_ok(
   'duplicate settlement is rejected'
 );
 
+select is(
+  (select count(*) from public.love_inventory_items
+   where source_redemption_id = (select id from reward_redemption_fixtures where key = 'redeem')),
+  1::bigint, 'successful settlement atomically issues one inventory item'
+);
+select is(
+  (select voucher_type from public.love_inventory_items
+   where source_redemption_id = (select id from reward_redemption_fixtures where key = 'redeem')),
+  'wish_invitation_voucher', 'custom redemption issues a supported wish invitation voucher'
+);
+select lives_ok(
+  $$select public.consume_love_inventory_item(
+    (select id from public.love_inventory_items
+     where source_redemption_id = (select id from reward_redemption_fixtures where key = 'redeem'))
+  )$$,
+  'voucher owner can consume an available invitation voucher'
+);
+select throws_ok(
+  $$select public.consume_love_inventory_item(
+    (select id from public.love_inventory_items
+     where source_redemption_id = (select id from reward_redemption_fixtures where key = 'redeem'))
+  )$$,
+  'P0001', 'inventory item is unavailable',
+  'duplicate voucher consumption is rejected'
+);
+
 select lives_ok(
   format('select public.refund_reward_redemption(%L::uuid)',
     (select id from reward_redemption_fixtures where key = 'redeem')),
@@ -151,6 +177,11 @@ select is(
 select is(
   (select stock_quantity from public.couple_rewards where id = (select id from reward_redemption_fixtures where key = 'reward')),
   2, 'refund restores stock'
+);
+select is(
+  (select state from public.love_inventory_items
+   where source_redemption_id = (select id from reward_redemption_fixtures where key = 'redeem')),
+  'used', 'already-consumed inventory remains in used state after refund'
 );
 
 insert into reward_redemption_fixtures(key, id)
@@ -234,6 +265,11 @@ select throws_ok(
   $$insert into public.reward_redemptions default values$$,
   '42501', 'permission denied for table reward_redemptions',
   'authenticated clients cannot directly write redemptions'
+);
+select throws_ok(
+  $$insert into public.love_inventory_items default values$$,
+  '42501', 'permission denied for table love_inventory_items',
+  'authenticated clients cannot directly write inventory'
 );
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000071', true);
