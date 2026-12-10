@@ -2,7 +2,7 @@
 
 This is a release gate, not evidence that a deployment exists. Do not deploy, push, activate paid services or invite participants without explicit authorization.
 
-- [ ] Complete local account-safety work: Google-only reauthentication, comprehensive cleanup and retention scheduling, abuse response and exhaustive concurrency tests.
+- [ ] Complete local account-safety work: Google-only reauthentication, comprehensive cleanup, abuse response and exhaustive concurrency tests. Review and verify the disabled scheduled retention Worker before enabling it.
 - [ ] Review and publish localized [privacy](PRIVACY_POLICY.md), [terms](TERMS_OF_SERVICE.md), [AI notice](AI_PROCESSING_NOTICE.md) and [retention](DATA_RETENTION.md), including operator contact and eligibility.
 - [ ] Create only authorized free Supabase and Cloudflare resources; check current quotas and prohibit paid-plan activation. Keep service keys and OAuth secrets out of the browser and repository.
 - [ ] Replay migrations on a new isolated Supabase project without applying `supabase/seed.sql`; verify RLS, grants, PostgREST connection identity, allowlist hook, revoked sessions and cross-couple isolation on the hosted project.

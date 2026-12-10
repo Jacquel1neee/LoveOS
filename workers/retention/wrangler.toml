@@ -1,0 +1,10 @@
+name = "loveos-private-beta-retention"
+main = "index.ts"
+compatibility_date = "2026-12-10"
+workers_dev = false
+
+[vars]
+RETENTION_ENABLED = "false"
+
+[triggers]
+crons = ["15 3 * * *"]
