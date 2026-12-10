@@ -69,10 +69,10 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- Latest standalone TypeScript runtime validation (`mode: standalone`, `retryCount: 0`) — passed 10/10 assertions: home route, lint, typecheck, unit tests, security tests, database tests, integration tests, browser acceptance, production build, and production dependency audit. The latest Phase 5B database suite has 412 assertions across 15 files.
-- `npm test` — passed, 30 tests across 12 files.
+- Latest standalone TypeScript runtime validation (`mode: standalone`, `retryCount: 0`) — passed 10/10 assertions: home route, lint, typecheck, 32 unit tests, security tests, 427 database assertions, integration tests, browser acceptance, production build, and production dependency audit.
+- `npm test` — passed, 32 tests across 13 files.
 - `npm run test:security` — passed, 7 tests.
-- `npm run test:db` — passed, 412 pgTAP assertions across 15 files.
+- `npm run test:db` — passed, 427 pgTAP assertions across 16 files.
 - `npm run test:integration` — passed, 1 test.
 - `npm run test:e2e` — passed, 5 browser tests across the app and authentication/couple suites.
 - `npm run lint`, `npm run typecheck`, `npm run build`, and `npm audit --omit=dev` — all passed in the standalone plan.
@@ -82,4 +82,4 @@ Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 
 
 ### Next
 
-Phase 5A and Phase 5B relationship repair are complete locally. Phase 5B adds 7 guided programs, 60 repair activities, mutual approval, mission handoff, private reflections, and account-cleanup coverage. Ollama is installed locally with suitable models, so genuine local 5C inference can proceed. Hosted AI, Cloudflare Workers, private Beta, and production gates remain blocked until explicit authorization and provider configuration.
+Phase 5C local AI infrastructure is implemented and genuine Ollama `qwen3:4b` structured inference passed Zod validation. Canonical snapshots, dual consent, quota, and stale-result invalidation are implemented. Cloudflare remains unconfigured. Phase 5D mission integration and hosted AI verification remain pending.

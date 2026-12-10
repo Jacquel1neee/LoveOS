@@ -9,7 +9,7 @@ The authoritative feature requirements are in [`PRODUCT_SPEC.md`](PRODUCT_SPEC.m
 | 2 | Authentication, profiles, invitations, couple binding, isolation | Complete (local acceptance) |
 | 3 | Missions, ratings, wallet, rewards, vouchers, external gifts | In progress (3A, 3B, 3C-1, 3C-2, 3C-3, and 3D complete for local acceptance) |
 | 4 | Agreements, deductions, appeals, voluntary challenges | Complete (4A, 4B, 4C, and 4D local acceptance) |
-| 5 | Repair workflows, consent-aware real AI mediation, check-ins | In progress (5A repair center and 5B guided repair programs complete locally; 5C–5D queued) |
+| 5 | Repair workflows, consent-aware real AI mediation, check-ins | In progress (5A repair center, 5B guided programs, and 5C local AI infrastructure complete locally; 5D mission integration and hosted AI verification queued) |
 | 6 | Realtime interactions, chat, moods, questions, notifications | Not started |
 | 7 | Private adult architecture; release gated by legal and provider review | Not started |
 | 8 | Games, shared pet/home, levels, achievements, seasonal events | Not started |

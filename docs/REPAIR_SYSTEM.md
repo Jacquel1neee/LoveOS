@@ -26,6 +26,12 @@ Database tests cover invitation states, private perspective isolation, explicit 
 
 The PWA browser test verifies that mobile navigation opens the repair center, its localized heading is visible, and the unavailable local-auth service status is displayed when no client is configured. Standalone runtime validation passed all 10 assertions; result: `.tsupgrader/runtime-validation/standalone-result.json`.
 
+## Phase 5C local AI
+
+Phase 5C local infrastructure requires both partners to consent to the exact canonical snapshot. Ollama `qwen3:4b` is verified for real synthetic structured inference. Cloudflare is documented but not configured or deployed.
+
+Perspective edits, unsharing, or deletion invalidate all active AI snapshots and results. AI output is Zod-validated and never executes database actions or creates missions.
+
 ## Phase 5B guided programs
 
 Seven predefined repair programs and 60 editable repair-task templates are available. Programs are flexible, voluntarily approved, and paused or withdrawn without penalties.

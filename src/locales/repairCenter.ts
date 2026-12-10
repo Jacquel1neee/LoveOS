@@ -25,6 +25,7 @@ export const repairCenterResources={
  pause:'暂停',activityPaused:'修复活动已暂停。',activityWithdrawn:'修复活动已撤回。',
  programStates:{proposed:'待批准',active:'进行中',paused:'已暂停',withdrawn:'已撤回',completed:'已完成',declined:'已拒绝'},
  activityStates:{proposed:'待批准',active:'进行中',completed:'已完成',declined:'已拒绝',withdrawn:'已撤回',paused:'已暂停'},
+ aiTitle:'Love AI 修复建议',aiNotice:'本地 Ollama 模型仅在开发环境使用；必须获得双方明确同意，且不会发送未共享的观点。',createAi:'创建 AI 分析请求',aiCreated:'AI 分析请求已创建。',aiConsent:'我同意处理当前共享内容',aiConsented:'AI 处理同意已记录。',aiWithdraw:'撤回同意',aiWithdrawn:'AI 同意已撤回。',startAi:'开始本地 AI 分析',aiCompleted:'AI 结构化结果已保存。',aiQuota:'免费配额不可用。请使用非 AI 修复练习。',aiContentHash:'内容版本',aiConsentCount:'已获得 {{count}} / 2 份同意',aiResult:'AI 结构化摘要',aiStates:{draft:'草稿',awaiting_consent:'等待双方同意',authorized:'已授权',processing:'处理中',completed:'已完成',consent_withdrawn:'同意已撤回',failed:'失败',timed_out:'超时',cancelled:'已取消',quota_exhausted:'配额耗尽',provider_unavailable:'提供者不可用',invalid_response:'无效响应'},
  states:{pending:'待处理',accepted:'已接受',active:'进行中',completed:'已完成',need_more_time:'需要更多时间',declined:'已拒绝',paused:'已暂停',withdrawn:'已撤回'}
 },
 en:{
@@ -52,6 +53,7 @@ en:{
  pause:'Pause',activityPaused:'Repair activity paused.',activityWithdrawn:'Repair activity withdrawn.',
  programStates:{proposed:'Pending approval',active:'Active',paused:'Paused',withdrawn:'Withdrawn',completed:'Completed',declined:'Declined'},
  activityStates:{proposed:'Pending approval',active:'Active',completed:'Completed',declined:'Declined',withdrawn:'Withdrawn',paused:'Paused'},
+ aiTitle:'Love AI repair guidance',aiNotice:'The local Ollama model is development-only. Both partners must consent, and unshared perspectives are never sent.',createAi:'Create AI analysis request',aiCreated:'AI analysis request created.',aiConsent:'I consent to processing selected shared content',aiConsented:'AI consent recorded.',aiWithdraw:'Withdraw consent',aiWithdrawn:'AI consent withdrawn.',startAi:'Start local AI analysis',aiCompleted:'Structured AI result saved.',aiQuota:'Local quota unavailable. Use guided non-AI exercises instead.',aiContentHash:'Content version',aiConsentCount:'{{count}} / 2 consents granted',aiResult:'AI structured summary',aiStates:{draft:'Draft',awaiting_consent:'Awaiting consent',authorized:'Authorized',processing:'Processing',completed:'Completed',consent_withdrawn:'Consent withdrawn',failed:'Failed',timed_out:'Timed out',cancelled:'Cancelled',quota_exhausted:'Quota exhausted',provider_unavailable:'Provider unavailable',invalid_response:'Invalid response'},
  states:{pending:'Pending',accepted:'Accepted',active:'Active',completed:'Completed',need_more_time:'Need more time',declined:'Declined',paused:'Paused',withdrawn:'Withdrawn'}
 },
 'zh-TW':{
@@ -79,6 +81,7 @@ en:{
  pause:'暫停',activityPaused:'修復活動已暫停。',activityWithdrawn:'修復活動已撤回。',
  programStates:{proposed:'待批准',active:'進行中',paused:'已暫停',withdrawn:'已撤回',completed:'已完成',declined:'已拒絕'},
  activityStates:{proposed:'待批准',active:'進行中',completed:'已完成',declined:'已拒絕',withdrawn:'已撤回',paused:'已暫停'},
+ aiTitle:'Love AI 修復建議',aiNotice:'本地 Ollama 模型僅供開發使用；雙方必須同意且不會傳送未共享觀點。',createAi:'建立 AI 分析請求',aiCreated:'AI 分析請求已建立。',aiConsent:'我同意處理目前共享內容',aiConsented:'AI 處理同意已記錄。',aiWithdraw:'撤回同意',aiWithdrawn:'AI 同意已撤回。',startAi:'開始本地 AI 分析',aiCompleted:'AI 結構化結果已儲存。',aiQuota:'配額不可用；請使用非 AI 修復練習。',aiContentHash:'內容版本',aiConsentCount:'已獲得 {{count}} / 2 份同意',aiResult:'AI 結構化摘要',aiStates:{draft:'草稿',awaiting_consent:'等待雙方同意',authorized:'已授權',processing:'處理中',completed:'已完成',consent_withdrawn:'同意已撤回',failed:'失敗',timed_out:'逾時',cancelled:'已取消',quota_exhausted:'配額耗盡',provider_unavailable:'提供者不可用',invalid_response:'無效回應'},
  states:{pending:'待處理',accepted:'已接受',active:'進行中',completed:'已完成',need_more_time:'需要更多時間',declined:'已拒絕',paused:'已暫停',withdrawn:'已撤回'}
 },
 ms:{
@@ -106,6 +109,7 @@ ms:{
  pause:'Jeda',activityPaused:'Aktiviti pemulihan dijeda.',activityWithdrawn:'Aktiviti pemulihan ditarik balik.',
  programStates:{proposed:'Menunggu kelulusan',active:'Aktif',paused:'Dijeda',withdrawn:'Ditarik balik',completed:'Selesai',declined:'Ditolak'},
  activityStates:{proposed:'Menunggu kelulusan',active:'Aktif',completed:'Selesai',declined:'Ditolak',withdrawn:'Ditarik balik',paused:'Dijeda'},
+ aiTitle:'Bimbingan Love AI',aiNotice:'Model Ollama tempatan hanya untuk pembangunan. Kedua-duanya mesti bersetuju dan perspektif tidak dikongsi tidak dihantar.',createAi:'Cipta permintaan analisis AI',aiCreated:'Permintaan analisis AI dicipta.',aiConsent:'Saya bersetuju memproses kandungan dikongsi semasa',aiConsented:'Persetujuan AI direkodkan.',aiWithdraw:'Tarik balik persetujuan',aiWithdrawn:'Persetujuan AI ditarik balik.',startAi:'Mulakan analisis Ollama tempatan',aiCompleted:'Keputusan AI berstruktur disimpan.',aiQuota:'Kuota tidak tersedia; gunakan latihan pemulihan tanpa AI.',aiContentHash:'Versi kandungan',aiConsentCount:'{{count}} / 2 persetujuan diperoleh',aiResult:'Ringkasan berstruktur AI',aiStates:{draft:'Draf',awaiting_consent:'Menunggu persetujuan',authorized:'Dibenarkan',processing:'Diproses',completed:'Selesai',consent_withdrawn:'Persetujuan ditarik balik',failed:'Gagal',timed_out:'Tamat masa',cancelled:'Dibatalkan',quota_exhausted:'Kuota habis',provider_unavailable:'Pembekal tidak tersedia',invalid_response:'Respons tidak sah'},
  states:{pending:'Menunggu',accepted:'Diterima',active:'Aktif',completed:'Selesai',need_more_time:'Perlu lebih masa',declined:'Ditolak',paused:'Dijeda',withdrawn:'Ditarik balik'}
 }
 } as const

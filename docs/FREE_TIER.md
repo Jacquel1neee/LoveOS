@@ -1,5 +1,11 @@
 # Free-tier policy
 
-The project has not provisioned any cloud service. No billing account, credit card, deployment, or paid dependency is configured.
+The project has not provisioned Cloudflare AI or another paid provider. No billing account, credit card, deployment, or paid dependency is configured.
 
-Before selecting a provider or releasing a cloud-backed phase, verify current official free-tier quotas, commercial-use terms, data residency/retention, abuse limits, and whether credit-card verification is required. Add enforceable resource limits and a no-automatic-upgrade policy. The local package advisory status is tracked separately in `KNOWN_LIMITATIONS.md`.
+Ollama is a local development provider only and does not require a paid API. The development machine must remain available for inference.
+
+The server-enforced local AI cap is 20 total reservations per calendar day. This is an application-level conservative limit, not a claim about actual Ollama or Cloudflare provider usage.
+
+When unavailable or exhausted, the UI labels the state and offers non-AI repair exercises; it never upgrades, purchases resources, or uses a paid fallback.
+
+Before Cloudflare deployment, reverify current official free-tier quotas, model availability, privacy/retention, commercial-use terms, binding configuration, and account requirements.

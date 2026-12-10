@@ -3399,3 +3399,29 @@ h1 {
   grid-column: 1 / -1;
   justify-self: end;
 }
+
+.repair-ai-section {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+}
+
+.repair-ai-section h3,
+.repair-ai-section h4 {
+  margin: 0;
+}
+
+.repair-ai-request {
+  display: grid;
+  gap: 8px;
+}
+
+.repair-ai-result {
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}

@@ -1,3 +1,9 @@
 # Consent
 
-No consent records or consent-gated functionality exist yet. Future sensitive sharing and AI processing must use explicit, purpose-specific consent, remain revocable, record scope and timestamps, and stop processing after withdrawal. Consent must never be inferred from couple membership or continued use.
+AI processing consent is implemented locally as purpose-specific consent bound to provider, model, canonical content hash, and request. It is separate from repair invitations and couple membership.
+
+Both partners must grant consent. One grant is insufficient for processing. A consent withdrawal invalidates processing and prevents stale publication.
+
+Perspective edits or sharing withdrawal invalidate existing requests and consents. Snapshot and result data are redacted. Reauthorization requires fresh consent from both partners.
+
+General terms or use of the repair center do not grant AI processing consent.

@@ -56,6 +56,16 @@ The challenge suite verifies 80 templates, create/accept/decline/submit/complete
 
 The repair suite verifies invitation accept/decline/more-time/withdraw/complete states, private drafts, explicit share visibility, direct-write denial, cross-couple isolation, and former-member access. The browser suite verifies mobile repair navigation and the implemented repair-center heading.
 
+## Phase 5C local AI
+
+The AI suite verifies canonical shared snapshots, both-partner consent, stale snapshot invalidation, quota, direct-write denial, withdrawal, and invalid result rejection. A real Ollama `qwen3:4b` synthetic request passed Zod structured-result validation. Mock and real provider evidence are reported separately. Cloudflare has no hosted inference claim.
+
+## Phase 5C AI mediation
+
+The AI suite verifies dual consent, exact canonical snapshots, quota reservation, consent withdrawal, stale snapshot invalidation, direct-write denial, cross-couple isolation, structured result publication, and private snapshot redaction.
+
+Genuine Ollama inference was executed with synthetic text and `qwen3:4b`. The JSON schema format response was validated with Zod. Mocked provider tests are not represented as real provider inference.
+
 ## Phase 5B repair programs
 
 The repair-program suite verifies seven program templates, 60 task templates, mutual program/activity approval, existing-mission handoff, private/reflected sharing, pause/withdrawal, direct-write denial, cross-couple isolation, and repair-mission account cleanup. The browser flow creates a reconciliation, records a private perspective, selects a program, mutually approves an activity, and creates an existing mission task.

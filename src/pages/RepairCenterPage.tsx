@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -19,6 +19,17 @@ import {
   saveRepairPerspective,
   withdrawRepairPerspective,
 } from '../features/repair/repairService'
+import {
+  createAiMediationRequest,
+  grantAiConsent,
+  loadAiMediation,
+  publishAiResult,
+  reserveAiQuota,
+  withdrawAiConsent,
+  type AiConsent,
+  type AiMediationRequest,
+} from '../features/ai/aiService'
+import { createOllamaProvider } from '../features/ai/provider'
 
 const issueCategories = [
   'arguments',
@@ -86,6 +97,21 @@ function RepairWorkspace({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [aiRequests, setAiRequests] = useState<AiMediationRequest[]>([])
+  const [aiConsents, setAiConsents] = useState<AiConsent[]>([])
+
+  useEffect(() => {
+    if (!couple?.id) return
+    void loadAiMediation(client, couple.id)
+      .then((value) => {
+        setAiRequests(value.requests)
+        setAiConsents(value.consents)
+      })
+      .catch(() => {
+        setAiRequests([])
+        setAiConsents([])
+      })
+  }, [client, couple?.id])
 
   if (coupleQuery.isPending || repairQuery.isPending) {
     return <p role="status">{t('auth.loading')}</p>
@@ -112,6 +138,12 @@ function RepairWorkspace({
     await queryClient.invalidateQueries({
       queryKey: ['love-repair', userId, activeCouple.id],
     })
+  }
+
+  async function refreshAi() {
+    const value = await loadAiMediation(client, activeCouple.id)
+    setAiRequests(value.requests)
+    setAiConsents(value.consents)
   }
 
   async function run(action: () => Promise<void>, message: string) {
@@ -172,6 +204,56 @@ function RepairWorkspace({
       t('repairCenter.perspectiveSaved'),
     )
     setPerspectiveId(null)
+  }
+
+  async function createAi(sessionId: string) {
+    await run(
+      async () => {
+        await createAiMediationRequest(
+          client,
+          sessionId,
+          'ollama-local',
+          'qwen3:4b',
+          crypto.randomUUID(),
+        )
+        await refreshAi()
+      },
+      t('repairCenter.aiCreated'),
+    )
+  }
+
+  async function consentAi(requestId: string) {
+    await run(
+      async () => {
+        await grantAiConsent(client, requestId)
+        await refreshAi()
+      },
+      t('repairCenter.aiConsented'),
+    )
+  }
+
+  async function withdrawAi(requestId: string) {
+    await run(
+      async () => {
+        await withdrawAiConsent(client, requestId)
+        await refreshAi()
+      },
+      t('repairCenter.aiWithdrawn'),
+    )
+  }
+
+  async function runAi(request: AiMediationRequest) {
+    await run(
+      async () => {
+        const provider = createOllamaProvider(request.model)
+        const started = await reserveAiQuota(client, request.id)
+        if (!started) throw new Error(t('repairCenter.aiQuota'))
+        const result = await provider.analyze(request.canonical_content)
+        await publishAiResult(client, request.id, result)
+        await refreshAi()
+      },
+      t('repairCenter.aiCompleted'),
+    )
   }
 
   async function submitProgram(
@@ -395,6 +477,85 @@ function RepairWorkspace({
                   </button>
                 )}
               </div>
+
+              {['accepted', 'active', 'need_more_time'].includes(repairSession.state) && (
+                <section className="repair-ai-section">
+                  <h3>{t('repairCenter.aiTitle')}</h3>
+                  <p>{t('repairCenter.aiNotice')}</p>
+                  {aiRequests.filter((request) => request.session_id === repairSession.id).length === 0 ? (
+                    <button
+                      className="secondary-button"
+                      disabled={!import.meta.env.DEV || busy}
+                      onClick={() => void createAi(repairSession.id)}
+                      type="button"
+                    >
+                      {t('repairCenter.createAi')}
+                    </button>
+                  ) : (
+                    aiRequests
+                      .filter((request) => request.session_id === repairSession.id)
+                      .slice(0, 1)
+                      .map((request) => {
+                        const consents =
+                          aiConsents.filter(
+                            (consent) =>
+                              consent.request_id === request.id &&
+                              consent.withdrawn_at === null,
+                          ).length
+                        return (
+                          <div className="repair-ai-request" key={request.id}>
+                            <span className="phase-pill">
+                              {t(`repairCenter.aiStates.${request.state}`)}
+                            </span>
+                            <p>
+                              {t('repairCenter.aiContentHash')}: {request.content_hash.slice(0, 12)}
+                            </p>
+                            {['awaiting_consent', 'consent_withdrawn'].includes(request.state) && (
+                              <div className="repair-actions">
+                                <button
+                                  className="auth-submit"
+                                  disabled={busy}
+                                  onClick={() => void consentAi(request.id)}
+                                  type="button"
+                                >
+                                  {t('repairCenter.aiConsent')}
+                                </button>
+                                <button
+                                  className="secondary-button"
+                                  disabled={busy}
+                                  onClick={() => void withdrawAi(request.id)}
+                                  type="button"
+                                >
+                                  {t('repairCenter.aiWithdraw')}
+                                </button>
+                              </div>
+                            )}
+                            <p>{t('repairCenter.aiConsentCount', { count: consents })}</p>
+                            {request.state === 'authorized' && (
+                              <button
+                                className="auth-submit"
+                                disabled={busy}
+                                onClick={() => void runAi(request)}
+                                type="button"
+                              >
+                                {t('repairCenter.startAi')}
+                              </button>
+                            )}
+                            {request.state === 'completed' &&
+                              typeof request.result === 'object' &&
+                              request.result !== null &&
+                              'neutral_summary' in request.result && (
+                                <div className="repair-ai-result">
+                                  <h4>{t('repairCenter.aiResult')}</h4>
+                                  <p>{String((request.result as { neutral_summary: unknown }).neutral_summary)}</p>
+                                </div>
+                              )}
+                          </div>
+                        )
+                      })
+                  )}
+                </section>
+              )}
 
               {perspectiveId === repairSession.id && (
                 <form

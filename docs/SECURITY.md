@@ -43,6 +43,8 @@ Phase 4A Love Rules use mutual approval and immutable versions. Phase 4B deducti
 
 Phase 5A reconciliation sessions are couple-scoped. Perspectives remain private unless explicitly shared, and RLS prevents the partner from reading unshared drafts. The scoped repair review found no confirmed vulnerabilities. AI is not configured or claimed.
 
+Phase 5C local AI infrastructure requires both partners to consent to the exact shared snapshot. Editing, unsharing, or deleting perspectives invalidates consent and redacts snapshots/results. The provider is restricted to local development; Cloudflare has no credentials or deployment.
+
 Phase 4A Love Rules use couple-scoped RLS and verified RPCs. The creator submits and records the creator approval, while the partner must independently decide. Amendment drafts leave the active source agreement active until mutual approval. The scoped review identified and corrected premature supersession. Cross-couple and former-member access are denied.
 
 See `THREAT_MODEL.md` and the security test requirements in `PRODUCT_SPEC.md`.
