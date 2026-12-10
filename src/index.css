@@ -3431,6 +3431,13 @@ h1 {
   gap: 8px;
 }
 
+.repair-ai-request pre {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .repair-ai-result {
   padding: 10px;
   border: 1px solid var(--color-border);

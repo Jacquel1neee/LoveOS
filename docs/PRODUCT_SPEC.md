@@ -1517,6 +1517,8 @@ Never expose AI credentials to the browser.
 
 Use Cloudflare Worker bindings and protected environment variables.
 
+Current local implementation: the trusted Worker is default-disabled, rejects every model except SEA-LION v4 27B, applies 20-global/3-user/5-couple daily caps, a 4 KiB input cap, 1,024 output-token cap and a failure circuit breaker. The UI requires a build-time availability flag plus a validated HTTPS Worker endpoint, displays the exact shared snapshot and provider/model notice, and requires review plus two approvals. Cloudflare JSON Mode does not list this model, so the server validates prompted JSON with Zod and fails closed on invalid output. Hosted inference, actual usage telemetry, account-wide quota isolation, model quality, and production authorization remain unverified; this is not release approval.
+
 ## Non-AI fallback
 If Workers AI is unavailable or the free quota is exhausted:
 

@@ -1,6 +1,10 @@
 import { createClient, type Session } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { runTrustedCloudAi } from './trustedCloudClient'
+import {
+  isTrustedCloudAiEndpoint,
+  runTrustedCloudAi,
+  TrustedCloudAiError,
+} from './trustedCloudClient'
 
 const endpoint = 'https://loveos-test.workers.dev/ai'
 const requestId = '10000000-0000-4000-8000-000000000001'
@@ -34,6 +38,11 @@ afterEach(() => {
 })
 
 describe('trusted cloud AI client', () => {
+  it('accepts only HTTPS workers.dev endpoints with the exact AI route', () => {
+    expect(isTrustedCloudAiEndpoint(endpoint)).toBe(true)
+    expect(isTrustedCloudAiEndpoint('https://worker.workers.dev/other')).toBe(false)
+  })
+
   it('sends only the request ID and session token, without following redirects', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ message: 'AI result saved' })),
@@ -67,6 +76,16 @@ describe('trusted cloud AI client', () => {
     await expect(runTrustedCloudAi(clientWithSession(), url, requestId))
       .rejects.toThrow('Invalid trusted AI endpoint')
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('preserves quota response status for localized UI handling', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response('{"message":"AI quota unavailable"}', { status: 429 }),
+    ))
+    await expect(runTrustedCloudAi(clientWithSession(), endpoint, requestId))
+      .rejects.toBeInstanceOf(TrustedCloudAiError)
+    await expect(runTrustedCloudAi(clientWithSession(), endpoint, requestId))
+      .rejects.toMatchObject({ status: 429 })
   })
 
   it('does not make a request without a session', async () => {

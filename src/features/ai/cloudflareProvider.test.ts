@@ -29,8 +29,11 @@ describe('Cloudflare AI provider adapter', () => {
     expect(await provider.analyze({ shared: 'synthetic' })).toEqual(result)
     expect(run).toHaveBeenCalledWith(
       cloudflareModel,
-      expect.objectContaining({ stream: false, max_tokens: 2048 }),
+      expect.objectContaining({ stream: false, max_tokens: 1024 }),
     )
+    const [, input] = run.mock.calls[0]
+    expect(input.messages[0].content).toContain('"neutral_summary"')
+    expect(input).not.toHaveProperty('response_format')
   })
 
   it('rejects malformed or oversized data without returning a result', async () => {
@@ -39,10 +42,12 @@ describe('Cloudflare AI provider adapter', () => {
     await expect(provider.analyze({ shared: 'synthetic' })).rejects.toThrow(
       'invalid_response',
     )
-    await expect(provider.analyze('x'.repeat(16_384))).rejects.toThrow(
+    run.mockResolvedValue({ response: JSON.stringify(result) })
+    await expect(provider.analyze('x'.repeat(4_094))).resolves.toEqual(result)
+    await expect(provider.analyze('x'.repeat(4_095))).rejects.toThrow(
       'failed',
     )
-    expect(run).toHaveBeenCalledTimes(1)
+    expect(run).toHaveBeenCalledTimes(2)
   })
 
   it('times out when the binding does not return', async () => {

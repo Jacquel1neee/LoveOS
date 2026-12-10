@@ -91,7 +91,7 @@ it('enforces real Auth, exact consent and withdrawal across the Worker and local
     const createRequest = async () => {
       const id = await createAiMediationRequest(
         clients[0], repair, 'cloudflare-workers-ai',
-        '@cf/openai/gpt-oss-20b', randomUUID(),
+        '@cf/aisingapore/gemma-sea-lion-v4-27b-it', randomUUID(),
       )
       requestIds.push(id)
       return id
@@ -105,6 +105,7 @@ it('enforces real Auth, exact consent and withdrawal across the Worker and local
     const env = {
       AI: { run }, SUPABASE_URL: testUrl, SUPABASE_ANON_KEY: anon,
       SUPABASE_SERVICE_ROLE_KEY: service, APP_ORIGIN: 'https://loveos-test.invalid',
+      AI_ENABLED: 'true',
     }
     vi.stubGlobal('fetch', (input: string | URL | Request, init?: RequestInit) => {
       const url = new URL(input instanceof Request ? input.url : input.toString())

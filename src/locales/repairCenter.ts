@@ -1,5 +1,73 @@
+const trustedCloudAiResources = {
+  en: {
+    providerLabel: 'AI provider',
+    localModelLabel: 'Local Ollama · development only',
+    cloudModelLabel: 'Cloudflare Workers AI · SEA-LION v4 27B',
+    cloudStart: 'Send for cloud analysis',
+    cloudDisclosure: 'Cloudflare Workers AI will process only the exact shared-content snapshot shown below, using the SEA-LION v4 27B model. Cloudflare documents zero data retention for this model and says standard inference inputs are not used to train models; provider terms have exceptions and operational metadata may remain. LoveOS stores the request and result for this shared repair session until consent withdrawal or its retention cleanup.',
+    cloudReviewContent: 'Review the complete snapshot to be sent',
+    cloudReviewApproval: 'I reviewed this exact snapshot and agree to processing by the named provider and model',
+    cloudProcessing: 'Request sent securely. Waiting for the server to finish and save the result…',
+    cloudQuota: 'The free AI request allowance is exhausted or temporarily paused. No paid inference is enabled. Continue with the non-AI repair exercises below.',
+    cloudUnavailable: 'Cloud AI is not configured or is temporarily unavailable. No result was generated. You can continue with non-AI repair exercises.',
+    cloudConsentChanged: 'Consent or shared content changed. This result was not saved; review the new snapshot and request consent again.',
+    cloudAuthError: 'The server could not verify this account or its active couple authorization. Sign in again or contact the beta administrator.',
+    cloudFallback: 'Continue without AI',
+    cloudNotConfigured: 'Hosted AI is disabled until an authorized Cloudflare endpoint and explicit build-time feature flag are configured. Local Ollama is available only in development.',
+  },
+  'zh-CN': {
+    providerLabel: 'AI 提供商',
+    localModelLabel: '本地 Ollama · 仅限开发环境',
+    cloudModelLabel: 'Cloudflare Workers AI · SEA-LION v4 27B',
+    cloudStart: '发送进行云端分析',
+    cloudDisclosure: 'Cloudflare Workers AI 只会处理下方显示的完整共享内容快照，并使用 SEA-LION v4 27B 模型。Cloudflare 为此模型说明了零数据保留，并表示标准推理输入不会用于训练模型；提供商条款存在例外，且可能保留运行元数据。LoveOS 会在双方撤回同意或保留期限清理前，将请求和结果保存在此共享修复会话中。',
+    cloudReviewContent: '查看即将发送的完整快照',
+    cloudReviewApproval: '我已查看此确切快照，并同意由所列提供商和模型处理',
+    cloudProcessing: '请求已安全发送，正在等待服务器完成并保存结果……',
+    cloudQuota: '免费 AI 请求额度已用完或暂时暂停。未启用付费推理。请继续使用下方非 AI 修复练习。',
+    cloudUnavailable: '云端 AI 尚未配置或暂时不可用，未生成结果。你可以继续使用非 AI 修复练习。',
+    cloudConsentChanged: '同意或共享内容已更改。结果未保存；请查看新快照并重新征求同意。',
+    cloudAuthError: '服务器无法验证此账户或有效伴侣授权。请重新登录或联系测试管理员。',
+    cloudFallback: '不使用 AI 继续',
+    cloudNotConfigured: '在配置获授权的 Cloudflare 端点和明确的构建时功能开关前，托管 AI 保持关闭。本地 Ollama 仅在开发环境可用。',
+  },
+  'zh-TW': {
+    providerLabel: 'AI 提供者',
+    localModelLabel: '本機 Ollama · 僅限開發環境',
+    cloudModelLabel: 'Cloudflare Workers AI · SEA-LION v4 27B',
+    cloudStart: '傳送以進行雲端分析',
+    cloudDisclosure: 'Cloudflare Workers AI 只會處理下方顯示的完整共享內容快照，並使用 SEA-LION v4 27B 模型。Cloudflare 說明此模型採零資料保留，且標準推論輸入不會用於訓練模型；提供者條款仍有例外，且可能保留作業中繼資料。LoveOS 會在雙方撤回同意或保留期限清理前，將請求與結果保存在此共享修復會話中。',
+    cloudReviewContent: '檢視即將傳送的完整快照',
+    cloudReviewApproval: '我已檢視此確切快照，並同意由所列提供者和模型處理',
+    cloudProcessing: '請求已安全傳送，正在等待伺服器完成並儲存結果……',
+    cloudQuota: '免費 AI 請求額度已用完或暫時暫停。未啟用付費推論。請繼續使用下方非 AI 修復練習。',
+    cloudUnavailable: '雲端 AI 尚未設定或暫時無法使用，未產生結果。你可以繼續使用非 AI 修復練習。',
+    cloudConsentChanged: '同意或共享內容已變更。結果未儲存；請檢視新快照並重新取得同意。',
+    cloudAuthError: '伺服器無法驗證此帳戶或有效伴侶授權。請重新登入或聯絡測試管理員。',
+    cloudFallback: '不使用 AI 繼續',
+    cloudNotConfigured: '在設定獲授權的 Cloudflare 端點和明確的建置時功能旗標前，託管 AI 保持關閉。本機 Ollama 僅在開發環境可用。',
+  },
+  ms: {
+    providerLabel: 'Penyedia AI',
+    localModelLabel: 'Ollama tempatan · pembangunan sahaja',
+    cloudModelLabel: 'Cloudflare Workers AI · SEA-LION v4 27B',
+    cloudStart: 'Hantar untuk analisis awan',
+    cloudDisclosure: 'Cloudflare Workers AI akan memproses hanya petikan kandungan kongsi tepat yang dipaparkan di bawah menggunakan model SEA-LION v4 27B. Cloudflare mendokumenkan pengekalan data sifar untuk model ini dan menyatakan input inferens standard tidak digunakan untuk melatih model; terma penyedia mempunyai pengecualian dan metadata operasi mungkin disimpan. LoveOS menyimpan permintaan dan hasil untuk sesi pemulihan bersama ini sehingga persetujuan ditarik balik atau pembersihan pengekalan dijalankan.',
+    cloudReviewContent: 'Semak petikan penuh yang akan dihantar',
+    cloudReviewApproval: 'Saya telah menyemak petikan tepat ini dan bersetuju dengan pemprosesan oleh penyedia serta model yang dinyatakan',
+    cloudProcessing: 'Permintaan dihantar dengan selamat. Menunggu pelayan selesai dan menyimpan hasil…',
+    cloudQuota: 'Had permintaan AI percuma telah habis atau dijeda sementara. Inferens berbayar tidak diaktifkan. Teruskan dengan latihan pemulihan tanpa AI di bawah.',
+    cloudUnavailable: 'AI awan belum dikonfigurasi atau tidak tersedia buat sementara. Tiada hasil dijana. Anda boleh meneruskan latihan pemulihan tanpa AI.',
+    cloudConsentChanged: 'Persetujuan atau kandungan kongsi telah berubah. Hasil tidak disimpan; semak petikan baharu dan minta persetujuan semula.',
+    cloudAuthError: 'Pelayan tidak dapat mengesahkan akaun ini atau kebenaran pasangan aktif. Log masuk semula atau hubungi pentadbir beta.',
+    cloudFallback: 'Teruskan tanpa AI',
+    cloudNotConfigured: 'AI hos kekal dilumpuhkan sehingga titik akhir Cloudflare yang dibenarkan dan bendera ciri semasa binaan yang jelas dikonfigurasi. Ollama tempatan hanya tersedia dalam pembangunan.',
+  },
+} as const
+
 export const repairCenterResources={
 'zh-CN':{
+ ...trustedCloudAiResources['zh-CN'],
  title:'关系修复中心',intro:'在安全、可撤回、无需扣分的空间中处理误解与修复。',
  signIn:'登录并绑定伴侣后使用修复中心。',noCouple:'绑定伴侣后才能发起修复邀请。',
  loadError:'无法加载修复会话。',actionError:'无法完成修复操作。',
@@ -29,6 +97,7 @@ export const repairCenterResources={
  states:{pending:'待处理',accepted:'已接受',active:'进行中',completed:'已完成',need_more_time:'需要更多时间',declined:'已拒绝',paused:'已暂停',withdrawn:'已撤回'}
 },
 en:{
+ ...trustedCloudAiResources.en,
  title:'Relationship Repair',intro:'Create a safe, withdrawable, no-deduction space to address misunderstandings.',
  signIn:'Sign in and link with your partner to use repair.',noCouple:'Link with your partner to start repair.',
  loadError:'Repair sessions could not be loaded.',actionError:'The repair action could not be completed.',
@@ -57,6 +126,7 @@ en:{
  states:{pending:'Pending',accepted:'Accepted',active:'Active',completed:'Completed',need_more_time:'Need more time',declined:'Declined',paused:'Paused',withdrawn:'Withdrawn'}
 },
 'zh-TW':{
+ ...trustedCloudAiResources['zh-TW'],
  title:'關係修復中心',intro:'在安全、可撤回、無扣分的空間處理誤會與修復。',
  signIn:'登入並連結伴侶後使用修復中心。',noCouple:'連結伴侶後才能發起修復邀請。',
  loadError:'無法載入修復會話。',actionError:'無法完成修復操作。',
@@ -85,6 +155,7 @@ en:{
  states:{pending:'待處理',accepted:'已接受',active:'進行中',completed:'已完成',need_more_time:'需要更多時間',declined:'已拒絕',paused:'已暫停',withdrawn:'已撤回'}
 },
 ms:{
+ ...trustedCloudAiResources.ms,
  title:'Pusat Pemulihan Hubungan',intro:'Ruang selamat, boleh ditarik balik dan tanpa potongan untuk menangani salah faham.',
  signIn:'Log masuk dan pautkan pasangan untuk menggunakan pemulihan.',noCouple:'Pautkan pasangan untuk memulakan pemulihan.',
  loadError:'Sesi pemulihan tidak dapat dimuatkan.',actionError:'Tindakan pemulihan tidak dapat diselesaikan.',

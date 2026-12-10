@@ -34,6 +34,12 @@ import {
   type AiMediationRequest,
 } from '../features/ai/aiService'
 import { createOllamaProvider } from '../features/ai/provider'
+import { trustedCloudAiModel } from '../features/ai/constants'
+import {
+  isTrustedCloudAiEndpoint,
+  runTrustedCloudAi,
+  TrustedCloudAiError,
+} from '../features/ai/trustedCloudClient'
 
 const issueCategories = [
   'arguments',
@@ -55,6 +61,10 @@ const issueCategories = [
   'relationship_maintenance',
   'custom',
 ] as const
+
+const emptyAiRequests: AiMediationRequest[] = []
+const emptyAiConsents: AiConsent[] = []
+const emptyAiSuggestions: AiRepairSuggestion[] = []
 
 export function RepairCenterPage() {
   const { t } = useTranslation()
@@ -101,25 +111,66 @@ function RepairWorkspace({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  const [aiRequests, setAiRequests] = useState<AiMediationRequest[]>([])
-  const [aiConsents, setAiConsents] = useState<AiConsent[]>([])
-  const [aiSuggestions, setAiSuggestions] = useState<AiRepairSuggestion[]>([])
+  const [aiData, setAiData] = useState<{
+    coupleId: string
+    requests: AiMediationRequest[]
+    consents: AiConsent[]
+    suggestions: AiRepairSuggestion[]
+  } | null>(null)
+  const currentAiData = aiData?.coupleId === couple?.id ? aiData : null
+  const aiRequests = currentAiData?.requests ?? emptyAiRequests
+  const aiConsents = currentAiData?.consents ?? emptyAiConsents
+  const aiSuggestions = currentAiData?.suggestions ?? emptyAiSuggestions
+  const [aiProcessingRequestId, setAiProcessingRequestId] = useState<string | null>(null)
+  const [reviewedAiRequests, setReviewedAiRequests] = useState<Set<string>>(() => new Set())
+  const [viewedAiSnapshots, setViewedAiSnapshots] = useState<Set<string>>(() => new Set())
+  const [selectedAiProvider, setSelectedAiProvider] = useState<
+    'ollama-local' | 'cloudflare-workers-ai'
+  >(import.meta.env.DEV ? 'ollama-local' : 'cloudflare-workers-ai')
+  const cloudAiEndpoint = import.meta.env.VITE_TRUSTED_CLOUD_AI_ENDPOINT ?? ''
+  const cloudAiEnabled =
+    import.meta.env.VITE_TRUSTED_CLOUD_AI_ENABLED === 'true' &&
+    isTrustedCloudAiEndpoint(cloudAiEndpoint)
+  const localAiEnabled = import.meta.env.DEV
 
   useEffect(() => {
     if (!couple?.id) return
+    let active = true
     void loadAiMediation(client, couple.id)
       .then((value) => {
-        setAiRequests(value.requests)
-        setAiConsents(value.consents)
-        setAiSuggestions(value.suggestions)
-        setAiSuggestions(value.suggestions)
+        if (!active) return
+        setAiData({ coupleId: couple.id, ...value })
       })
       .catch(() => {
-        setAiRequests([])
-        setAiConsents([])
-        setAiSuggestions([])
+        if (!active) return
+        setError(t('repairCenter.loadError'))
       })
-  }, [client, couple?.id])
+    return () => {
+      active = false
+    }
+  }, [client, couple?.id, t])
+
+  useEffect(() => {
+    if (!couple?.id || (
+      aiProcessingRequestId === null &&
+      !aiRequests.some((request) => request.state === 'processing')
+    )) return
+    let active = true
+    const timer = window.setInterval(() => {
+      void loadAiMediation(client, couple.id)
+        .then((value) => {
+          if (!active) return
+          setAiData({ coupleId: couple.id, ...value })
+        })
+        .catch(() => {
+          if (active) setError(t('repairCenter.loadError'))
+        })
+    }, 2_500)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [client, couple?.id, aiProcessingRequestId, aiRequests, t])
 
   if (coupleQuery.isPending || repairQuery.isPending) {
     return <p role="status">{t('auth.loading')}</p>
@@ -150,8 +201,7 @@ function RepairWorkspace({
 
   async function refreshAi() {
     const value = await loadAiMediation(client, activeCouple.id)
-    setAiRequests(value.requests)
-    setAiConsents(value.consents)
+    setAiData({ coupleId: activeCouple.id, ...value })
   }
 
   async function run(action: () => Promise<void>, message: string) {
@@ -163,11 +213,23 @@ function RepairWorkspace({
       await refresh()
       setSuccess(message)
     } catch (cause) {
-      setError(
-        typeof cause === 'object' && cause !== null && 'message' in cause
-          ? String((cause as { message: unknown }).message)
-          : t('repairCenter.actionError'),
-      )
+      if (cause instanceof TrustedCloudAiError) {
+        setError(
+          cause.status === 429
+            ? t('repairCenter.cloudQuota')
+            : cause.status === 409
+              ? t('repairCenter.cloudConsentChanged')
+              : cause.status === 401 || cause.status === 403
+                ? t('repairCenter.cloudAuthError')
+                : t('repairCenter.cloudUnavailable'),
+        )
+      } else {
+        setError(
+          typeof cause === 'object' && cause !== null && 'message' in cause
+            ? String((cause as { message: unknown }).message)
+            : t('repairCenter.actionError'),
+        )
+      }
     } finally {
       setBusy(false)
     }
@@ -215,13 +277,18 @@ function RepairWorkspace({
   }
 
   async function createAi(sessionId: string) {
+    const cloud = selectedAiProvider === 'cloudflare-workers-ai'
     await run(
       async () => {
+        if (cloud && !cloudAiEnabled)
+          throw new Error(t('repairCenter.cloudNotConfigured'))
+        if (!cloud && !localAiEnabled)
+          throw new Error(t('repairCenter.cloudNotConfigured'))
         await createAiMediationRequest(
           client,
           sessionId,
-          'ollama-local',
-          'qwen3:4b',
+          selectedAiProvider,
+          cloud ? trustedCloudAiModel : 'qwen3:4b',
           crypto.randomUUID(),
         )
         await refreshAi()
@@ -253,6 +320,18 @@ function RepairWorkspace({
   async function runAi(request: AiMediationRequest) {
     await run(
       async () => {
+        if (request.provider === 'cloudflare-workers-ai') {
+          setAiProcessingRequestId(request.id)
+          try {
+            const invocation = runTrustedCloudAi(client, cloudAiEndpoint, request.id)
+            await refreshAi()
+            await invocation
+          } finally {
+            setAiProcessingRequestId(null)
+            await refreshAi()
+          }
+          return
+        }
         const provider = createOllamaProvider(request.model)
         const started = await reserveAiQuota(client, request.id)
         if (!started) throw new Error(t('repairCenter.aiQuota'))
@@ -489,16 +568,59 @@ function RepairWorkspace({
               {['accepted', 'active', 'need_more_time'].includes(repairSession.state) && (
                 <section className="repair-ai-section">
                   <h3>{t('repairCenter.aiTitle')}</h3>
-                  <p>{t('repairCenter.aiNotice')}</p>
+                  <p>
+                    {selectedAiProvider === 'cloudflare-workers-ai' && cloudAiEnabled
+                      ? t('repairCenter.cloudDisclosure')
+                      : t('repairCenter.aiNotice')}
+                  </p>
+                  {selectedAiProvider === 'cloudflare-workers-ai' && (
+                    <a className="text-link" href="#repair-programs">
+                      {t('repairCenter.cloudFallback')}
+                    </a>
+                  )}
                   {aiRequests.filter((request) => request.session_id === repairSession.id).length === 0 ? (
-                    <button
-                      className="secondary-button"
-                      disabled={!import.meta.env.DEV || busy}
-                      onClick={() => void createAi(repairSession.id)}
-                      type="button"
-                    >
-                      {t('repairCenter.createAi')}
-                    </button>
+                    <>
+                      {(localAiEnabled || cloudAiEnabled) ? (
+                        <label>
+                          {t('repairCenter.providerLabel')}
+                          <select
+                            value={selectedAiProvider}
+                            onChange={(event) => {
+                              const value = event.currentTarget.value
+                              if (
+                                value === 'ollama-local' ||
+                                value === 'cloudflare-workers-ai'
+                              ) setSelectedAiProvider(value)
+                            }}
+                          >
+                            {localAiEnabled && (
+                              <option value="ollama-local">
+                                {t('repairCenter.localModelLabel')}
+                              </option>
+                            )}
+                            {cloudAiEnabled && (
+                              <option value="cloudflare-workers-ai">
+                                {t('repairCenter.cloudModelLabel')}
+                              </option>
+                            )}
+                          </select>
+                        </label>
+                      ) : (
+                        <p>{t('repairCenter.cloudNotConfigured')}</p>
+                      )}
+                      <button
+                        className="secondary-button"
+                        disabled={
+                          busy ||
+                          (selectedAiProvider === 'cloudflare-workers-ai' && !cloudAiEnabled) ||
+                          (selectedAiProvider === 'ollama-local' && !localAiEnabled)
+                        }
+                        onClick={() => void createAi(repairSession.id)}
+                        type="button"
+                      >
+                        {t('repairCenter.createAi')}
+                      </button>
+                    </>
                   ) : (
                     aiRequests
                       .filter((request) => request.session_id === repairSession.id)
@@ -508,26 +630,93 @@ function RepairWorkspace({
                           aiConsents.filter(
                             (consent) =>
                               consent.request_id === request.id &&
-                              consent.withdrawn_at === null,
+                              consent.withdrawn_at === null &&
+                              consent.content_hash === request.content_hash &&
+                              consent.provider === request.provider &&
+                              consent.model === request.model,
                           ).length
+                        const consentedByUser = aiConsents.some(
+                          (consent) =>
+                            consent.request_id === request.id &&
+                            consent.approver_user_id === userId &&
+                            consent.withdrawn_at === null &&
+                            consent.content_hash === request.content_hash &&
+                            consent.provider === request.provider &&
+                            consent.model === request.model,
+                        )
+                        const isCloudRequest = request.provider === 'cloudflare-workers-ai'
                         return (
                           <div className="repair-ai-request" key={request.id}>
                             <span className="phase-pill">
                               {t(`repairCenter.aiStates.${request.state}`)}
                             </span>
                             <p>
+                              {isCloudRequest
+                                ? `${t('repairCenter.cloudModelLabel')} · ${request.model}`
+                                : request.model}
+                            </p>
+                            <p>
                               {t('repairCenter.aiContentHash')}: {request.content_hash.slice(0, 12)}
                             </p>
-                            {request.state === 'awaiting_consent' && (
-                              <div className="repair-actions">
-                                <button
-                                  className="auth-submit"
-                                  disabled={busy}
-                                  onClick={() => void consentAi(request.id)}
-                                  type="button"
+                            {isCloudRequest && (
+                              <>
+                                <p>
+                                  {request.model === trustedCloudAiModel
+                                    ? t('repairCenter.cloudDisclosure')
+                                    : t('repairCenter.cloudUnavailable')}
+                                </p>
+                                <a className="text-link" href="#repair-programs">
+                                  {t('repairCenter.cloudFallback')}
+                                </a>
+                                <details
+                                  onToggle={(event) => {
+                                    if (!event.currentTarget.open) return
+                                    setViewedAiSnapshots((current) => new Set(current).add(request.id))
+                                  }}
                                 >
-                                  {t('repairCenter.aiConsent')}
-                                </button>
+                                  <summary>{t('repairCenter.cloudReviewContent')}</summary>
+                                  <pre>{JSON.stringify(request.canonical_content, null, 2)}</pre>
+                                  {request.state === 'awaiting_consent' &&
+                                    request.model === trustedCloudAiModel && (
+                                      <label className="repair-share-check">
+                                        <input
+                                          checked={reviewedAiRequests.has(request.id)}
+                                          disabled={!viewedAiSnapshots.has(request.id)}
+                                          onChange={(event) => {
+                                            const checked = event.currentTarget.checked
+                                            setReviewedAiRequests((current) => {
+                                              const next = new Set(current)
+                                              if (checked) next.add(request.id)
+                                              else next.delete(request.id)
+                                              return next
+                                            })
+                                          }}
+                                          type="checkbox"
+                                        />
+                                        {t('repairCenter.cloudReviewApproval')}
+                                      </label>
+                                    )}
+                                </details>
+                              </>
+                            )}
+                            {request.state === 'awaiting_consent' &&
+                              (!isCloudRequest || request.model === trustedCloudAiModel) && (
+                              <div className="repair-actions">
+                                {consentedByUser ? (
+                                  <p role="status">{t('repairCenter.aiConsented')}</p>
+                                ) : (
+                                  <button
+                                    className="auth-submit"
+                                    disabled={
+                                      busy ||
+                                      (isCloudRequest && !reviewedAiRequests.has(request.id))
+                                    }
+                                    onClick={() => void consentAi(request.id)}
+                                    type="button"
+                                  >
+                                    {t('repairCenter.aiConsent')}
+                                  </button>
+                                )}
                               </div>
                             )}
                             {['awaiting_consent', 'authorized', 'processing', 'completed'].includes(request.state) && (
@@ -551,14 +740,24 @@ function RepairWorkspace({
                               </button>
                             )}
                             <p>{t('repairCenter.aiConsentCount', { count: consents })}</p>
-                            {request.state === 'authorized' && (
+                            {isCloudRequest &&
+                              aiProcessingRequestId === request.id &&
+                              request.state !== 'completed' && (
+                                <p role="status" aria-live="polite">
+                                  {t('repairCenter.cloudProcessing')}
+                                </p>
+                              )}
+                            {request.state === 'authorized' &&
+                              (!isCloudRequest || request.model === trustedCloudAiModel) && (
                               <button
                                 className="auth-submit"
-                                disabled={busy}
+                                disabled={busy || request.requester_user_id !== userId}
                                 onClick={() => void runAi(request)}
                                 type="button"
                               >
-                                {t('repairCenter.startAi')}
+                                {isCloudRequest
+                                  ? t('repairCenter.cloudStart')
+                                  : t('repairCenter.startAi')}
                               </button>
                             )}
                             {request.state === 'completed' &&
@@ -738,7 +937,7 @@ function RepairWorkspace({
         </div>
       )}
 
-      <section className="repair-program-section settings-card">
+      <section id="repair-programs" className="repair-program-section settings-card">
         <h2>{t('repairCenter.programs')}</h2>
         {repairData.programs.length === 0 ? (
           <p>{t('repairCenter.noPrograms')}</p>

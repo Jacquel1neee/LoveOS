@@ -4,23 +4,36 @@ import { z } from 'zod'
 const requestIdSchema = z.string().uuid()
 const responseSchema = z.object({ message: z.literal('AI result saved') }).strict()
 
+export function isTrustedCloudAiEndpoint(endpoint: string): boolean {
+  try {
+    const url = new URL(endpoint)
+    return url.protocol === 'https:' &&
+      url.hostname.endsWith('.workers.dev') &&
+      !url.port && !url.username && !url.password && !url.search && !url.hash &&
+      url.pathname === '/ai'
+  } catch {
+    return false
+  }
+}
+
+export class TrustedCloudAiError extends Error {
+  readonly status: number
+
+  constructor(status: number) {
+    super(`Trusted AI request failed (HTTP ${status})`)
+    this.name = 'TrustedCloudAiError'
+    this.status = status
+  }
+}
+
 export async function runTrustedCloudAi(
   client: SupabaseClient,
   endpoint: string,
   requestId: string,
 ): Promise<void> {
-  let url: URL
-  try {
-    url = new URL(endpoint)
-  } catch {
+  if (!isTrustedCloudAiEndpoint(endpoint))
     throw new Error('Invalid trusted AI endpoint')
-  }
-  if (
-    url.protocol !== 'https:' ||
-    !url.hostname.endsWith('.workers.dev') ||
-    url.port || url.username || url.password || url.search || url.hash ||
-    url.pathname !== '/ai'
-  ) throw new Error('Invalid trusted AI endpoint')
+  const url = new URL(endpoint)
 
   requestIdSchema.parse(requestId)
   const { data, error } = await client.auth.getSession()
@@ -41,8 +54,7 @@ export async function runTrustedCloudAi(
       redirect: 'error',
       signal: controller.signal,
     })
-    if (response.status !== 200)
-      throw new Error(`Trusted AI request failed (HTTP ${response.status})`)
+    if (response.status !== 200) throw new TrustedCloudAiError(response.status)
     if (!response.body) throw new Error('Invalid trusted AI response')
     const reader = response.body.getReader()
     const decoder = new TextDecoder('utf-8', { fatal: true })

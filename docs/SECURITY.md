@@ -49,7 +49,9 @@ Phase 4A Love Rules use mutual approval and immutable versions. Phase 4B deducti
 
 Phase 5A reconciliation sessions are couple-scoped. Perspectives remain private unless explicitly shared, and RLS prevents the partner from reading unshared drafts. The scoped repair review found no confirmed vulnerabilities. AI is not configured or claimed.
 
-Phase 5C local AI infrastructure requires both partners to consent to the exact shared snapshot. Editing, unsharing, or deleting perspectives invalidates consent and redacts snapshots/results. The provider is restricted to local development; Cloudflare has no credentials or deployment.
+Phase 5C local AI infrastructure requires both partners to consent to the exact shared snapshot. Editing, unsharing, or deleting perspectives invalidates consent and redacts snapshots/results. The Cloudflare Worker now reauthenticates the user, checks active allowlist/session/couple membership and exact provider/model/hash approvals, reserves quota through service-role-only RPCs, rechecks consent before inference and publication, validates results with Zod, and has a server-side emergency switch defaulted off. The UI shows the exact snapshot and requires review before consent, but hosted Auth, deployment, secrets and inference remain unavailable and unverified.
+
+The Cloudflare AI migration restricts requests to SEA-LION v4 27B and caps usage at 20 global, 3 per user, and 5 per couple per UTC day. A 15-minute circuit breaker opens after 3 provider/timeout/schema failures within 10 minutes. These limits do not reserve account-wide Cloudflare capacity or protect against unrelated workloads; keep AI disabled on the Free plan and do not enable paid billing. Local tests use mocked inference and do not establish provider output quality, region, account limits, or hosted RLS/grants.
 
 Phase 5D AI suggestions require mutual approval before the existing mission service creates a task. AI output cannot change wallet, deduction, punishment, or mission state directly. Hosted mission and AI behavior remain unverified.
 

@@ -39,6 +39,7 @@ function setup() {
     SUPABASE_ANON_KEY: 'synthetic-anon-key',
     SUPABASE_SERVICE_ROLE_KEY: 'synthetic-service-key',
     APP_ORIGIN: 'https://example.pages.dev',
+    AI_ENABLED: 'true',
   }
   const request = () => new Request('https://worker.example/ai', {
     method: 'POST',
@@ -68,6 +69,15 @@ describe('Cloudflare AI Worker', () => {
         return Promise.resolve({ data: true, error: null })
       return Promise.resolve({ data: null, error: null })
     })
+  })
+
+  it('keeps hosted inference disabled unless explicitly enabled', async () => {
+    const { env, run, request } = setup()
+    env.AI_ENABLED = 'false'
+    const response = await worker.fetch(request(), env)
+    expect(response.status).toBe(503)
+    expect(mocks.createClient).not.toHaveBeenCalled()
+    expect(run).not.toHaveBeenCalled()
   })
 
   it('authenticates, reserves, rechecks, and publishes a validated result', async () => {
@@ -128,5 +138,20 @@ describe('Cloudflare AI Worker', () => {
     expect(mocks.rpc).toHaveBeenLastCalledWith('fail_trusted_cloud_ai', {
       p_request_id: requestId, p_actor: actor, p_state: 'provider_unavailable',
     })
+  })
+
+  it('returns quota and circuit-breaker outcomes without invoking inference', async () => {
+    const { env, run, request } = setup()
+    mocks.rpc.mockResolvedValue({
+      data: { started: false, reason: 'quota_exhausted' }, error: null,
+    })
+    expect((await worker.fetch(request(), env)).status).toBe(429)
+    expect(run).not.toHaveBeenCalled()
+
+    mocks.rpc.mockResolvedValue({
+      data: { started: false, reason: 'circuit_open' }, error: null,
+    })
+    expect((await worker.fetch(request(), env)).status).toBe(503)
+    expect(run).not.toHaveBeenCalled()
   })
 })

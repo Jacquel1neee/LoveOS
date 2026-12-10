@@ -8,12 +8,13 @@ interface Env {
   SUPABASE_ANON_KEY: string
   SUPABASE_SERVICE_ROLE_KEY: string
   APP_ORIGIN: string
+  AI_ENABLED?: string
 }
 
 const requestSchema = z.object({ requestId: z.string().uuid() }).strict()
 const claimsSchema = z.object({ sub: z.string().uuid(), session_id: z.string().uuid() })
 const reservationSchema = z.discriminatedUnion('started', [
-  z.object({ started: z.literal(false) }),
+  z.object({ started: z.literal(false), reason: z.enum(['quota_exhausted', 'circuit_open']) }),
   z.object({ started: z.literal(true), content: z.record(z.string(), z.unknown()) }),
 ])
 
@@ -91,6 +92,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       })
     }
     if (request.method !== 'POST') return response(405, 'Method not allowed', appOrigin)
+    if (env.AI_ENABLED !== 'true') return response(503, 'AI service is disabled', appOrigin)
     if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json')
       return response(415, 'JSON required', appOrigin)
     const authorization = request.headers.get('authorization')
@@ -134,7 +136,11 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       await recordFailure('failed')
       return response(503, 'AI service unavailable', appOrigin)
     }
-    if (!parsed.data.started) return response(429, 'AI quota unavailable', appOrigin)
+    if (!parsed.data.started) {
+      return parsed.data.reason === 'quota_exhausted'
+        ? response(429, 'AI quota unavailable', appOrigin)
+        : response(503, 'AI service temporarily unavailable', appOrigin)
+    }
     const cleanup = await admin.rpc('expire_stale_trusted_cloud_ai')
     if (cleanup.error) {
       await recordFailure('failed')

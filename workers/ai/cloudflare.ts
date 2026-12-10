@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { mediationResultSchema } from '../../src/features/ai/mediationSchema'
+import { trustedCloudAiModel } from '../../src/features/ai/constants'
 import type { AiProvider } from './provider'
 
-export const cloudflareModel = '@cf/openai/gpt-oss-20b'
+export const cloudflareModel = trustedCloudAiModel
 
 export class CloudflareAiError extends Error {
   readonly state: 'failed' | 'timed_out' | 'provider_unavailable' | 'invalid_response'
@@ -20,7 +21,6 @@ export interface WorkersAiBinding {
       messages: { role: 'system' | 'user'; content: string }[]
       stream: false
       max_tokens: number
-      response_format: { type: 'json_schema'; json_schema: object }
     },
   ): Promise<unknown>
 }
@@ -31,7 +31,7 @@ export function createCloudflareProvider(ai: WorkersAiBinding): AiProvider {
     model: cloudflareModel,
     async analyze(canonicalContent) {
       const content = JSON.stringify(canonicalContent)
-      if (!content || new TextEncoder().encode(content).length > 16_384)
+      if (!content || new TextEncoder().encode(content).length > 4_096)
         throw new CloudflareAiError('failed')
 
       let timeout: ReturnType<typeof setTimeout> | undefined
@@ -43,16 +43,12 @@ export function createCloudflareProvider(ai: WorkersAiBinding): AiProvider {
               {
                 role: 'system',
                 content:
-                  'You are a supportive relationship communication assistant, not a judge or therapist. Distinguish reported events from facts. Respect boundaries. Never diagnose, assign blame scores, recommend punishment or deductions, or encourage forced reconciliation. Use only the shared perspectives provided and do not invent facts.',
+                  `You are a supportive relationship communication assistant, not a judge or therapist. Distinguish reported events from facts. Respect boundaries. Never diagnose, assign blame scores, recommend punishment or deductions, or encourage forced reconciliation. Use only the shared perspectives provided and do not invent facts. Return exactly one JSON object matching this JSON Schema, without markdown or extra prose: ${JSON.stringify(z.toJSONSchema(mediationResultSchema))}`,
               },
               { role: 'user', content },
             ],
             stream: false,
-            max_tokens: 2048,
-            response_format: {
-              type: 'json_schema',
-              json_schema: z.toJSONSchema(mediationResultSchema),
-            },
+            max_tokens: 1024,
           }).catch(() => {
             throw new CloudflareAiError('provider_unavailable')
           }),

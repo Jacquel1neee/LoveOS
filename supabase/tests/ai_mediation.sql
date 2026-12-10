@@ -47,6 +47,10 @@ select throws_ok(
  format($$select public.create_ai_mediation_request(%L::uuid,'ollama-local','qwen3:4b',gen_random_uuid())$$,(select id from ai_fixtures where key='session')),
  'P0001','local AI unavailable','local AI creation is denied when disabled'
 );
+select throws_ok(
+ format($$select public.create_ai_mediation_request(%L::uuid,'cloudflare-workers-ai','unsupported-model',gen_random_uuid())$$,(select id from ai_fixtures where key='session')),
+ 'P0001','unsupported Cloudflare AI model','Cloudflare requests are restricted to the approved model'
+);
 reset role;
 update private.ai_development_settings set local_inference_enabled = true where singleton;
 set local role authenticated;
@@ -163,7 +167,7 @@ select throws_ok(
 insert into ai_fixtures(key,id)
 values('cloud_request',public.create_ai_mediation_request(
  (select id from ai_fixtures where key='session'),
- 'cloudflare-workers-ai','@cf/openai/gpt-oss-20b',
+ 'cloudflare-workers-ai','@cf/aisingapore/gemma-sea-lion-v4-27b-it',
  '10000000-0000-0000-0000-0000000000e4'
 ));
 select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_request'));
@@ -181,10 +185,13 @@ select throws_ok(
  '42501',null,'browser cannot invoke trusted AI reservation'
 );
 reset role;
-insert into private.beta_signup_allowlist(email) values ('ai1@example.test');
+insert into private.beta_signup_allowlist(email)
+values ('ai1@example.test'), ('ai2@example.test');
 insert into auth.sessions(id,user_id,created_at,updated_at)
 values ('20000000-0000-0000-0000-0000000000e2',
- '00000000-0000-0000-0000-0000000000e1',clock_timestamp(),clock_timestamp());
+ '00000000-0000-0000-0000-0000000000e1',clock_timestamp(),clock_timestamp()),
+ ('20000000-0000-0000-0000-0000000000e3',
+ '00000000-0000-0000-0000-0000000000e2',clock_timestamp(),clock_timestamp());
 set local role service_role;
 select throws_ok(
  format('select public.begin_trusted_cloud_ai(%L::uuid,%L::uuid,%L::uuid)',
@@ -227,7 +234,7 @@ set local role authenticated;
 insert into ai_fixtures(key,id)
 values('cloud_success',public.create_ai_mediation_request(
  (select id from ai_fixtures where key='session'),
- 'cloudflare-workers-ai','@cf/openai/gpt-oss-20b',
+ 'cloudflare-workers-ai','@cf/aisingapore/gemma-sea-lion-v4-27b-it',
  '10000000-0000-0000-0000-0000000000e5'
 ));
 select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_success'));
@@ -269,6 +276,13 @@ update public.ai_mediation_requests set state='processing', updated_at=now()-int
 where id=(select id from ai_fixtures where key='cloud_success');
 insert into private.cloud_ai_quota_reservations(request_id,day)
 values ('30000000-0000-0000-0000-0000000000e1',(now() at time zone 'UTC')::date-1);
+insert into private.cloud_ai_daily_usage(day,actor_id,couple_id,reservation_count)
+values (
+ (now() at time zone 'UTC')::date-1,
+ '00000000-0000-0000-0000-0000000000e1',
+ (select couple_id from public.ai_mediation_requests where id=(select id from ai_fixtures where key='cloud_success')),
+ 1
+);
 set local role authenticated;
 select throws_ok('select public.expire_stale_trusted_cloud_ai()',
  '42501',null,'client cannot invoke trusted AI cleanup');
@@ -276,6 +290,10 @@ reset role;
 set local role service_role;
 select throws_ok('select * from private.cloud_ai_quota_reservations',
  '42501',null,'service role cannot directly alter quota reservations');
+select throws_ok('select * from private.cloud_ai_daily_usage',
+ '42501',null,'service role cannot read private daily AI quota counters');
+select throws_ok('select * from private.cloud_ai_circuit_breaker',
+ '42501',null,'service role cannot read private AI circuit state');
 select is(public.expire_stale_trusted_cloud_ai(),1,'stale processing request is expired');
 select is(public.expire_stale_trusted_cloud_ai(),0,'trusted AI cleanup is idempotent');
 reset role;
@@ -286,6 +304,9 @@ select is(
 select is((select count(*) from private.cloud_ai_quota_reservations
  where request_id='30000000-0000-0000-0000-0000000000e1'),
  0::bigint,'prior-day quota reservations are purged');
+select is((select count(*) from private.cloud_ai_daily_usage
+ where day < (now() at time zone 'UTC')::date),
+ 0::bigint,'prior-day per-user and per-couple quota counters are purged');
 select is((select count(*) from private.cloud_ai_quota_reservations
  where request_id=(select id from ai_fixtures where key='cloud_success')),
  1::bigint,'current-day quota reservations remain');
@@ -293,9 +314,120 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
 
 insert into ai_fixtures(key,id)
+values
+ ('actor_third',public.create_ai_mediation_request(
+   (select id from ai_fixtures where key='session'),'cloudflare-workers-ai',
+   '@cf/aisingapore/gemma-sea-lion-v4-27b-it','10000000-0000-0000-0000-0000000000f1')),
+ ('actor_fourth',public.create_ai_mediation_request(
+   (select id from ai_fixtures where key='session'),'cloudflare-workers-ai',
+   '@cf/aisingapore/gemma-sea-lion-v4-27b-it','10000000-0000-0000-0000-0000000000f2'));
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='actor_third'));
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='actor_fourth'));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='actor_third'));
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='actor_fourth'));
+insert into ai_fixtures(key,id)
+select 'partner_quota_' || n,
+  public.create_ai_mediation_request(
+    (select id from ai_fixtures where key='session'),'cloudflare-workers-ai',
+    '@cf/aisingapore/gemma-sea-lion-v4-27b-it',gen_random_uuid()
+  )
+from generate_series(1,3) n;
+select public.grant_ai_mediation_consent(id)
+from ai_fixtures where key like 'partner_quota_%';
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+select public.grant_ai_mediation_consent(id)
+from ai_fixtures where key like 'partner_quota_%';
+reset role;
+set local role service_role;
+select is(
+ (public.begin_trusted_cloud_ai(
+   (select id from ai_fixtures where key='actor_third'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'
+ )->>'started')::boolean,
+ true,'the third per-user daily reservation is allowed'
+);
+select is(
+ public.begin_trusted_cloud_ai(
+   (select id from ai_fixtures where key='actor_fourth'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'
+ )->>'reason',
+ 'quota_exhausted','the fourth per-user daily reservation is rejected'
+);
+select is(
+ (public.begin_trusted_cloud_ai(
+   (select id from ai_fixtures where key='partner_quota_1'),
+   '00000000-0000-0000-0000-0000000000e2','20000000-0000-0000-0000-0000000000e3'
+ )->>'started')::boolean,
+ true,'a second partner may reserve against the couple allowance'
+);
+select is(
+ (public.begin_trusted_cloud_ai(
+   (select id from ai_fixtures where key='partner_quota_2'),
+   '00000000-0000-0000-0000-0000000000e2','20000000-0000-0000-0000-0000000000e3'
+ )->>'started')::boolean,
+ true,'a couple may reserve up to five daily requests'
+);
+select is(
+ public.begin_trusted_cloud_ai(
+   (select id from ai_fixtures where key='partner_quota_3'),
+   '00000000-0000-0000-0000-0000000000e2','20000000-0000-0000-0000-0000000000e3'
+ )->>'reason',
+ 'quota_exhausted','the sixth per-couple daily reservation is rejected'
+);
+select lives_ok(
+ format('select public.fail_trusted_cloud_ai(%L::uuid,%L::uuid,%L)',
+   (select id from ai_fixtures where key='actor_third'),
+   '00000000-0000-0000-0000-0000000000e1','provider_unavailable'),
+ 'provider failure is recorded for the requester');
+select lives_ok(
+ format('select public.fail_trusted_cloud_ai(%L::uuid,%L::uuid,%L)',
+   (select id from ai_fixtures where key='partner_quota_1'),
+   '00000000-0000-0000-0000-0000000000e2','provider_unavailable'),
+ 'second provider failure is recorded');
+select lives_ok(
+ format('select public.fail_trusted_cloud_ai(%L::uuid,%L::uuid,%L)',
+   (select id from ai_fixtures where key='partner_quota_2'),
+   '00000000-0000-0000-0000-0000000000e2','provider_unavailable'),
+ 'third provider failure is recorded');
+reset role;
+select is(
+ (select failure_count from private.cloud_ai_circuit_breaker where singleton),
+ 3,'three failures open the circuit breaker');
+select is(
+ (select opened_until > clock_timestamp() from private.cloud_ai_circuit_breaker where singleton),
+ true,'the circuit breaker opens for a bounded recovery period');
+reset role;
+delete from private.cloud_ai_daily_usage;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+insert into ai_fixtures(key,id)
+values('circuit_request',public.create_ai_mediation_request(
+ (select id from ai_fixtures where key='session'),'cloudflare-workers-ai',
+ '@cf/aisingapore/gemma-sea-lion-v4-27b-it','10000000-0000-0000-0000-0000000000f3'
+));
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='circuit_request'));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+select public.grant_ai_mediation_consent((select id from ai_fixtures where key='circuit_request'));
+reset role;
+set local role service_role;
+select is(
+ public.begin_trusted_cloud_ai(
+   (select id from ai_fixtures where key='circuit_request'),
+   '00000000-0000-0000-0000-0000000000e1','20000000-0000-0000-0000-0000000000e2'
+ )->>'reason',
+ 'circuit_open','an open circuit prevents additional provider calls');
+reset role;
+update private.cloud_ai_circuit_breaker
+set failure_count=0, window_started_at=null, opened_until=null
+where singleton;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+
+insert into ai_fixtures(key,id)
 values('cloud_quota',public.create_ai_mediation_request(
  (select id from ai_fixtures where key='session'),
- 'cloudflare-workers-ai','@cf/openai/gpt-oss-20b',
+ 'cloudflare-workers-ai','@cf/aisingapore/gemma-sea-lion-v4-27b-it',
  '10000000-0000-0000-0000-0000000000e6'
 ));
 select public.grant_ai_mediation_consent((select id from ai_fixtures where key='cloud_quota'));
