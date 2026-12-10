@@ -365,6 +365,22 @@ test('four independent users bind two couples and unbinding revokes access', asy
     const receivedGift = pages[0].locator('.gift-card').filter({ hasText: '奶茶基金' })
     await receivedGift.getByRole('button', { name: '确认收到' }).click()
     await expect(receivedGift.getByText('已确认收到', { exact: true })).toBeVisible()
+    await pages[1].goto('/rules')
+    await expect(pages[1].getByRole('heading', { name: 'Love 规则' })).toBeVisible()
+    await pages[1].getByRole('button', { name: '创建协议' }).click()
+    await pages[1].getByLabel('协议标题').fill('我们的关系规则')
+    await pages[1].getByLabel('协议说明').fill('这是双方自愿的游戏规则，不是强制法律合同。')
+    await pages[1].locator('.rules-template-card').first().locator('input').check()
+    await pages[1].getByRole('button', { name: '保存草稿' }).click()
+    await expect(pages[1].getByText('草稿', { exact: true }).first()).toBeVisible()
+    await pages[1].getByRole('button', { name: '提交审批' }).click()
+    await expect(pages[1].getByText('待审批', { exact: true })).toBeVisible()
+    await pages[0].goto('/rules')
+    const agreementCard = pages[0].locator('.rules-agreement-card').filter({ hasText: '我们的关系规则' })
+    await expect(agreementCard).toBeVisible()
+    await agreementCard.getByRole('button', { name: '批准' }).click()
+    await expect(agreementCard.getByText('已生效', { exact: true })).toBeVisible()
+    await expect(agreementCard.locator('.rules-active-list li')).not.toHaveCount(0)
 
     const clients = users.map(() =>
       createClient(localUrl, localKeys.anon, {

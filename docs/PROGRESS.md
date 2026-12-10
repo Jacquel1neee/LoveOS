@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), Phase 3C-1, Phase 3C-2, Phase 3C-3 (Love Inventory), and Phase 3D (external MYR gift requests) are implemented and locally validated. LoveOS does not transfer money or collect payment credentials. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
+Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), Phase 3C-1, Phase 3C-2, Phase 3C-3 (Love Inventory), Phase 3D (external MYR gift requests), and Phase 4A (mutually approved Love Rules) are implemented and locally validated. LoveOS does not transfer money or collect payment credentials. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
 
 ### Completed
 
@@ -33,12 +33,13 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 - Added Phase 3C-2 reward redemption, immutable snapshots, atomic available/reserved point accounting, finite-stock reservation/release, accept/reject/cancel/fulfillment/settlement/refund/expiration states, and real two-context browser coverage.
 - Added Phase 3C-3 Love Inventory, settlement-triggered voucher issuance, available/used/expired/revoked states, usage history, the supported mission-extension effect, and the `/inventory` four-language UI. Mission retry is explicitly unavailable and unsupported effects are not advertised.
 - Added Phase 3D external gift requests, integer MYR cents, accept/reject/cancel/paid/acknowledge/expire/dispute states, no real transfer or credential collection, RLS/direct-write protection, and the `/gifts` four-language UI.
+- Added Phase 4A Love Rules with 60 templates, versioned agreement drafts, immutable rule copies, mutual approval records, amendment, suspension, lazy expiration, direct-write denial, and the `/rules` four-language UI.
 
 ### Phase 2 local acceptance matrix
 
 | Acceptance criterion | Implementation evidence | Test evidence | Status | Remaining blocker |
 |---|---|---|---|---|
-| Local Supabase configuration and migrations | Versioned local migrations; local Auth/PostgREST configuration | 339 pgTAP assertions; Auth/PostgREST integration | PASS locally | Hosted project/configuration is a release gate |
+| Local Supabase configuration and migrations | Versioned local migrations; local Auth/PostgREST configuration | 362 pgTAP assertions; Auth/PostgREST integration | PASS locally | Hosted project/configuration is a release gate |
 | Authentication, verification, recovery, and profile management | Local email auth and password recovery; owner-only display-name profile | Auth browser journey; verified-account and profile database tests | PASS for local scope | OAuth providers and expanded avatar/profile onboarding remain future/release work |
 | Invitation, mutual binding, and independent unbinding | Server-side invitation and membership RPCs; former members lose active membership | Four-user/two-couple Playwright journey; DB tests | PASS locally | Account deletion, retention policy, and realtime cache revocation remain release gates |
 | Shared settings and private member preferences | Couple fields are shared; nickname/title are member-scoped | pgTAP privacy/isolation assertions; browser read-back and partner check | PASS locally | Hosted RLS/grants need a separate review |
@@ -65,17 +66,18 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- `npm test` — passed, 23 tests.
+- `npm test` — passed, 25 tests.
 - `npm run test:security` — passed, 7 checks.
-- `npm run test:db` — passed, 339 pgTAP assertions across ten files, including external gift coverage.
+- `npm run test:db` — passed, 362 pgTAP assertions across eleven files, including external gift and Love Rules coverage.
 - `npm run test:integration` — passed once in the normal suite and passed 20/20 fresh-fixture stress iterations after the lock-order migration.
 - `npm run build` — passed; PWA service worker and install manifest generated. The main JavaScript bundle is 589.07 kB; Vite reports a non-fatal over-500-kB chunk warning.
 - `npm run test:e2e` — passed, including the four-user/two-couple journey for mission, wallet, and reward-market flows.
-- Standalone TypeScript runtime validation — passed, 10/10 assertions: home route, lint, typecheck, 19 unit tests, security tests, database tests, integration tests, browser acceptance, production build, and production dependency audit.
+- Standalone TypeScript runtime validation — pending Phase 4A rerun; previously passed 10/10 before Phase 4A.
+- Standalone TypeScript runtime validation — passed 10/10 after Phase 4A: lint, typecheck, 25 unit tests, security tests, 362 database assertions, integration, browser, build, and production dependency audit.
 - `npm audit --omit=dev` — passed, 0 production vulnerabilities.
 - Full `npm audit` — 4 moderate development/build-chain advisories; do not force the incompatible downgrade suggested by npm.
 - `git diff --check` — passed.
 
 ### Next
 
-Phase 3D external gift requests are complete locally after 3C-1, 3C-2, 3C-3, and the deadlock checkpoints. Proceed toward Phase 4 couple agreements and approved virtual rules only after the acceptance gates remain green. Continue recording hosted, production, privacy, and store-review gates; do not deploy, add paid services, or add native packaging without authorization.
+Phase 4A Love Rules is complete locally. A scoped security review identified and corrected premature agreement supersession by amendments. Begin Phase 4B violation reports, appeals, and atomic Love Coin deductions next. Continue recording hosted, production, privacy, and store-review gates; do not deploy, add paid services, or add native packaging without authorization.

@@ -79,6 +79,14 @@ select is(
   (select state from public.love_gift_requests where id = (select id from gift_fixtures where key = 'gift')),
   'sender_marked_paid', 'paid state is recorded without transfer'
 );
+select lives_ok(
+  $$select public.set_love_gift_monthly_budget(5000)$$,
+  'payer sets monthly gift budget'
+);
+select is(
+  (select monthly_limit_cents from public.get_love_gift_budget_summary()),
+  5000, 'monthly gift budget summary exposes the set limit'
+);
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000082', true);
 select lives_ok(
   format('select public.acknowledge_love_gift(%L::uuid)',

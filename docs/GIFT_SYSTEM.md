@@ -36,3 +36,7 @@ Declining a gift request has no relationship penalty or Love Coin effect. A gift
 ## Validation
 
 The database suite covers create/replay, cross-couple and direct-write denial, accept/reject/cancel, payer-paid marking, recipient acknowledgment, lazy expiration, dispute state, unbinding, and former-member access. The browser flow creates, accepts, marks paid, and acknowledges an RM10 request.
+
+## Monthly budget
+
+Each member can set a private couple-scoped MYR monthly budget. The summary reports current-month marked-paid or acknowledged cents, remaining cents, and an at-limit warning. It does not verify or execute real-world payment.

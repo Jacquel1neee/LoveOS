@@ -40,6 +40,10 @@ The inventory database suite verifies settlement-triggered issuance, supported i
 
 The external-gift database suite verifies MYR integer cents, idempotent replay, payer/recipient/couple authorization, requested/accepted/paid/acknowledged/rejected/cancelled/expired/disputed transitions, direct-write denial, cross-couple isolation, and former-member access. Browser acceptance creates, accepts, marks paid, and acknowledges an RM10 request. No real transfer, credential, or proof upload flow exists.
 
+## Phase 4A Love Rules
+
+The agreement database suite verifies 60 starter templates, draft creation, rule copy, submission, creator self-approval denial, partner approval, active rules, suspension, amendment versioning, source-agreement preservation until mutual approval, rejection, cross-couple denial, direct-write denial, and former-member access.
+
 Production gates still include hosted configuration and privileges, provider OAuth/email, full account deletion/retention, distributed abuse protection, exhaustive concurrency, realtime revocation, and physical-device review.
 
 ## Later phases

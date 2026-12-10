@@ -1,6 +1,6 @@
 # Known limitations
 
-- Local-development-only registration, email verification, login, password reset, display-name editing, invitation, binding/unbinding, shared settings, mutually approved relationship modes, member-scoped pause/resume, activity history, missions, wallets, reward redemption, Love Inventory, and external gift requests are implemented. This is not a production-ready private-content flow; no hosted backend is connected.
+- Local-development-only registration, email verification, login, password reset, display-name editing, invitation, binding/unbinding, shared settings, mutually approved relationship modes, member-scoped pause/resume, activity history, missions, wallets, reward redemption, Love Inventory, external gift requests, and Phase 4A Love Rules are implemented. This is not a production-ready private-content flow; no hosted backend is connected.
 - Invitation state is polled every five seconds, not realtime. A partner's previously displayed data can remain on screen until the next successful refresh; already downloaded content cannot be remotely erased. This local view must not be used for sensitive shared content.
 - Invitation links use a URL fragment; a signed-out recipient must sign in and reopen the link. Links to the loopback development server do not work on other devices. Codes are shown only immediately after creation and cannot be recovered after reload.
 - The production build currently emits a non-fatal Vite warning for a JavaScript chunk over 500 kB. Code-splitting has not been evaluated.

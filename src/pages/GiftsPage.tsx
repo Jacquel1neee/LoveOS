@@ -11,8 +11,11 @@ import {
   cancelLoveGift,
   createLoveGiftRequest,
   expireLoveGifts,
+  getLoveGiftBudgetSummary,
   markLoveGiftPaid,
   rejectLoveGift,
+  setLoveGiftMonthlyBudget,
+  type GiftBudgetSummary,
   type LoveGiftRequest,
 } from '../features/gifts/giftService'
 import { useGifts } from '../features/gifts/useGifts'
@@ -57,6 +60,13 @@ function GiftsWorkspace({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [budget, setBudget] = useState<GiftBudgetSummary | null>(null)
+
+  useEffect(() => {
+    void getLoveGiftBudgetSummary(client)
+      .then(setBudget)
+      .catch(() => setBudget(null))
+  }, [client])
 
   useEffect(() => {
     if (!couple?.id) return
@@ -161,6 +171,39 @@ function GiftsWorkspace({
         </button>
       </header>
       <p className="gift-disclaimer">{t('gifts.disclaimer')}</p>
+      {budget && (
+        <section className="gift-budget settings-card">
+          <div>
+            <span>{t('gifts.monthlyBudget')}</span>
+            <strong>RM {(budget.monthly_limit_cents / 100).toFixed(2)}</strong>
+          </div>
+          <div>
+            <span>{t('gifts.monthSpent')}</span>
+            <strong>RM {(Number(budget.month_spent_cents) / 100).toFixed(2)}</strong>
+          </div>
+          {budget.warning && <p role="status">{t('gifts.budgetWarning')}</p>}
+          <label>
+            {t('gifts.setBudget')}
+            <input
+              type="number"
+              min="0"
+              max="50000"
+              step="1"
+              defaultValue={(budget.monthly_limit_cents / 100).toFixed(0)}
+              onBlur={(event) => {
+                const ringgit = Number(event.target.value)
+                if (!Number.isFinite(ringgit) || ringgit < 0) return
+                void runAction(
+                  () => setLoveGiftMonthlyBudget(client, Math.round(ringgit * 100)),
+                  t('gifts.budgetSaved'),
+                ).finally(() => {
+                  void getLoveGiftBudgetSummary(client).then(setBudget)
+                })
+              }}
+            />
+          </label>
+        </section>
+      )}
       {error && <p className="auth-error" role="alert">{error}</p>}
       {success && <p className="wallet-success" role="status">{success}</p>}
       {creating && (

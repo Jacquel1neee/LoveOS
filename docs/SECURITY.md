@@ -39,6 +39,8 @@ Phase 3C-3 Love Inventory is couple-scoped and owner-scoped. Settlement issuance
 
 Phase 3D external gift requests are couple-scoped and role-scoped. Payer, recipient, and requester identities are validated against the active couple. Direct writes and transfer operations are absent; marking paid and acknowledging are status-only RPCs. Rejection and cancellation are voluntary and add no Love Coin or relationship penalty. A scoped security review found no confirmed vulnerabilities.
 
+Phase 4A Love Rules use couple-scoped RLS and verified RPCs. The creator submits and records the creator approval, while the partner must independently decide. Amendment drafts leave the active source agreement active until mutual approval. The scoped review identified and corrected premature supersession. Cross-couple and former-member access are denied.
+
 See `THREAT_MODEL.md` and the security test requirements in `PRODUCT_SPEC.md`.
 
 Future iOS/Android builds must use platform-appropriate secure session storage and validated OAuth callbacks; do not place a service-role key in any client. Feature availability is not authorization: enforce age, consent, region, membership, and compliance restrictions on the server, even when a UI is hidden. Recheck current store policies before distribution and do not conceal prohibited functionality.

@@ -43,6 +43,11 @@ const GiftsPage = lazy(() =>
     default: module.GiftsPage,
   })),
 )
+const RulesPage = lazy(() =>
+  import('./pages/RulesPage').then((module) => ({
+    default: module.RulesPage,
+  })),
+)
 
 function App() {
   return (
@@ -74,6 +79,10 @@ function App() {
             <Route
               path="gifts"
               element={<RouteContent><GiftsPage /></RouteContent>}
+            />
+            <Route
+              path="rules"
+              element={<RouteContent><RulesPage /></RouteContent>}
             />
             <Route path="connect" element={<ConnectPage />} />
             <Route path="repair" element={<RepairPage />} />

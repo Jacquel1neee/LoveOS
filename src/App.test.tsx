@@ -100,6 +100,18 @@ describe('LoveOS application shell', () => {
     )
   })
 
+  it('shows the love rules route with an explicit backend-unavailable state', async () => {
+    window.history.replaceState({}, '', '/rules')
+    renderApp()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Love 规则' }),
+    ).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '本地认证服务尚未配置或不可用。',
+    )
+  })
+
   it('applies the selected appearance', () => {
     renderApp()
     fireEvent.click(screen.getAllByRole('link', { name: '我的' })[0])

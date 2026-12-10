@@ -8,7 +8,7 @@ The authoritative feature requirements are in [`PRODUCT_SPEC.md`](PRODUCT_SPEC.m
 | 1 | Responsive design system, navigation, localization, PWA shell, tests | Complete |
 | 2 | Authentication, profiles, invitations, couple binding, isolation | Complete (local acceptance) |
 | 3 | Missions, ratings, wallet, rewards, vouchers, external gifts | In progress (3A, 3B, 3C-1, 3C-2, 3C-3, and 3D complete for local acceptance) |
-| 4 | Agreements, deductions, appeals, voluntary challenges | Not started |
+| 4 | Agreements, deductions, appeals, voluntary challenges | In progress (4A complete for local acceptance; 4B/4C/4D queued) |
 | 5 | Repair workflows, consent-aware real AI mediation, check-ins | Not started |
 | 6 | Realtime interactions, chat, moods, questions, notifications | Not started |
 | 7 | Private adult architecture; release gated by legal and provider review | Not started |

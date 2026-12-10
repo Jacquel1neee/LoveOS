@@ -102,3 +102,36 @@ export async function expireLoveGifts(client: SupabaseClient) {
   if (error) throw error
   return z.number().int().nonnegative().parse(data)
 }
+
+const giftBudgetSchema = z.object({
+  monthly_limit_cents: z.number().int(),
+  month_spent_cents: z.number(),
+  remaining_cents: z.number(),
+  warning: z.boolean(),
+})
+
+export type GiftBudgetSummary = z.infer<typeof giftBudgetSchema>
+
+export async function setLoveGiftMonthlyBudget(
+  client: SupabaseClient,
+  monthlyLimitCents: number,
+) {
+  const { error } = await client.rpc('set_love_gift_monthly_budget', {
+    p_limit_cents: monthlyLimitCents,
+  })
+  if (error) throw error
+}
+
+export async function getLoveGiftBudgetSummary(client: SupabaseClient) {
+  const { data, error } = await client.rpc('get_love_gift_budget_summary')
+  if (error) throw error
+  if (!Array.isArray(data) || data.length === 0) {
+    return {
+      monthly_limit_cents: 0,
+      month_spent_cents: 0,
+      remaining_cents: 0,
+      warning: false,
+    }
+  }
+  return giftBudgetSchema.parse(data[0])
+}
