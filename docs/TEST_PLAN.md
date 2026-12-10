@@ -44,6 +44,14 @@ The external-gift database suite verifies MYR integer cents, idempotent replay, 
 
 The agreement database suite verifies 60 starter templates, draft creation, rule copy, submission, creator self-approval denial, partner approval, active rules, suspension, amendment versioning, source-agreement preservation until mutual approval, rejection, cross-couple denial, direct-write denial, and former-member access.
 
+## Phase 4B Love Deductions
+
+The deduction suite verifies mutual confirmation, matching final amounts, expiry, explanation/appeal/cancel/reject states, exact-once settlement and reversal, available/reserved balance separation, limits, direct-write denial, cross-couple and former-member access.
+
+## Phase 4C Love Challenges
+
+The challenge suite verifies 80 templates, create/accept/decline/submit/complete/withdraw states, direct-write denial, cross-couple and former-member access, wheel entry creation and idempotent spin selection.
+
 Production gates still include hosted configuration and privileges, provider OAuth/email, full account deletion/retention, distributed abuse protection, exhaustive concurrency, realtime revocation, and physical-device review.
 
 ## Later phases

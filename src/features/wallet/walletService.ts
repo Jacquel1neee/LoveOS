@@ -34,6 +34,8 @@ const transactionSchema = z.object({
     'reward_reservation',
     'reward_settlement',
     'reward_refund',
+    'rule_deduction',
+    'deduction_reversal',
   ]),
   amount: z.number().int(),
   related_record_id: z.string().uuid().nullable(),

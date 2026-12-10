@@ -112,6 +112,30 @@ describe('LoveOS application shell', () => {
     )
   })
 
+  it('shows the love deductions route with an explicit backend-unavailable state', async () => {
+    window.history.replaceState({}, '', '/deductions')
+    renderApp()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Love 扣分' }),
+    ).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '本地认证服务尚未配置或不可用。',
+    )
+  })
+
+  it('shows the love challenges route with an explicit backend-unavailable state', async () => {
+    window.history.replaceState({}, '', '/challenges')
+    renderApp()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Love 挑战' }),
+    ).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '本地认证服务尚未配置或不可用。',
+    )
+  })
+
   it('applies the selected appearance', () => {
     renderApp()
     fireEvent.click(screen.getAllByRole('link', { name: '我的' })[0])

@@ -9,6 +9,8 @@ import { rewardResources } from './rewards'
 import { walletResources } from './wallet'
 import { inventoryResources } from './inventory'
 import { giftResources } from './gifts'
+import { deductionResources } from './deductions'
+import { challengeResources } from './challenges'
 import { ruleResources } from './rules'
 
 const resources = {
@@ -397,6 +399,8 @@ for (const language of Object.keys(
     wallet: walletResources[language],
     inventory: inventoryResources[language],
     gifts: giftResources[language],
+    deductions: deductionResources[language],
+    challenges: challengeResources[language],
     rules: ruleResources[language],
   })
 }

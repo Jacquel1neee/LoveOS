@@ -266,7 +266,14 @@ function RulesWorkspace({
             {(['dailyLimit','weeklyLimit','monthlyLimit','maximumEvent'] as const).map((field) => (
               <label key={field}>
                 {t(`rules.${field}`)}
-                <input name={field} type="number" min="0" max="100000" step="1" defaultValue="0" />
+                <input
+                  name={field}
+                  type="number"
+                  min="0"
+                  max={field === 'maximumEvent' ? '10000' : '100000'}
+                  step="1"
+                  defaultValue={field === 'maximumEvent' ? '10000' : '0'}
+                />
               </label>
             ))}
           </div>

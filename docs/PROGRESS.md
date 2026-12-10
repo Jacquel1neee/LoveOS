@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), Phase 3C-1, Phase 3C-2, Phase 3C-3 (Love Inventory), Phase 3D (external MYR gift requests), and Phase 4A (mutually approved Love Rules) are implemented and locally validated. LoveOS does not transfer money or collect payment credentials. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
+Phase 1, Phase 2, Phase 3A, Phase 3B, Phase 3C-1, Phase 3C-2, Phase 3C-3, Phase 3D, Phase 4A Love Rules, Phase 4B deductions, and Phase 4C voluntary challenges are implemented and locally validated. LoveOS does not transfer money or collect payment credentials. The PWA remains the only implemented target. Work stays on the existing React, TypeScript, Vite, and local Supabase stack under the RM0 policy; no native packaging, paid service, hosted backend, or deployment is enabled.
 
 ### Completed
 
@@ -34,6 +34,8 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 - Added Phase 3C-3 Love Inventory, settlement-triggered voucher issuance, available/used/expired/revoked states, usage history, the supported mission-extension effect, and the `/inventory` four-language UI. Mission retry is explicitly unavailable and unsupported effects are not advertised.
 - Added Phase 3D external gift requests, integer MYR cents, accept/reject/cancel/paid/acknowledge/expire/dispute states, no real transfer or credential collection, RLS/direct-write protection, and the `/gifts` four-language UI.
 - Added Phase 4A Love Rules with 60 templates, versioned agreement drafts, immutable rule copies, mutual approval records, amendment, suspension, lazy expiration, direct-write denial, and the `/rules` four-language UI.
+- Added Phase 4B violations and deductions with explanations, appeals, cancellation/rejection, equal mutual confirmations, exact-once settlement/reversal, limits, and the `/deductions` four-language UI.
+- Added Phase 4C 80 safe challenge templates, voluntary challenge lifecycle, submission/review/withdrawal, weighted/idempotent wheel selection, and the `/challenges` four-language UI.
 
 ### Phase 2 local acceptance matrix
 
@@ -66,18 +68,17 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- `npm test` — passed, 25 tests.
-- `npm run test:security` — passed, 7 checks.
-- `npm run test:db` — passed, 362 pgTAP assertions across eleven files, including external gift and Love Rules coverage.
-- `npm run test:integration` — passed once in the normal suite and passed 20/20 fresh-fixture stress iterations after the lock-order migration.
-- `npm run build` — passed; PWA service worker and install manifest generated. The main JavaScript bundle is 589.07 kB; Vite reports a non-fatal over-500-kB chunk warning.
-- `npm run test:e2e` — passed, including the four-user/two-couple journey for mission, wallet, and reward-market flows.
-- Standalone TypeScript runtime validation — pending Phase 4A rerun; previously passed 10/10 before Phase 4A.
-- Standalone TypeScript runtime validation — passed 10/10 after Phase 4A: lint, typecheck, 25 unit tests, security tests, 362 database assertions, integration, browser, build, and production dependency audit.
+- Latest standalone TypeScript runtime validation (`mode: standalone`, `retryCount: 0`) — passed 10/10 assertions: home route, lint, typecheck, unit tests, security tests, database tests, integration tests, browser acceptance, production build, and production dependency audit. Result: `.tsupgrader/runtime-validation/standalone-result.json`.
+- `npm test` — passed, 29 tests across 11 files.
+- `npm run test:security` — passed, 7 tests.
+- `npm run test:db` — passed, 387 pgTAP assertions across 13 files.
+- `npm run test:integration` — passed, 1 test.
+- `npm run test:e2e` — passed, 5 browser tests across the app and authentication/couple suites.
+- `npm run lint`, `npm run typecheck`, `npm run build`, and `npm audit --omit=dev` — all passed in the standalone plan.
 - `npm audit --omit=dev` — passed, 0 production vulnerabilities.
 - Full `npm audit` — 4 moderate development/build-chain advisories; do not force the incompatible downgrade suggested by npm.
 - `git diff --check` — passed.
 
 ### Next
 
-Phase 4A Love Rules is complete locally. A scoped security review identified and corrected premature agreement supersession by amendments. Begin Phase 4B violation reports, appeals, and atomic Love Coin deductions next. Continue recording hosted, production, privacy, and store-review gates; do not deploy, add paid services, or add native packaging without authorization.
+Phase 4A–4C and integrated 4D acceptance are complete locally. Begin Phase 5A relationship repair next. Continue recording hosted, production, privacy, and store-review gates; do not deploy, add paid services, or add native packaging without authorization.

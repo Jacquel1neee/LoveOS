@@ -45,3 +45,5 @@ Suspended agreements block rule activity locally. Pause and unbinding remove or 
 ## Validation
 
 The local database suite verifies 60 templates, draft/create, submit, mutual approval, creator self-approval denial, active rules, suspension, amendment versioning, rejection, cross-couple denial, direct-write denial, and former-member denial.
+
+The latest standalone runtime validation passed all 10 plan assertions; its database suite passed 387 pgTAP assertions across 13 files.

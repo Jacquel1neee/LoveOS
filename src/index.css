@@ -3020,3 +3020,221 @@ h1 {
     grid-column: auto;
   }
 }
+
+.deductions-page {
+  max-width: 980px;
+}
+
+.deductions-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.deductions-heading h1 {
+  margin: 0;
+}
+
+.deductions-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.deductions-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.deductions-form input,
+.deductions-form select,
+.deductions-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.deductions-form button {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.deduction-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.deduction-card {
+  display: grid;
+  gap: 12px;
+}
+
+.deduction-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.deduction-card h2 {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.deduction-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.deduction-card .deduction-pending-note {
+  color: var(--color-rose-dark);
+  font-weight: 650;
+}
+
+.deduction-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deduction-text-form {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
+.deduction-text-form textarea {
+  min-height: 90px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  font: inherit;
+}
+
+@media (max-width: 560px) {
+  .deductions-heading {
+    flex-direction: column;
+  }
+
+  .deductions-form,
+  .deduction-list {
+    grid-template-columns: 1fr;
+  }
+
+  .deductions-form button {
+    grid-column: auto;
+  }
+}
+
+.challenges-page {
+  max-width: 980px;
+}
+
+.challenges-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.challenges-heading h1 {
+  margin: 0;
+}
+
+.challenges-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.challenges-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.challenges-form input,
+.challenges-form select,
+.challenges-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.challenges-form textarea {
+  resize: vertical;
+}
+
+.challenges-form button {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+.challenge-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.challenge-card {
+  display: grid;
+  gap: 12px;
+}
+
+.challenge-card h2 {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+.challenge-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.challenge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .challenges-heading {
+    flex-direction: column;
+}
+
+  .challenges-form,
+  .challenge-list {
+    grid-template-columns: 1fr;
+  }
+
+  .challenges-form button {
+    grid-column: auto;
+  }
+}

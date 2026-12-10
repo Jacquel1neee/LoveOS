@@ -48,6 +48,14 @@ const RulesPage = lazy(() =>
     default: module.RulesPage,
   })),
 )
+const DeductionsPage = lazy(() =>
+  import('./pages/DeductionsPage').then((module) => ({
+    default: module.DeductionsPage,
+  })),
+)
+const ChallengesPage = lazy(() =>
+  import('./pages/ChallengesPage').then((module)=>({default:module.ChallengesPage})),
+)
 
 function App() {
   return (
@@ -83,6 +91,14 @@ function App() {
             <Route
               path="rules"
               element={<RouteContent><RulesPage /></RouteContent>}
+            />
+            <Route
+              path="deductions"
+              element={<RouteContent><DeductionsPage /></RouteContent>}
+            />
+            <Route
+              path="challenges"
+              element={<RouteContent><ChallengesPage /></RouteContent>}
             />
             <Route path="connect" element={<ConnectPage />} />
             <Route path="repair" element={<RepairPage />} />
