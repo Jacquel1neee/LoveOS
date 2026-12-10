@@ -17,6 +17,7 @@ Phases 0–5 include locally accepted slices as described in the roadmap. Privat
 - Inspected local authenticated security-definer functions and RLS policies for indirect verified-account guards. The 18 functions without a direct guard call use private helpers that invoke it; seven indirect read policies rely on parent-table RLS. This is a local catalog inspection, not proof of exhaustive revocation or hosted security.
 - Local real-Auth integration tests now verify that allowlist removal and global session revocation both hide an existing profile and deny the guarded expiration, gift-budget, challenge-wheel, and AI-request RPCs using an unexpired JWT. The two integration tests, lint, and typecheck passed; other API services and hosted behavior remain unverified.
 - Local client RPCs now reject Cloudflare-labeled quota reservations and result publication; the existing local quota reservation also uses a database advisory lock. Local clients can still fabricate `ollama-local` results, and hosted AI remains disabled. Database tests passed 514 assertions across 21 files; no concurrent quota stress test has been run.
+- Added a bounded, Zod-validating Workers AI adapter for the documented free-plan candidate model, with synthetic mock tests for results, invalid input, errors, and timeouts. The Worker endpoint remains disabled; authentication, server-side reservation/publication, withdrawal races, and real hosted inference are not implemented or verified. Timeout does not cancel an already-started provider request.
 - The local database was migrated without resetting its existing volume. No hosted resources were configured or deployed.
 - **Next unfinished task:** complete the RPC/RLS authorization audit, retention and Storage cleanup design and implementation, Google reauthentication, concurrency and hosted verification. Then implement the trusted production AI backend; client-published local AI results are not a production trust boundary. Follow with deployment preparation and two-iPhone acceptance only after the remaining security and external-configuration gates.
 
@@ -83,7 +84,7 @@ Phases 0–5 include locally accepted slices as described in the roadmap. Privat
 
 ### Validation
 
-After the latest local AI-publication guard, standalone runtime validation (`mode: standalone`, `retryCount: 0`) passed all 10 assertions, including lint, typecheck, unit, security, database, integration, browser, build, and production audit checks. The local database suite passed 514 assertions across 21 files; two integration tests and five browser tests passed.
+After the Workers AI adapter changes, standalone runtime validation (`mode: standalone`, `retryCount: 0`) passed all 10 assertions, including lint, typecheck, 36 unit tests, security, database, integration, browser, build, and production audit checks. The local database suite passed 514 assertions across 21 files; two integration tests and five browser tests passed.
 
 Earlier checkpoint `62778cc` validation:
 
@@ -102,4 +103,4 @@ Earlier checkpoint `62778cc` validation:
 
 ### Next
 
-Continue Private Beta Task 1 as listed above. Cloudflare remains unconfigured and hosted AI verification remains pending; no deployment is authorized.
+Complete Task 1's Google reauthentication, retention scheduling and Storage/provider cleanup, and exhaustive authorization/concurrency verification. Next, implement the trusted Cloudflare Worker endpoint with verified Auth, active-couple and exact-content consent checks, server-only quota reservation and publication, and withdrawal-race tests. The adapter alone is not a backend. Then prepare production configuration and release documentation. Cloudflare and hosted AI remain unconfigured; no deployment is authorized.

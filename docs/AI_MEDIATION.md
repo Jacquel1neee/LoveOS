@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 5C local infrastructure is implemented. A local Ollama provider can perform real inference in development. Cloudflare Workers AI is an unconfigured adapter boundary and is not deployed.
+Phase 5C local infrastructure is implemented. A local Ollama provider can perform real inference in development. The Cloudflare Workers AI binding adapter has mock tests, but its Worker entry point remains disabled and it is not deployed.
 
 ## Genuine local evidence
 

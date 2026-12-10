@@ -12,7 +12,7 @@ No Ollama model or provider data is persisted by the browser service worker.
 
 ## Cloudflare Workers AI
 
-`workers/ai/` contains a disabled Cloudflare adapter. It is not deployed and performs no inference.
+`workers/ai/` contains a Cloudflare binding adapter with bounded input/output and Zod validation, tested against a mocked binding. The Worker entry point remains disabled, so the adapter is not reachable from the application and no hosted inference has been performed. Its timeout stops waiting but cannot recall a provider request already sent.
 
 Official Cloudflare setup will require:
 
@@ -35,5 +35,5 @@ Cloudflare's [pricing documentation](https://developers.cloudflare.com/workers-a
 | Target | Status |
 |---|---|
 | Local Ollama | Genuine inference verified |
-| Cloudflare Worker | Adapter present, no account or deployment |
+| Cloudflare Worker | Adapter tested with a mock; entry point disabled, no account or deployment |
 | Hosted production AI | Not configured |
