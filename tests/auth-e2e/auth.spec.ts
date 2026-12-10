@@ -170,3 +170,71 @@ test('registers, verifies, signs in, resets password and logs out through the UI
   if (errors.length)
     throw new AggregateError(errors, 'Local browser test failed')
 })
+
+test('deletes an account after email-code reauthentication', async ({ page }) => {
+  const email = `loveos-delete-ui-${randomUUID()}@example.test`
+  const admin = localAdmin()
+  let userId: string | undefined
+  const errors: unknown[] = []
+  try {
+    const allowlist = await admin.rpc('manage_beta_signup_allowlist', {
+      candidate_email: email,
+      allow_signup: true,
+    })
+    if (allowlist.error) throw allowlist.error
+    const created = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    })
+    if (created.error || !created.data.user)
+      throw created.error ?? new Error('Local test account was not created')
+    userId = created.data.user.id
+
+    await page.goto('/account')
+    await page.getByLabel('电子邮箱').fill(email)
+    await page.getByLabel('密码', { exact: true }).fill(password)
+    await page.getByRole('button', { name: '继续' }).click()
+    await expect(page).toHaveURL(/\/account$/)
+    await page.getByRole('button', { name: '删除账户', exact: true }).click()
+    await page.getByLabel('验证方式').selectOption('email')
+    await page.getByRole('button', { name: '发送验证码' }).click()
+    const codeInput = page.getByLabel('请输入发送到你邮箱的六位验证码。删除请求在五分钟后失效。')
+    await expect(codeInput).toBeVisible()
+
+    // Generate a test code independently of the shared local email template.
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+    const generated = await admin.auth.admin.generateLink({ type: 'magiclink', email })
+    if (generated.error) throw generated.error
+    const code = generated.data.properties.email_otp
+    await codeInput.fill(code === '000000' ? '111111' : '000000')
+    await page.getByLabel('我了解这会删除双方的共同数据。').check()
+    await page.getByRole('button', { name: '永久删除账户' }).click()
+    await expect(page.getByRole('alert')).toContainText('删除未完成')
+    await expect.poll(() => findTestUser(admin, email)).toBe(userId)
+    await codeInput.fill(code)
+    await page.getByRole('button', { name: '永久删除账户' }).click()
+    await expect(page).toHaveURL(/\/account\/sign-in$/)
+    await expect(page.getByRole('status')).toContainText('账户已删除。')
+    await expect.poll(() => findTestUser(admin, email)).toBeUndefined()
+    await page.goto('/account')
+    await expect(page).toHaveURL(/\/account\/sign-in$/)
+    userId = undefined
+  } catch (error) {
+    errors.push(error)
+  } finally {
+    try {
+      if (!userId) userId = await findTestUser(admin, email)
+      if (userId) await deleteTestUser(admin, userId)
+    } catch (error) {
+      errors.push(error)
+    }
+    const { error } = await admin.rpc('manage_beta_signup_allowlist', {
+      candidate_email: email,
+      allow_signup: false,
+    })
+    if (error) errors.push(error)
+  }
+  if (errors.length)
+    throw new AggregateError(errors, 'Local browser test failed')
+})
