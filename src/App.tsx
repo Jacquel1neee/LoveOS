@@ -2,16 +2,27 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AppLayout } from './layouts/AppLayout'
-import { ConnectPage } from './pages/ConnectPage'
 import { HomePage } from './pages/HomePage'
 import { ProfilePage } from './pages/ProfilePage'
-import { RepairCenterPage } from './pages/RepairCenterPage'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { AccountPage, AuthPage } from './pages/AuthPage'
-import { CouplePage } from './pages/CouplePage'
-import { CoupleSettingsPage } from './pages/CoupleSettingsPage'
-import { CoupleModesPage } from './pages/CoupleModesPage'
+
+const ConnectPage = lazy(() =>
+  import('./pages/ConnectPage').then((module) => ({ default: module.ConnectPage })),
+)
+const RepairCenterPage = lazy(() =>
+  import('./pages/RepairCenterPage').then((module) => ({ default: module.RepairCenterPage })),
+)
+const CouplePage = lazy(() =>
+  import('./pages/CouplePage').then((module) => ({ default: module.CouplePage })),
+)
+const CoupleSettingsPage = lazy(() =>
+  import('./pages/CoupleSettingsPage').then((module) => ({ default: module.CoupleSettingsPage })),
+)
+const CoupleModesPage = lazy(() =>
+  import('./pages/CoupleModesPage').then((module) => ({ default: module.CoupleModesPage })),
+)
 
 const MissionsPage = lazy(() =>
   import('./pages/MissionsPage').then((module) => ({
@@ -100,12 +111,12 @@ function App() {
               path="challenges"
               element={<RouteContent><ChallengesPage /></RouteContent>}
             />
-            <Route path="connect" element={<ConnectPage />} />
-            <Route path="repair" element={<RepairCenterPage />} />
+            <Route path="connect" element={<RouteContent><ConnectPage /></RouteContent>} />
+            <Route path="repair" element={<RouteContent><RepairCenterPage /></RouteContent>} />
             <Route path="profile" element={<ProfilePage />} />
-            <Route path="couple/invite" element={<CouplePage />} />
-            <Route path="couple/settings" element={<CoupleSettingsPage />} />
-            <Route path="couple/modes" element={<CoupleModesPage />} />
+            <Route path="couple/invite" element={<RouteContent><CouplePage /></RouteContent>} />
+            <Route path="couple/settings" element={<RouteContent><CoupleSettingsPage /></RouteContent>} />
+            <Route path="couple/modes" element={<RouteContent><CoupleModesPage /></RouteContent>} />
             <Route
               path="account/sign-in"
               element={<AuthPage kind="signIn" />}

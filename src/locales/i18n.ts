@@ -30,6 +30,9 @@ const resources = {
         topbar: '让相爱这件事，简单一点。',
         sidebarNote: '用自己的节奏，一起创造更好的日常。',
         foundationReady: '基础体验已就绪',
+        updateAvailable: '新版本已准备好。请先保存未提交的内容，再更新。',
+        updateNow: '更新应用',
+        updateError: '无法检查或应用更新，请稍后重试。',
       },
       language: {
         short: '简',
@@ -120,6 +123,9 @@ const resources = {
         topbar: 'Make loving each other a little simpler.',
         sidebarNote: 'Make a better everyday, at your own pace.',
         foundationReady: 'Foundation ready',
+        updateAvailable: 'An update is ready. Save unfinished work before updating.',
+        updateNow: 'Update app',
+        updateError: 'The update could not be checked or applied. Try again later.',
       },
       language: {
         short: 'EN',
@@ -215,6 +221,9 @@ const resources = {
         topbar: '讓相愛這件事，簡單一點。',
         sidebarNote: '按照自己的步調，一起創造更好的日常。',
         foundationReady: '基礎體驗已就緒',
+        updateAvailable: '新版本已準備好。請先儲存未提交的內容，再更新。',
+        updateNow: '更新應用程式',
+        updateError: '無法檢查或套用更新，請稍後再試。',
       },
       language: {
         short: '繁',
@@ -305,6 +314,9 @@ const resources = {
         topbar: 'Jadikan saling menyayangi lebih mudah.',
         sidebarNote: 'Bina rutin yang lebih baik, mengikut rentak anda.',
         foundationReady: 'Asas sedia',
+        updateAvailable: 'Kemas kini tersedia. Simpan kerja yang belum selesai dahulu.',
+        updateNow: 'Kemas kini aplikasi',
+        updateError: 'Kemas kini tidak dapat disemak atau digunakan. Cuba lagi nanti.',
       },
       language: {
         short: 'MS',

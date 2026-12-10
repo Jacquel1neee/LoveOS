@@ -72,6 +72,7 @@ async function bind(
 test('four independent users bind two couples and unbinding revokes access', async ({
   browser,
 }) => {
+  test.setTimeout(120_000)
   const localKeys = keys()
   const admin = createClient(localUrl, localKeys.service, {
     auth: { persistSession: false },

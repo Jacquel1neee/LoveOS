@@ -1,4 +1,4 @@
-create function private.jsonb_object_length(value jsonb)
+create or replace function private.jsonb_object_length(value jsonb)
 returns integer
 language sql immutable set search_path = ''
 as $$

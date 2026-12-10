@@ -18,7 +18,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
+      injectRegister: null,
       includeAssets: ['loveos-icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'LoveOS — Our Love. Our Rules. Our World.',

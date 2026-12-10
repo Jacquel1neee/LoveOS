@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet } from 'react-router-dom'
 import { ChevronDown, Heart, Monitor, Moon, Sun } from 'lucide-react'
 import { primaryTabs } from '../config/navigation'
+import { UpdateNotice } from '../components/UpdateNotice'
 import i18n from '../locales/i18n'
 import { usePreferencesStore } from '../stores/preferences'
 
@@ -130,6 +131,7 @@ export function AppLayout() {
         </header>
 
         <main className="page-content">
+          <UpdateNotice />
           <Outlet />
         </main>
 

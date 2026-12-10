@@ -20,7 +20,10 @@ Phases 0–5 include locally accepted slices as described in the roadmap. Privat
 - Added a bounded, Zod-validating Workers AI adapter for the documented free-plan candidate model, with synthetic mock tests for results, invalid input, errors, and timeouts. Timeout does not cancel an already-started provider request.
 - Implemented a local Worker handler and service-role-only database RPCs that verify Auth, allowlist/session, active couple, exact consent and a 20-per-UTC-day quota, recheck consent, and conditionally publish validated results. Quota entries survive account deletion and previous-day entries are removed opportunistically. A successful new reservation also expires processing requests older than five minutes; no scheduled cleanup exists. Local client Ollama publication is disabled by default in migrations and enabled by a local-only seed. Local integration tests use real Auth/PostgREST and mocked inference to cover missing consent, cross-user denial, withdrawal during inference and session revocation; hosted authorization and inference are unverified.
 - The local database was migrated without resetting its existing volume. No hosted resources were configured or deployed.
-- **Next unfinished task:** complete the RPC/RLS authorization audit, retention and Storage cleanup design and implementation, Google reauthentication, concurrency and hosted verification. Then implement the trusted production AI backend; client-published local AI results are not a production trust boundary. Follow with deployment preparation and two-iPhone acceptance only after the remaining security and external-configuration gates.
+- Replayed all 59 migrations in a separate fresh local Supabase instance without the development seed. The first attempt exposed a duplicate helper creation; changing the later migration to `create or replace` fixed the replay. The fresh database kept local AI publication disabled. The isolated instance was removed; the existing database was not reset. Hosted migration replay remains unverified.
+- Deployment preparation now includes route-level splitting, Pages security headers, a user-controlled PWA update notice and a deployment script that deliberately blocks while release gates remain incomplete. The main bundle still triggers Vite's size warning. Pages behavior, first upgrade from the old auto-update worker and physical iPhones have not been tested.
+- Added draft privacy, terms, AI processing and retention documents plus a release checklist and external setup instructions. They are not published or legally reviewed, and the operator/contact and moderation process remain unresolved.
+- **Next unfinished task:** complete Google-only reauthentication, scheduled retention and Storage/provider cleanup, and exhaustive authorization and concurrency verification. Complete production Auth and privacy gates before connecting the client to the locally tested trusted AI boundary; hosted migration replay, Auth/RLS and actual provider inference remain unverified.
 
 ### Completed
 
@@ -84,6 +87,8 @@ Phases 0–5 include locally accepted slices as described in the roadmap. Privat
 - Physical iPhone installation, hosted security behavior, and app-store compliance have not been verified.
 
 ### Validation
+
+After PWA and deployment-preparation changes, standalone runtime validation (`mode: standalone`, `retryCount: 0`) passed all 10 assertions: lint, typecheck, 46 unit tests, security, database, integration, browser acceptance, build and production dependency audit. Five focused update-notice tests passed, including first installation, cross-tab activation and timeout. The guarded Pages script correctly refused deployment even with confirmation. Actual hosted headers and inference were not tested.
 
 After the trusted Worker changes, standalone runtime validation (`mode: standalone`, `retryCount: 0`) passed all 10 assertions, including lint, typecheck, 41 unit tests, security, database, integration, browser, build, and production audit checks. The local database suite passed 533 assertions across 21 files; three integration tests and five browser tests passed. `git diff --check` passed.
 
