@@ -34,3 +34,11 @@ Local pgTAP and Auth/PostgREST tests exercise verified-account checks, initial p
 - **Unintended debit or fulfillment:** no redemption, reservation, stock consumption, voucher effect, or wallet debit exists in this slice.
 
 Local pgTAP covers manager-role behavior, both-member behavior when no lead is assigned, mode and pause enforcement, direct-write denial, cross-couple isolation, and access revocation after unbinding. The targeted Phase 3C-1 security review found no remaining vulnerabilities after correcting the reward-manager guard omission. These are local acceptance controls, not a hosted security review. Exhaustive interleavings, high-volume load, migration rollout on hosted data, distributed abuse protection, and account deletion/retention remain release gates. Love Coin has no purchase, withdrawal, or cash conversion flow.
+
+## Couple confirmation concurrency
+
+- **Invitation replay or duplicate binding:** confirmation revalidates the invitation after stable participant-pair locks, and `private.active_members.user_id` plus the active-pair unique index prevent duplicate active relationship state.
+- **Lock inversion:** acceptance/cancellation use participant locks, confirmation/unbinding use ordered pair locks, and invitation/couple rows are locked only after those advisory locks.
+- **Wallet initialization race:** the couple and wallet trigger execute in the same confirmation transaction. Wallet unique indexes prevent duplicate personal/shared rows for the same couple and owner.
+
+The integration suite confirms replayed and competing invitation behavior. 20/20 repeated fresh-fixture iterations passed with no 40P01; hosted and exhaustive interleavings remain unverified.

@@ -29,6 +29,8 @@ A targeted read-only security review of the Phase 3B wallet changes found no con
 
 Phase 3C-1 reward management uses verified security-definer RPCs and RLS-scoped reads; authenticated clients cannot directly write either reward table. The database applies manager, active-mode, pause, active-membership, input, stock/date, and consent-term checks. The reward-manager action guard now denies `reward.create` and `reward.manage` to a non-lead when `permission_lead` is assigned, while allowing both members when no lead is assigned. A previously identified omission in that guard was corrected in the Phase 3C-1 migration and has local regression coverage. The targeted Phase 3C-1 security review found no remaining vulnerabilities. Redemption, wallet debit, and stock reservation are not implemented. Hosted Supabase configuration and deployment remain release gates.
 
+Couple confirmation now uses a stable participant-pair lock order and revalidates invitation/couple state after locking. An active-pair unique index and active-member primary key reduce replay and race exposure. The integration suite tests replayed confirmation and competing invitations; 20 repeated fresh-fixture iterations passed without a deadlock.
+
 See `THREAT_MODEL.md` and the security test requirements in `PRODUCT_SPEC.md`.
 
 Future iOS/Android builds must use platform-appropriate secure session storage and validated OAuth callbacks; do not place a service-role key in any client. Feature availability is not authorization: enforce age, consent, region, membership, and compliance restrictions on the server, even when a UI is hidden. Recheck current store policies before distribution and do not conceal prohibited functionality.

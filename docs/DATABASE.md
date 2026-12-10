@@ -20,6 +20,10 @@ Wallet and ledger tables have authenticated read grants only. RLS exposes a memb
 
 `gift_love_coins` and `contribute_to_shared_wallet` validate verified active membership, an approved Mission/RPG mode, pause state, recipient membership, operation bounds, and idempotency payloads. They lock the couple and involved wallets in a stable order, reject overdrafts/cap violations, update both balances, and append paired signed entries atomically. Mission reward and approved bonus entries are credited to the assignee on the creator's reviewed-task completion; the trigger and task status update share a transaction and enforce one settlement per task. Direct client writes cannot bypass settlement. Reserved balances are present but stay zero because reservation/redemption workflows are not implemented. See `WALLET_SYSTEM.md` for limits and acceptance evidence.
 
+## Couple confirmation concurrency
+
+Migration `20261209140000_couple_confirmation_lock_order.sql` replaces row-before-pair lock acquisition with a stable participant-pair advisory-lock order. Invitation and couple rows are revalidated after locks are acquired. An active-pair unique index and `private.active_members.user_id` primary key prevent duplicate active relationships even under replay or competing requests. Invitation acceptance, cancellation, confirmation, and unbinding now share a documented participant/user lock strategy. The normal integration test passes and 20 repeated fresh-fixture integration iterations passed without SQLSTATE 40P01. See `DATABASE_CONCURRENCY.md`.
+
 ## Phase 3C-1 reward catalog
 
 `20261209130000_phase3c1_reward_catalog.sql` adds 60 seeded `reward_templates` with Simplified Chinese, English, Traditional Chinese, and Malay names, descriptions, and consent guidance. `couple_rewards` stores each couple's editable copy, responsible member, price, optional finite stock, availability dates, fulfillment details, and consent requirements. Both tables use RLS; verified active members can read enabled templates and only their active couple's rewards. Authenticated clients have no direct table-write grants.

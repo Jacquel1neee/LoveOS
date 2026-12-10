@@ -109,11 +109,20 @@ it('verifies email and isolates two independently authenticated couples', async 
       expect(
         requireSuccess(await recipient.from('couples').select('id')),
       ).toHaveLength(0)
-      requireSuccess(
-        await creator.rpc('confirm_couple_invitation', {
+      const replayedConfirmations = await Promise.all([
+        creator.rpc('confirm_couple_invitation', {
           invitation_id: created[0].invitation_id,
         }),
-      )
+        creator.rpc('confirm_couple_invitation', {
+          invitation_id: created[0].invitation_id,
+        }),
+      ])
+      expect(
+        replayedConfirmations.filter((result) => !result.error),
+      ).toHaveLength(1)
+      expect(
+        replayedConfirmations.find((result) => result.error)?.error?.code,
+      ).not.toBe('40P01')
     }
 
     const coupleA = requireSuccess(

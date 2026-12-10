@@ -29,6 +29,7 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 - Added Phase 3C-1 reward tables, 60 four-language starter templates, RLS-scoped reads, server-only create/import/update/duplicate/enable/disable/archive RPCs, and four-language market management UI.
 - Corrected the reward capability guard so designated permission leads alone can create/manage rewards when a lead is assigned; couples without a lead retain both-member management. The targeted Phase 3C-1 security review found no remaining vulnerabilities.
 - Added 39 reward-market pgTAP assertions and extended the four-user browser flow to cover template browsing, non-manager denial, disabled import/edit, custom draft creation, and existing couple isolation.
+- Fixed the competing-confirmation PostgreSQL deadlock with a consistent participant-pair lock order and an active-pair unique index. The integration test now includes replayed same-invitation confirmation and 20 repeated fresh-fixture iterations pass without 40P01.
 
 ### Phase 2 local acceptance matrix
 
@@ -64,10 +65,10 @@ Phase 1, Phase 2, Phase 3A (Love Missions), Phase 3B (Love Coin wallet/ledger), 
 - `npm test` — passed, 19 tests.
 - `npm run test:security` — passed, 7 checks.
 - `npm run test:db` — passed, 277 pgTAP assertions across eight files, including 39 reward-market assertions.
-- `npm run test:integration` — latest two runs failed on the existing competing-confirmation race with SQLSTATE `40P01`; an earlier run passed. This is a known Phase 2 issue outside the Phase 3C-1 changes and remains a release gate.
+- `npm run test:integration` — passed once in the normal suite and passed 20/20 fresh-fixture stress iterations after the lock-order migration.
 - `npm run build` — passed; PWA service worker and install manifest generated. The main JavaScript bundle is 589.07 kB; Vite reports a non-fatal over-500-kB chunk warning.
 - `npm run test:e2e` — passed, including the four-user/two-couple journey for mission, wallet, and reward-market flows.
-- Latest standalone TypeScript runtime validation — 9/10 assertions passed; the integration assertion failed on the known competing-confirmation `40P01` race. Home route, lint, typecheck, 19 unit tests, security tests, database tests, browser acceptance, build, and production dependency audit passed.
+- Standalone TypeScript runtime validation — passed, 10/10 assertions: home route, lint, typecheck, 19 unit tests, security tests, database tests, integration tests, browser acceptance, production build, and production dependency audit.
 - `npm audit --omit=dev` — passed, 0 production vulnerabilities.
 - Full `npm audit` — 4 moderate development/build-chain advisories; do not force the incompatible downgrade suggested by npm.
 - `git diff --check` — passed.
