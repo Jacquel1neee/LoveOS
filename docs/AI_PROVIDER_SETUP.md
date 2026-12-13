@@ -52,4 +52,4 @@ The binding timeout is 60 seconds; the browser request timeout is 90 seconds. Ti
 |---|---|
 | Local Ollama | Genuine inference verified |
 | Cloudflare Worker | UI, feature flag, disabled-by-default Worker, model binding adapter and quotas implemented; local handler/database tested with mocked inference |
-| Hosted production AI | Worker and secrets configured; migrations 62/63 applied; synthetic Llama 3.3 passed schema/language checks in all four locales across bounded runs. Worker remains disabled pending owner privacy/provider review and free-tier headroom confirmation. |
+| Hosted production AI | Worker and secrets configured; migrations 62/63 applied; earlier synthetic Llama 3.3 runs passed schema/language checks in all four locales. The final raw-partner-label prompt rule remains untested in hosted inference. Current application reservations are 0/20; account-wide Workers AI Neuron use and Free plan status are unverified. Worker remains disabled pending dashboard verification, owner privacy/provider review and human output review. |
