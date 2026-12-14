@@ -173,3 +173,39 @@ Revoke the app password that was posted in chat, then save a fresh app password 
 - Four synthetic accounts formed two unrelated couples. Direct API checks denied cross-couple couple/profile/mission reads, mission actions, and direct mission writes. Deletion required a fresh session and succeeded after reauthentication. Global logout revoked a second session. Old tokens after deletion could not access guarded account operations or wallet rows. All synthetic users, allowlist entries, couples, missions, repair data and related records were cleaned; the corresponding database counts returned to zero.
 - A separate synthetic AI database test confirmed both consents bound the exact Cloudflare provider, Llama 3.3 model and `ms` locale; locale mutation was rejected; withdrawal redacted the snapshot and result and withdrew both approvals. The hosted function contains serialized 20-global/3-user/5-couple caps. Final-prompt locale acceptance and zero current-day reservations are recorded above.
 - The authenticated Pages API lists preview deployments on `beta-staging` and no production deployment. The assigned production origin therefore has no verified app deployment. Owner privacy/provider review, retention scheduler review, Google-only account testing and physical iPhone acceptance remain outstanding.
+
+## 2026-12-14 — Manual hosted acceptance
+
+Completed:
+- Restricted staging displayed successfully on iPhone Safari.
+- Interactive Google OAuth sign-in completed.
+- Hosted Auth session and profile creation verified.
+- Session persisted after closing and reopening Safari.
+- Owner confirmed actual Gmail verification code receipt.
+- Test account deletion completed.
+- Post-deletion counts: zero users, sessions, profiles,
+  couples, allowlist entries and deletion challenges.
+- Retention Worker deployed with RETENTION_ENABLED=false.
+- Retention Worker version:
+  706514c8-486f-473b-b935-966a6eaf9073.
+- Retention unit tests: 14 passed.
+- Full unit/component tests: 120 passed across 24 files.
+- Security tests: 8 passed.
+- Database assertions: 556 passed across 21 files.
+- TypeScript and ESLint passed.
+- Hosted cleanup RPC grants verified:
+  anon=false, authenticated=false, service_role=true.
+
+Remaining:
+- Owner privacy and operational policy approval.
+- Cloudflare Free plan confirmation.
+- Hosted retention execution and monitoring.
+- Remaining hosted authorization and expiry checks.
+- Production deployment and acceptance.
+- AI provider/privacy approval and activation.
+- Approved real-user enrollment.
+- Two-device installed PWA acceptance.
+
+AI and retention execution remain disabled.
+These results do not constitute exhaustive security
+or legal compliance verification.

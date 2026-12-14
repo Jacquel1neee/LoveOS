@@ -13,3 +13,39 @@ Latest hosted checkpoint (2026-12-14): Supabase has migrations 1–63. A control
 - [ ] Complete hosted server-side authorization and release gates before opting into the default-off, origin/project-pinned production Auth client. Test hosted session restoration, revocation, recovery, deletion, callbacks and Mobile Safari. Publish a reviewed localized AI notice and independently verify the endpoint/Worker before enabling `AI_ENABLED` or the AI frontend build flag. The Worker is deployed with `AI_ENABLED=false` and returned HTTP 503 on the disabled check.
 - [ ] Verify Cloudflare Pages headers, SPA routes, PWA update/offline behavior and policy links. Earlier restricted-staging checks passed sampled SPA routes, manifest, service worker and icons, plus a 390px layout and static-only offline shell. The Pages API currently lists preview deployments only and no production deployment; production app behavior is unverified. Physical-device installation/update, offline behavior on iOS and authentication remain unverified.
 - [ ] Run all documented checks, a security review and two independent physical iPhone acceptance flows; approve a rollback and support process.
+
+## 2026-12-14 — Manual hosted acceptance
+
+Completed:
+- Restricted staging displayed successfully on iPhone Safari.
+- Interactive Google OAuth sign-in completed.
+- Hosted Auth session and profile creation verified.
+- Session persisted after closing and reopening Safari.
+- Owner confirmed actual Gmail verification code receipt.
+- Test account deletion completed.
+- Post-deletion counts: zero users, sessions, profiles,
+  couples, allowlist entries and deletion challenges.
+- Retention Worker deployed with RETENTION_ENABLED=false.
+- Retention Worker version:
+  706514c8-486f-473b-b935-966a6eaf9073.
+- Retention unit tests: 14 passed.
+- Full unit/component tests: 120 passed across 24 files.
+- Security tests: 8 passed.
+- Database assertions: 556 passed across 21 files.
+- TypeScript and ESLint passed.
+- Hosted cleanup RPC grants verified:
+  anon=false, authenticated=false, service_role=true.
+
+Remaining:
+- Owner privacy and operational policy approval.
+- Cloudflare Free plan confirmation.
+- Hosted retention execution and monitoring.
+- Remaining hosted authorization and expiry checks.
+- Production deployment and acceptance.
+- AI provider/privacy approval and activation.
+- Approved real-user enrollment.
+- Two-device installed PWA acceptance.
+
+AI and retention execution remain disabled.
+These results do not constitute exhaustive security
+or legal compliance verification.
