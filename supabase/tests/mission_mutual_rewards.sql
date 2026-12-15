@@ -15,9 +15,11 @@ insert into public.profiles values (auth.uid(),'Mutual B',now(),now());
 select public.accept_couple_invitation((select token from mutual_fixtures where key='invite'));
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000801',true);
 insert into mutual_fixtures(key,id) select 'couple',public.confirm_couple_invitation((select id from mutual_fixtures where key='invite'));
-insert into mutual_fixtures(key,id) values ('mode',public.propose_couple_modes(array['mission'],null,null));
+insert into mutual_fixtures(key,id) values ('mode',public.propose_couple_modes(array['mission','princess'],auth.uid(),null));
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000802',true);
 select public.decide_couple_modes((select id from mutual_fixtures where key='mode'),true);
+select is((select permission_lead from public.couples where id=(select id from mutual_fixtures where key='couple')), '00000000-0000-0000-0000-000000000801'::uuid, 'selected role remains unchanged');
+select is(public.can_perform_couple_action(null::text), false, 'null capability fails closed');
 
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000801',true);
 select ok(public.can_perform_couple_action('mission.create'),'a-to-b: creator permitted');
@@ -52,6 +54,12 @@ select throws_ok(format('select public.transition_mission_task(%L::uuid,%L,%L::j
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000801',true);
 select is((select available_balance from public.get_wallet_overview() where wallet_type='personal'),30,'b-to-a: assignee receives points');
 select is((select count(*) from public.wallets where owner_user_id='00000000-0000-0000-0000-000000000802'),0::bigint,'b-to-a: partner personal wallet remains private');
+select public.pause_couple_game(null);
+select is(public.can_perform_couple_action('mission.create'),false,'self pause blocks creating missions');
+select is(public.can_perform_couple_action('mission.review'),false,'self pause blocks reviewing missions');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000802',true);
+select is(public.can_perform_couple_action('mission.create'),false,'partner pause blocks creating missions');
+select is(public.can_perform_couple_action('mission.review'),false,'partner pause blocks reviewing missions');
 reset role;
 select is((select count(*) from private.mission_wallet_settlements where task_id in (select id from mutual_fixtures where key in ('a-to-b','b-to-a'))),2::bigint,'exactly two settlements');
 select * from finish();

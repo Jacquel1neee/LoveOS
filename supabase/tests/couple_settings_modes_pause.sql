@@ -84,7 +84,7 @@ select is((select nickname_for_partner from public.get_couple_settings()), null,
 select ok((select count(*) > 0 from public.my_couple_activity()), 'couple member can inspect scoped activity history');
 select is((select active_modes from public.couples where id = (select id from public.my_couple())), array['mission','princess']::text[], 'approved modes are active');
 select is((select permission_lead from public.couples where id = (select id from public.my_couple())), '00000000-0000-0000-0000-000000000041'::uuid, 'permission lead is server-validated couple member');
-select is(public.can_perform_couple_action('mission.create'), false, 'non-lead cannot publish mission');
+select is(public.can_perform_couple_action('mission.create'), true, 'both partners can create missions in a role mode');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000041', true);
 select is(public.can_perform_couple_action('mission.create'), true, 'designated lead can publish mission when mission mode is active');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000042', true);

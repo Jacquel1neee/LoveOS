@@ -210,7 +210,7 @@ function RewardsWorkspace({
 
   const paused = coupleQuery.data.game?.game_paused ?? false
   const canManage =
-    !activeCouple.permission_lead || activeCouple.permission_lead === userId
+    Boolean(activeCouple)
   const wallets = walletQuery.data ?? []
   const personalWallet = wallets.find(
     (wallet) => wallet.wallet_type === 'personal' && wallet.owner_user_id === userId,

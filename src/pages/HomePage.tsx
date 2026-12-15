@@ -229,7 +229,7 @@ function ConnectedHome({ userId }: { userId: string }) {
   const enabled = !!couple && (couple.active_modes.includes('mission') || couple.active_modes.includes('rpg'))
   const query = useMissions(enabled ? couple?.id ?? null : null)
   const paused = coupleQuery.data?.game?.game_paused ?? false
-  const canCreate = !!couple && (!couple.permission_lead || couple.permission_lead === userId)
+  const canCreate = !!couple
   const tasks = query.data?.tasks.filter((task) =>
     (task.assigned_to === userId && ['published', 'accepted', 'in_progress', 'revision_requested'].includes(task.status)) ||
     (task.created_by === userId && ['draft', 'submitted', 'reviewed', 'disputed'].includes(task.status))

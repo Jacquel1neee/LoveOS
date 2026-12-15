@@ -104,7 +104,7 @@ function MissionsWorkspace({
     return <p role="alert">{t('missions.error')}</p>
 
   const workspace = missionsQuery.data
-  const canManage = !couple.permission_lead || couple.permission_lead === userId
+  const canManage = Boolean(couple)
   const paused = coupleQuery.data.game?.game_paused ?? false
   const activeStatuses = new Set([
     'published',

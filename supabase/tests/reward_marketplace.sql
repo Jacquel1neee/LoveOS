@@ -143,20 +143,24 @@ select ok(
 );
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000042', true);
-select is(public.can_perform_couple_action('reward.create'), false, 'non-lead cannot create rewards in a permission-lead mode');
-select is(public.can_perform_couple_action('reward.manage'), false, 'non-lead cannot manage rewards in a permission-lead mode');
+select is(public.can_perform_couple_action('reward.create'), true, 'other partner can create rewards in a role mode');
+select is(public.can_perform_couple_action('reward.manage'), true, 'other partner can manage rewards in a role mode');
 select is((select count(*) from public.couple_rewards), 3::bigint, 'non-lead can read rewards for their active couple');
-select throws_ok(
-  $$select public.import_reward_template('hug_invite', 'en', '00000000-0000-0000-0000-000000000042')$$,
-  'P0001', 'reward operation is not permitted', 'non-lead cannot import a template'
+insert into reward_fixtures(key, id)
+select 'other_custom', public.create_couple_reward(
+  null, 'Mutual invitation', 'A voluntary shared activity.', 'custom_rewards', 'heart', 100,
+  null, true, 'common', null, null, '', '', true, 'Either partner may decline.',
+  '00000000-0000-0000-0000-000000000041'
 );
-select throws_ok(
+select ok((select id is not null from reward_fixtures where key = 'other_custom'),
+  'other partner can create a reward');
+select lives_ok(
   $$select public.update_couple_reward(
-    (select id from reward_fixtures where key = 'imported'),
-    'Unauthorized edit', '', 'custom_rewards', 'heart', 600, null, true, 'common',
-    null, null, '', '', true, 'Ask first.', '00000000-0000-0000-0000-000000000042'
+    (select id from reward_fixtures where key = 'other_custom'),
+    'Mutual edit', '', 'custom_rewards', 'heart', 100, null, true, 'common',
+    null, null, '', '', true, 'Ask first.', '00000000-0000-0000-0000-000000000041'
   )$$,
-  'P0001', 'reward operation is not permitted', 'non-lead cannot update a reward'
+  'other partner can manage a reward'
 );
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000043', true);
