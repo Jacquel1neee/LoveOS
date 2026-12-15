@@ -11,3 +11,19 @@
 .pet-v03 label { display:grid; gap:6px; }
 .pet-v03 input { width:100%; min-width:0; padding:10px; border:1px solid var(--color-border); border-radius:10px; font:inherit; color:inherit; background:var(--color-surface); }
 @media(prefers-reduced-motion:reduce){.pet-home .pet-art {animation:none}}
+
+.pet-world {display:grid;gap:10px;min-width:0}
+.pet-world h4{margin:0;font-size:1rem}
+.pet-room-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pet-room-tabs button{border-radius:12px;border:1px solid var(--color-border);color:inherit;background:var(--color-surface);font:inherit;font-size:.82rem;min-height:44px;padding:6px;overflow-wrap:anywhere}
+.pet-room-tabs button[aria-pressed=true]{outline:2px solid var(--color-rose,#d6789e);outline-offset:-2px;background:color-mix(in srgb,var(--color-surface,#fff) 84%,#efaaca)}
+.pet-world-scene{overflow:hidden;border-radius:18px;background:linear-gradient(140deg,#f6e4e9,#e6dff7);min-height:230px}
+.pet-world-scene canvas{display:block;width:100%;height:clamp(230px,72vw,350px);touch-action:pan-y;cursor:grab}
+.pet-world-scene canvas:active{cursor:grabbing}
+.pet-world-scene .pet-home{min-height:230px}
+.pet-star-game{display:grid;gap:8px;padding:12px;border:1px solid var(--color-border);border-radius:14px}
+.pet-star-game p{margin:0;font-size:.85rem}
+.pet-star-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:330px;width:100%;margin-inline:auto}
+.pet-star-grid button{font:inherit;font-size:1.6rem;color:inherit;background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;aspect-ratio:1;min-height:44px}
+.pet-star-grid button.pet-star-target{background:#fae4a1;color:#835c24;border:2px solid #b68939}
+.pet-world small{overflow-wrap:anywhere}
