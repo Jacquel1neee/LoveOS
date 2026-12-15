@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import { useCouple } from '../features/couple/useCouple'
 import { WalletSummary } from '../features/wallet/WalletSummary'
+import { useMissions } from '../features/missions/useMissions'
 import {
   daysTogether,
   nextAnniversary,
@@ -12,6 +13,10 @@ import {
 export function HomePage() {
   const { t } = useTranslation()
   const { client, session } = useAuth()
+  const coupleQuery = useCouple()
+  if (session?.user.email_confirmed_at && coupleQuery.data?.couple) {
+    return <ConnectedHome userId={session.user.id} />
+  }
 
   return (
     <div className="page-stack">
@@ -213,6 +218,48 @@ function ModeBadges({ modes }: { modes: string[] }) {
       ) : (
         <span>{t('coupleModes.none')}</span>
       )}
+    </div>
+  )
+}
+
+function ConnectedHome({ userId }: { userId: string }) {
+  const { t } = useTranslation()
+  const coupleQuery = useCouple()
+  const couple = coupleQuery.data?.couple
+  const enabled = !!couple && (couple.active_modes.includes('mission') || couple.active_modes.includes('rpg'))
+  const query = useMissions(enabled ? couple?.id ?? null : null)
+  const paused = coupleQuery.data?.game?.game_paused ?? false
+  const canCreate = !!couple && (!couple.permission_lead || couple.permission_lead === userId)
+  const tasks = query.data?.tasks.filter((task) =>
+    (task.assigned_to === userId && ['published', 'accepted', 'in_progress', 'revision_requested'].includes(task.status)) ||
+    (task.created_by === userId && ['draft', 'submitted', 'reviewed', 'disputed'].includes(task.status))
+  ) ?? []
+  return (
+    <div className="page-stack love-connected-home">
+      <header className="welcome-row"><div><p className="eyebrow">LOVEOS ♡</p><h1>{t('home.title')}</h1></div></header>
+      <CoupleSummary />
+      <WalletSummary />
+      <div className="love-home-shortcuts">
+        <Link className="auth-submit" to={enabled && canCreate && !paused ? '/missions?new=1' : '/missions'}>{t(enabled && canCreate && !paused ? 'missions.quick.sendShortcut' : 'missions.title')}</Link>
+        <Link className="love-home-link" to="/rewards">{t('market.title')}</Link>
+        <Link className="love-home-link" to="/challenges">{t('challenges.title')}</Link>
+        <Link className="love-home-link" to="/repair">{t('home.discoverRepair')}</Link>
+      </div>
+      <section className="settings-card couple-card love-home-tasks">
+        <div className="mission-page-heading"><h2>{t('missions.quick.next')}</h2><Link className="text-link" to="/missions">{t('missions.title')}</Link></div>
+        {!enabled ? <p>{t('missions.noMode')}</p> : query.isPending ? <p role="status">{t('missions.loading')}</p> : query.isError ? <p role="alert">{t('missions.error')}</p> : tasks.length === 0 ? <p>{t('missions.quick.empty')}</p> : tasks.slice(0, 4).map((task) => (
+          <Link className="love-home-task" key={task.id} to={`/missions/${task.id}`}>
+            <span><strong>{task.title}</strong><small>{t(`missions.statuses.${task.status}`)} · {t(task.created_by === userId ? 'missions.createdByMe' : 'missions.assignedToMe')}</small></span>
+            <span>{task.base_reward} LC <ArrowUpRight size={15} aria-hidden="true" /></span>
+          </Link>
+        ))}
+      </section>
+      <details className="settings-card couple-card love-quick-advanced">
+        <summary>{t('missions.quick.more')}</summary>
+        <div className="love-home-shortcuts">
+          {([['/account', 'auth.openAccount'], ['/couple/invite', 'couple.open'], ['/wallet', 'wallet.title'], ['/inventory', 'inventory.title'], ['/gifts', 'gifts.title'], ['/rules', 'rules.title'], ['/deductions', 'deductions.title']] as const).map(([path, key]) => <Link key={path} className="love-home-link" to={path}>{t(key)}</Link>)}
+        </div>
+      </details>
     </div>
   )
 }

@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useAuth } from '../features/auth/AuthContext'
 import { MissionCreateForm } from '../features/missions/MissionCreateForm'
 import {
   expireOverdueMissions,
+  transitionMission,
+  type MissionAction,
   type MissionTask,
 } from '../features/missions/missionService'
 import { useMissions } from '../features/missions/useMissions'
@@ -57,7 +59,11 @@ function MissionsWorkspace({
   const coupleQuery = useCouple()
   const couple = coupleQuery.data?.couple
   const missionsQuery = useMissions(couple?.id ?? null)
-  const [creating, setCreating] = useState(false)
+  const [params] = useSearchParams()
+  const [creating, setCreating] = useState(() => params.get('new') === '1')
+  const [direction, setDirection] = useState<'all' | 'mine' | 'sent'>('all')
+  const [notice, setNotice] = useState('')
+  const actionLock = useRef(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -99,6 +105,7 @@ function MissionsWorkspace({
 
   const workspace = missionsQuery.data
   const canManage = !couple.permission_lead || couple.permission_lead === userId
+  const paused = coupleQuery.data.game?.game_paused ?? false
   const activeStatuses = new Set([
     'published',
     'accepted',
@@ -111,7 +118,8 @@ function MissionsWorkspace({
     'disputed',
   ])
   const filteredTasks = workspace.tasks.filter(
-    (task) => statusFilter === 'all' || task.status === statusFilter,
+    (task) => (statusFilter === 'all' || task.status === statusFilter) &&
+      (direction === 'all' || (direction === 'mine' ? task.assigned_to === userId : task.created_by === userId)),
   )
   const stats = [
     { key: 'total', value: workspace.tasks.length },
@@ -126,6 +134,36 @@ function MissionsWorkspace({
         .length,
     },
   ]
+
+  async function quickAction(task: MissionTask, action: MissionAction | 'quick_submit') {
+    if (busy || actionLock.current) return
+    actionLock.current = true
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      if (action === 'quick_submit') {
+        if (task.status === 'accepted') await transitionMission(client, task.id, 'start')
+        await transitionMission(client, task.id, 'submit', { notes: t('missions.quick.doneNote') })
+      } else {
+        await transitionMission(client, task.id, action)
+      }
+      setNotice(t('missions.quick.updated'))
+    } catch {
+      setError(t('missions.quick.actionUncertain'))
+    } finally {
+      try {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['missions'] }),
+          queryClient.invalidateQueries({ queryKey: ['wallet-overview'] }),
+          queryClient.invalidateQueries({ queryKey: ['wallet-transactions'] }),
+        ])
+      } finally {
+        actionLock.current = false
+        setBusy(false)
+      }
+    }
+  }
 
   async function refresh() {
     setBusy(true)
@@ -164,9 +202,11 @@ function MissionsWorkspace({
       )}
       {!canManage && (
         <p className="mission-note" role="status">
-          {t('missions.notManager')}
+          {t('missions.notManager')}{' '}
+          <Link className="text-link" to="/couple/modes">{t('missions.openModes')}</Link>
         </p>
       )}
+      {notice && <p role="status" className="love-quick-hint">{notice}</p>}
       {error && (
         <p className="auth-error" role="alert">
           {error}
@@ -180,30 +220,41 @@ function MissionsWorkspace({
           </article>
         ))}
       </section>
-      {canManage && (
+      {canManage && !paused && (
         <button
           className="auth-submit mission-create-toggle"
           type="button"
+          disabled={busy}
           onClick={() => setCreating((current) => !current)}
           aria-expanded={creating}
         >
           {t(creating ? 'missions.cancel' : 'missions.create')}
         </button>
       )}
-      {creating && canManage && (
+      {creating && canManage && !paused && (
         <MissionCreateForm
           client={client}
           partnerUserId={couple.partner_user_id}
           templates={workspace.templates}
           busy={busy}
           setBusy={setBusy}
-          onCreated={async (taskId) => {
+          onCreated={async (taskId, published) => {
             await queryClient.invalidateQueries({ queryKey: ['missions'] })
-            navigate(`/missions/${taskId}`)
+            setCreating(false)
+            if (published) setNotice(t('missions.quick.sent'))
+            else navigate(`/missions/${taskId}`)
           }}
         />
       )}
       <section className="settings-card couple-card mission-list-section">
+        <div className="love-quick-options" role="group" aria-label={t('missions.filter')}>
+          {(['all', 'mine', 'sent'] as const).map((value) => (
+            <button key={value} type="button" className="love-quick-chip"
+              aria-pressed={direction === value} onClick={() => setDirection(value)}>
+              {t(`missions.quick.${value === 'sent' ? 'sentTab' : value}`)}
+            </button>
+          ))}
+        </div>
         <div className="mission-list-heading">
           <h2>{t('missions.total')}</h2>
           <label>
@@ -241,7 +292,10 @@ function MissionsWorkspace({
         ) : (
           <div className="mission-task-list">
             {filteredTasks.map((task) => (
-              <MissionCard key={task.id} task={task} userId={userId} />
+              <MissionCard key={task.id} task={task} userId={userId}
+                busy={busy} paused={paused} canManage={canManage}
+                hasChecklist={workspace.checklist.some((item) => item.task_id === task.id)}
+                onAction={(action) => void quickAction(task, action)} />
             ))}
           </div>
         )}
@@ -250,12 +304,18 @@ function MissionsWorkspace({
   )
 }
 
-function MissionCard({ task, userId }: { task: MissionTask; userId: string }) {
+function MissionCard({ task, userId, busy, paused, canManage, hasChecklist, onAction }: {
+  task: MissionTask; userId: string; busy: boolean; paused: boolean; canManage: boolean;
+  hasChecklist: boolean; onAction: (action: MissionAction | 'quick_submit') => void
+}) {
   const { t, i18n } = useTranslation()
   const roleKey =
     task.created_by === userId
       ? 'missions.createdByMe'
       : 'missions.assignedToMe'
+  const assignee = task.assigned_to === userId
+  const creator = task.created_by === userId
+  const simple = !hasChecklist && !task.completion_requirements.trim() && !task.description.trim()
   return (
     <article className="mission-task-card">
       <div className="mission-task-card-heading">
@@ -279,9 +339,26 @@ function MissionCard({ task, userId }: { task: MissionTask; userId: string }) {
           bonus: task.bonus_reward,
         })}
       </p>
-      <Link className="text-link" to={`/missions/${task.id}`}>
-        {t('missions.openTask')}
-      </Link>
+      <div className="love-quick-options">
+        {assignee && task.status === 'published' && (
+          <>
+            {!paused && simple && <button type="button" disabled={busy} className="auth-submit" onClick={() => onAction('accept')}>{t('missions.actions.accept')}</button>}
+            <button type="button" disabled={busy} className="auth-link-button" onClick={() => onAction('decline')}>{t('missions.actions.decline')}</button>
+          </>
+        )}
+        {assignee && !paused && simple && ['accepted', 'in_progress'].includes(task.status) && (
+          <button type="button" disabled={busy} className="auth-submit" onClick={() => onAction('quick_submit')}>{t('missions.quick.finish')}</button>
+        )}
+        {creator && canManage && !paused && task.status === 'draft' && (
+          <button type="button" disabled={busy} className="auth-submit" onClick={() => onAction('publish')}>{t('missions.actions.publish')}</button>
+        )}
+        {creator && canManage && !paused && task.status === 'reviewed' && (
+          <button type="button" disabled={busy} className="auth-submit" onClick={() => onAction('complete')}>{t('missions.quick.settle')}</button>
+        )}
+        <Link className="text-link" to={`/missions/${task.id}`}>
+          {creator && canManage && task.status === 'submitted' && !paused ? t('missions.rating') : t('missions.openTask')}
+        </Link>
+      </div>
     </article>
   )
 }

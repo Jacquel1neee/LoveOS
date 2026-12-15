@@ -97,6 +97,7 @@ function MissionDetailWorkspace({
   }
   return (
     <MissionDetail
+      key={task.id}
       client={client}
       couplePaused={coupleQuery.data.game?.game_paused ?? false}
       task={task}
@@ -547,8 +548,11 @@ function MissionDetail({
         submitExtension={submitExtension}
       />
       {taskActions}
-      <MissionHistory history={taskHistory} userId={userId} />
-      <MissionRecords workspace={workspace} task={task} />
+      <details className="mission-templates love-quick-advanced" open={task.status === 'submitted' || task.status === 'reviewed' || task.status === 'disputed'}>
+        <summary>{t('missions.timeline')} · {t('missions.submissions')}</summary>
+        <MissionHistory history={taskHistory} userId={userId} />
+        <MissionRecords workspace={workspace} task={task} />
+      </details>
     </section>
   )
 }
@@ -601,6 +605,8 @@ function MissionForms({
   submitExtension: (event: FormEvent<HTMLFormElement>) => Promise<void>
 }) {
   const { t } = useTranslation()
+  const [ratingTouched, setRatingTouched] = useState(false)
+  const selectedStar = ratingTouched ? [1, 2, 3, 4, 5].find((star) => task.rating_criteria.every((c) => scores[c.key] === star * 20)) : undefined
   const dayAfterDue = new Date(`${task.due_on}T00:00:00Z`)
   dayAfterDue.setUTCDate(dayAfterDue.getUTCDate() + 1)
   const maySubmit =
@@ -648,6 +654,22 @@ function MissionForms({
       {mayReview && (
         <section className="settings-card couple-card mission-action-form">
           <h2>{t('missions.rating')}</h2>
+          <p className="love-quick-hint">{t('missions.quick.ratingHint')}</p>
+          <div className="love-quick-stars" role="group" aria-label={t('missions.rating')}>
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button key={star} type="button" aria-label={t('missions.quick.stars', { count: star })}
+                aria-pressed={selectedStar === star} disabled={busy}
+                onClick={() => {
+                  setRatingTouched(true)
+                  setScores(Object.fromEntries(task.rating_criteria.map((c) => [c.key, star * 20])))
+                }}>
+                {selectedStar && star <= selectedStar ? '★' : '☆'}
+              </button>
+            ))}
+          </div>
+          <details className="mission-templates love-quick-advanced">
+            <summary>{t('missions.quick.advancedRating')}</summary>
+            <div className="love-quick-fields">
           {task.rating_criteria.map((criterion) => (
             <label key={criterion.key}>
               {t(`missions.criteria.${criterion.key}`, {
@@ -659,15 +681,15 @@ function MissionForms({
                 min={0}
                 max={100}
                 value={scores[criterion.key] ?? 80}
-                onChange={(event) =>
-                  setScores({
-                    ...scores,
-                    [criterion.key]: Number(event.target.value),
-                  })
-                }
+                onChange={(event) => {
+                  setRatingTouched(true)
+                  setScores({ ...scores, [criterion.key]: Number(event.target.value) })
+                }}
               />
             </label>
           ))}
+            </div>
+          </details>
           <label>
             {t('missions.feedback')}
             <textarea
@@ -690,7 +712,7 @@ function MissionForms({
           <div className="mission-actions">
             <button
               className="auth-submit"
-              disabled={busy}
+              disabled={busy || !ratingTouched || task.rating_criteria.some((c) => !Number.isInteger(scores[c.key]) || scores[c.key] < 0 || scores[c.key] > 100) || !Number.isInteger(Number(bonus)) || Number(bonus) < 0 || Number(bonus) > task.bonus_reward}
               onClick={() => void submitReview('approve')}
               type="button"
             >

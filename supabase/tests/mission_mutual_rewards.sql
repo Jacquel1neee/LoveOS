@@ -1,0 +1,58 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+insert into auth.users(id,email,aud,role,created_at,updated_at,email_confirmed_at) values
+('00000000-0000-0000-0000-000000000801','mutual-a@example.test','authenticated','authenticated',now(),now(),now()),
+('00000000-0000-0000-0000-000000000802','mutual-b@example.test','authenticated','authenticated',now(),now(),now());
+create temporary table mutual_fixtures(key text primary key,id uuid,token text);
+grant all on mutual_fixtures to authenticated;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000801',true);
+insert into public.profiles values (auth.uid(),'Mutual A',now(),now());
+insert into mutual_fixtures select 'invite',invitation_id,invitation_token from public.create_couple_invitation();
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000802',true);
+insert into public.profiles values (auth.uid(),'Mutual B',now(),now());
+select public.accept_couple_invitation((select token from mutual_fixtures where key='invite'));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000801',true);
+insert into mutual_fixtures(key,id) select 'couple',public.confirm_couple_invitation((select id from mutual_fixtures where key='invite'));
+insert into mutual_fixtures(key,id) values ('mode',public.propose_couple_modes(array['mission'],null,null));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000802',true);
+select public.decide_couple_modes((select id from mutual_fixtures where key='mode'),true);
+
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000801',true);
+select ok(public.can_perform_couple_action('mission.create'),'a-to-b: creator permitted');
+insert into mutual_fixtures(key,id) values ('a-to-b',public.create_mission_task('00000000-0000-0000-0000-000000000802','Mutual test a-to-b','','one_time','normal',null,'normal',current_date,current_date+7,20,0,'','[]'::jsonb,'[{"key":"quality","label":"Quality","weight":60},{"key":"effort","label":"Effort","weight":40}]'::jsonb));
+select public.transition_mission_task((select id from mutual_fixtures where key='a-to-b'),'publish','{}');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000802',true);
+select public.transition_mission_task((select id from mutual_fixtures where key='a-to-b'),'accept','{}');
+select public.transition_mission_task((select id from mutual_fixtures where key='a-to-b'),'start','{}');
+select public.transition_mission_task((select id from mutual_fixtures where key='a-to-b'),'submit','{"notes":"Done"}');
+select throws_ok(format('select public.transition_mission_task(%L::uuid,%L,%L::jsonb)',(select id from mutual_fixtures where key='a-to-b'),'review','{"decision":"approve","scores":{"quality":100,"effort":100}}'),'P0001','mission cannot be reviewed','a-to-b: no self-review');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000801',true);
+select public.transition_mission_task((select id from mutual_fixtures where key='a-to-b'),'review','{"decision":"approve","scores":{"quality":80,"effort":80},"bonus_awarded":0}');
+select public.transition_mission_task((select id from mutual_fixtures where key='a-to-b'),'complete','{}');
+select throws_ok(format('select public.transition_mission_task(%L::uuid,%L,%L::jsonb)',(select id from mutual_fixtures where key='a-to-b'),'complete','{}'),'P0001','mission cannot be completed','a-to-b: no replay settlement');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000802',true);
+select is((select available_balance from public.get_wallet_overview() where wallet_type='personal'),20,'a-to-b: assignee receives points');
+select is((select count(*) from public.wallets where owner_user_id='00000000-0000-0000-0000-000000000801'),0::bigint,'a-to-b: partner personal wallet remains private');
+
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000802',true);
+select ok(public.can_perform_couple_action('mission.create'),'b-to-a: creator permitted');
+insert into mutual_fixtures(key,id) values ('b-to-a',public.create_mission_task('00000000-0000-0000-0000-000000000801','Mutual test b-to-a','','one_time','normal',null,'normal',current_date,current_date+7,30,0,'','[]'::jsonb,'[{"key":"quality","label":"Quality","weight":60},{"key":"effort","label":"Effort","weight":40}]'::jsonb));
+select public.transition_mission_task((select id from mutual_fixtures where key='b-to-a'),'publish','{}');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000801',true);
+select public.transition_mission_task((select id from mutual_fixtures where key='b-to-a'),'accept','{}');
+select public.transition_mission_task((select id from mutual_fixtures where key='b-to-a'),'start','{}');
+select public.transition_mission_task((select id from mutual_fixtures where key='b-to-a'),'submit','{"notes":"Done"}');
+select throws_ok(format('select public.transition_mission_task(%L::uuid,%L,%L::jsonb)',(select id from mutual_fixtures where key='b-to-a'),'review','{"decision":"approve","scores":{"quality":100,"effort":100}}'),'P0001','mission cannot be reviewed','b-to-a: no self-review');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000802',true);
+select public.transition_mission_task((select id from mutual_fixtures where key='b-to-a'),'review','{"decision":"approve","scores":{"quality":80,"effort":80},"bonus_awarded":0}');
+select public.transition_mission_task((select id from mutual_fixtures where key='b-to-a'),'complete','{}');
+select throws_ok(format('select public.transition_mission_task(%L::uuid,%L,%L::jsonb)',(select id from mutual_fixtures where key='b-to-a'),'complete','{}'),'P0001','mission cannot be completed','b-to-a: no replay settlement');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000801',true);
+select is((select available_balance from public.get_wallet_overview() where wallet_type='personal'),30,'b-to-a: assignee receives points');
+select is((select count(*) from public.wallets where owner_user_id='00000000-0000-0000-0000-000000000802'),0::bigint,'b-to-a: partner personal wallet remains private');
+reset role;
+select is((select count(*) from private.mission_wallet_settlements where task_id in (select id from mutual_fixtures where key in ('a-to-b','b-to-a'))),2::bigint,'exactly two settlements');
+select * from finish();
+rollback;

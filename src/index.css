@@ -3453,3 +3453,28 @@ h1 {
   border-radius: 10px;
   background: var(--color-surface);
 }
+
+/* V0.2 — compact, theme-aware couple interactions. */
+.love-quick-options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.love-quick-options .auth-submit { width: auto; min-height: 44px; margin: 0; }
+.love-quick-options .text-link { min-height: 44px; margin: 0; font-size: 13px; }
+.love-quick-chip { min-height: 44px; padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface-soft); color: var(--color-text); cursor: pointer; }
+.love-quick-chip[aria-pressed='true'] { background: var(--color-rose-soft); border-color: var(--color-rose); color: var(--color-rose-dark); font-weight: 650; }
+.love-quick-reward, .love-quick-fields { display: grid; gap: 12px; }
+.love-quick-fields { margin-top: 12px; }
+.love-quick-hint { color: var(--color-muted); font-size: 13px; line-height: 1.6; }
+.love-quick-advanced > summary { cursor: pointer; min-height: 44px; padding: 8px 0; color: var(--color-rose-dark); font-weight: 600; }
+.love-quick-stars { display: flex; flex-wrap: wrap; gap: 4px; }
+.love-quick-stars button { min-width: 44px; min-height: 48px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-soft); color: var(--color-rose-dark); font-size: 30px; line-height: 1; cursor: pointer; }
+.love-quick-stars button[aria-pressed='true'] { border-color: var(--color-rose); background: var(--color-rose-soft); }
+.love-quick-stars button:disabled, .love-quick-chip:disabled { opacity: .6; cursor: default; }
+.love-connected-home { gap: 16px; }
+.love-connected-home .couple-card { max-width: none; margin-top: 0; }
+.love-home-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.love-home-shortcuts .auth-submit, .love-home-link { display: flex; min-height: 48px; align-items: center; justify-content: center; text-align: center; padding: 10px 12px; border-radius: 14px; font-size: 14px; }
+.love-home-link { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-rose-dark); }
+.love-home-task { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 12px 0; border-top: 1px solid var(--color-border); }
+.love-home-task > span:first-child { min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.love-home-task small { color: var(--color-muted); font-size: 12px; }
+.love-home-task > span:last-child { display: flex; align-items: center; gap: 4px; color: var(--color-rose-dark); flex-shrink: 0; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .love-connected-home *, .love-quick-chip, .love-quick-stars button { animation: none; transition: none; } }

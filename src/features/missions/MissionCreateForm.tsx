@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   createMission,
+  transitionMission,
   type MissionTemplate,
   type NewMission,
 } from './missionService'
@@ -49,7 +50,7 @@ export function MissionCreateForm({
   templates: MissionTemplate[]
   busy: boolean
   setBusy: (busy: boolean) => void
-  onCreated: (taskId: string) => Promise<void>
+  onCreated: (taskId: string, published: boolean) => Promise<void>
 }) {
   const { t } = useTranslation()
   const [title, setTitle] = useState('')
@@ -60,11 +61,15 @@ export function MissionCreateForm({
   const [priority, setPriority] = useState('normal')
   const [startsOn, setStartsOn] = useState(localDate())
   const [dueOn, setDueOn] = useState(localDate(7))
-  const [baseReward, setBaseReward] = useState('0')
+  const [baseReward, setBaseReward] = useState('20')
   const [bonusReward, setBonusReward] = useState('0')
   const [checklistText, setChecklistText] = useState('')
   const [requirements, setRequirements] = useState('')
   const [error, setError] = useState('')
+  const [savedId, setSavedId] = useState<string | null>(null)
+  const [published, setPublished] = useState(false)
+  const [uncertain, setUncertain] = useState(false)
+  const lock = useRef(false)
 
   function chooseTemplate(template: MissionTemplate) {
     setTitle(t(`missions.templates.${template.id}`))
@@ -75,8 +80,11 @@ export function MissionCreateForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (busy || lock.current || savedId || uncertain) return
+    lock.current = true
     setBusy(true)
     setError('')
+    const draftOnly = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('data-draft') === 'true'
     const mission: NewMission = {
       assignedUserId: partnerUserId,
       title: title.trim(),
@@ -98,9 +106,23 @@ export function MissionCreateForm({
     }
     try {
       const taskId = await createMission(client, mission)
-      await onCreated(taskId)
+      setSavedId(taskId)
+      if (!draftOnly) {
+        try {
+          await transitionMission(client, taskId, 'publish')
+          setPublished(true)
+        } catch {
+          setError(t('missions.quick.publishUncertain'))
+          await onCreated(taskId, false)
+          return
+        }
+      }
+      await onCreated(taskId, !draftOnly)
     } catch {
-      setError(t('missions.error'))
+      setUncertain(true)
+      setError(t('missions.quick.saveUncertain'))
+    } finally {
+      lock.current = false
       setBusy(false)
     }
   }
@@ -109,14 +131,52 @@ export function MissionCreateForm({
     <form
       className="settings-card couple-card mission-form"
       onSubmit={(event) => void submit(event)}
+      onInvalidCapture={(event) => {
+        if (event.target instanceof HTMLElement) {
+          const details = event.target.closest('details')
+          if (details) details.open = true
+        }
+      }}
     >
       <h2>{t('missions.createTitle')}</h2>
-      <p>{t('missions.createHint')}</p>
+      <p>{t('missions.quick.createHint')}</p>
       {error && (
         <p className="auth-error" role="alert">
           {error}
         </p>
       )}
+      <label>
+        {t('missions.titleLabel')}
+        <input
+          required
+          maxLength={120}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+      </label>
+      <div className="love-quick-reward">
+        <div className="love-quick-options" role="group" aria-label={t('missions.rewardLabel')}>
+          {[5, 10, 20, 50].map((amount) => (
+            <button key={amount} type="button" className="love-quick-chip"
+              aria-pressed={Number(baseReward) === amount} disabled={busy}
+              onClick={() => setBaseReward(String(amount))}>{amount} LC</button>
+          ))}
+        </div>
+        <label>
+          {t('missions.rewardLabel')}
+          <input
+            type="number"
+            min={0}
+            max={10000}
+            required
+            value={baseReward}
+            onChange={(event) => setBaseReward(event.target.value)}
+          />
+        </label>
+      </div>
+      <details className="mission-templates love-quick-advanced">
+        <summary>{t('missions.quick.advanced')}</summary>
+        <div className="love-quick-fields">
       <details className="mission-templates">
         <summary>{t('missions.templateLibrary')}</summary>
         <p>{t('missions.templateHint')}</p>
@@ -137,15 +197,6 @@ export function MissionCreateForm({
           ))}
         </div>
       </details>
-      <label>
-        {t('missions.titleLabel')}
-        <input
-          required
-          maxLength={120}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-        />
-      </label>
       <label>
         {t('missions.descriptionLabel')}
         <textarea
@@ -227,17 +278,6 @@ export function MissionCreateForm({
           />
         </label>
         <label>
-          {t('missions.rewardLabel')}
-          <input
-            type="number"
-            min={0}
-            max={10000}
-            required
-            value={baseReward}
-            onChange={(event) => setBaseReward(event.target.value)}
-          />
-        </label>
-        <label>
           {t('missions.bonusLabel')}
           <input
             type="number"
@@ -269,9 +309,16 @@ export function MissionCreateForm({
           onChange={(event) => setRequirements(event.target.value)}
         />
       </label>
-      <button className="auth-submit" disabled={busy} type="submit">
-        {busy ? t('missions.loading') : t('missions.createDraft')}
+        </div>
+      </details>
+      <p className="love-quick-hint">{t('missions.quick.dueDefault')}</p>
+      <button className="auth-submit" disabled={busy || !!savedId || uncertain || !title.trim()} type="submit">
+        {busy ? t('missions.loading') : t('missions.quick.send')}
       </button>
+      <button className="auth-link-button" disabled={busy || !!savedId || uncertain || !title.trim()} data-draft="true" type="submit">
+        {t('missions.createDraft')}
+      </button>
+      {savedId && <p role="status">{t(published ? 'missions.quick.sent' : 'missions.quick.publishUncertain')}</p>}
     </form>
   )
 }
