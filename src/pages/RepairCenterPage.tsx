@@ -1,3 +1,4 @@
+import { WorkspaceLoadState } from '../components/WorkspaceLoadState'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -174,9 +175,11 @@ function RepairWorkspace({
     }
   }, [client, couple?.id, aiProcessingRequestId, aiRequests, t])
 
-  if (coupleQuery.isPending || repairQuery.isPending) {
-    return <p role="status">{t('auth.loading')}</p>
-  }
+  const retryCoupleQuery = coupleQuery.refetch
+  const retryRepairQuery = repairQuery.refetch
+  if (coupleQuery.isError || coupleQuery.isPaused) return <WorkspaceLoadState key="couple" pending={false} message={t('couple.error')} code="LOVEOS_DATA:repaircenter:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
+  if (coupleQuery.isPending) return <WorkspaceLoadState key="couple" pending={true} message={t('couple.error')} code="LOVEOS_DATA:repaircenter:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
+  if (!coupleQuery.data) return <WorkspaceLoadState key="couple" pending={false} message={t('couple.error')} code="LOVEOS_DATA:repaircenter:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
   if (!couple) {
     return (
       <section className="auth-page couple-page">
@@ -188,9 +191,10 @@ function RepairWorkspace({
       </section>
     )
   }
-  if (coupleQuery.isError || repairQuery.isError || !repairQuery.data) {
-    return <p role="alert">{t('repairCenter.loadError')}</p>
-  }
+  const workspaceCoupleId = couple.id
+  if (repairQuery.isError || repairQuery.isPaused) return <WorkspaceLoadState key="feature" pending={false} message={t('repairCenter.loadError')} code="LOVEOS_DATA:repaircenter:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-repair', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryRepairQuery()])) }} />
+  if (repairQuery.isPending) return <WorkspaceLoadState key="feature" pending={true} message={t('repairCenter.loadError')} code="LOVEOS_DATA:repaircenter:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-repair', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryRepairQuery()])) }} />
+  if (!repairQuery.data) return <WorkspaceLoadState key="feature" pending={false} message={t('repairCenter.loadError')} code="LOVEOS_DATA:repaircenter:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-repair', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryRepairQuery()])) }} />
 
   const activeCouple = couple
   const repairData = repairQuery.data

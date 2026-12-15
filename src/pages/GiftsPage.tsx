@@ -1,3 +1,4 @@
+import { WorkspaceLoadState } from '../components/WorkspaceLoadState'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -63,10 +64,13 @@ function GiftsWorkspace({
   const [budget, setBudget] = useState<GiftBudgetSummary | null>(null)
 
   useEffect(() => {
+    if (!couple?.id) return
+    let active = true
     void getLoveGiftBudgetSummary(client)
-      .then(setBudget)
-      .catch(() => setBudget(null))
-  }, [client])
+      .then(value => { if (active) setBudget(value) })
+      .catch(() => { if (active) setBudget(null) })
+    return () => { active = false }
+  }, [client, couple?.id])
 
   useEffect(() => {
     if (!couple?.id) return
@@ -79,9 +83,11 @@ function GiftsWorkspace({
       .catch(() => undefined)
   }, [client, couple?.id, queryClient, userId])
 
-  if (coupleQuery.isPending || giftsQuery.isPending) {
-    return <p role="status">{t('auth.loading')}</p>
-  }
+  const retryCoupleQuery = coupleQuery.refetch
+  const retryGiftsQuery = giftsQuery.refetch
+  if (coupleQuery.isError || coupleQuery.isPaused) return <WorkspaceLoadState key="couple" pending={false} message={t('couple.error')} code="LOVEOS_DATA:gifts:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
+  if (coupleQuery.isPending) return <WorkspaceLoadState key="couple" pending={true} message={t('couple.error')} code="LOVEOS_DATA:gifts:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
+  if (!coupleQuery.data) return <WorkspaceLoadState key="couple" pending={false} message={t('couple.error')} code="LOVEOS_DATA:gifts:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
   if (!couple) {
     return (
       <section className="auth-page couple-page">
@@ -91,9 +97,10 @@ function GiftsWorkspace({
       </section>
     )
   }
-  if (coupleQuery.isError || giftsQuery.isError) {
-    return <p role="alert">{t('gifts.loadError')}</p>
-  }
+  const workspaceCoupleId = couple.id
+  if (giftsQuery.isError || giftsQuery.isPaused) return <WorkspaceLoadState key="feature" pending={false} message={t('gifts.loadError')} code="LOVEOS_DATA:gifts:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-gifts', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryGiftsQuery()])) }} />
+  if (giftsQuery.isPending) return <WorkspaceLoadState key="feature" pending={true} message={t('gifts.loadError')} code="LOVEOS_DATA:gifts:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-gifts', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryGiftsQuery()])) }} />
+  if (!giftsQuery.data) return <WorkspaceLoadState key="feature" pending={false} message={t('gifts.loadError')} code="LOVEOS_DATA:gifts:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-gifts', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryGiftsQuery()])) }} />
   const activeCouple = couple
   const gifts = giftsQuery.data ?? []
 

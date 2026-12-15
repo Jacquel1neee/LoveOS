@@ -1,3 +1,4 @@
+import { WorkspaceLoadState } from '../components/WorkspaceLoadState'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -69,9 +70,11 @@ function InventoryWorkspace({
       .catch(() => undefined)
   }, [client, couple?.id, queryClient, userId])
 
-  if (coupleQuery.isPending || inventoryQuery.isPending) {
-    return <p role="status">{t('auth.loading')}</p>
-  }
+  const retryCoupleQuery = coupleQuery.refetch
+  const retryInventoryQuery = inventoryQuery.refetch
+  if (coupleQuery.isError || coupleQuery.isPaused) return <WorkspaceLoadState key="couple" pending={false} message={t('couple.error')} code="LOVEOS_DATA:inventory:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
+  if (coupleQuery.isPending) return <WorkspaceLoadState key="couple" pending={true} message={t('couple.error')} code="LOVEOS_DATA:inventory:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
+  if (!coupleQuery.data) return <WorkspaceLoadState key="couple" pending={false} message={t('couple.error')} code="LOVEOS_DATA:inventory:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
   if (!couple) {
     return (
       <section className="auth-page couple-page">
@@ -81,9 +84,10 @@ function InventoryWorkspace({
       </section>
     )
   }
-  if (coupleQuery.isError || inventoryQuery.isError) {
-    return <p role="alert">{t('inventory.loadError')}</p>
-  }
+  const workspaceCoupleId = couple.id
+  if (inventoryQuery.isError || inventoryQuery.isPaused) return <WorkspaceLoadState key="feature" pending={false} message={t('inventory.loadError')} code="LOVEOS_DATA:inventory:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-inventory', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryInventoryQuery()])) }} />
+  if (inventoryQuery.isPending) return <WorkspaceLoadState key="feature" pending={true} message={t('inventory.loadError')} code="LOVEOS_DATA:inventory:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-inventory', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryInventoryQuery()])) }} />
+  if (!inventoryQuery.data) return <WorkspaceLoadState key="feature" pending={false} message={t('inventory.loadError')} code="LOVEOS_DATA:inventory:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-inventory', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryInventoryQuery()])) }} />
   const activeCouple = couple
 
   const items = inventoryQuery.data?.items ?? []

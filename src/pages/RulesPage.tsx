@@ -1,3 +1,4 @@
+import { WorkspaceLoadState } from '../components/WorkspaceLoadState'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -74,9 +75,11 @@ function RulesWorkspace({
       .catch(() => undefined)
   }, [client, couple?.id, queryClient, userId])
 
-  if (coupleQuery.isPending || rulesQuery.isPending) {
-    return <p role="status">{t('auth.loading')}</p>
-  }
+  const retryCoupleQuery = coupleQuery.refetch
+  const retryRulesQuery = rulesQuery.refetch
+  if (coupleQuery.isError || coupleQuery.isPaused) return <WorkspaceLoadState key="couple" pending={false} message={t('couple.error')} code="LOVEOS_DATA:rules:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
+  if (coupleQuery.isPending) return <WorkspaceLoadState key="couple" pending={true} message={t('couple.error')} code="LOVEOS_DATA:rules:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
+  if (!coupleQuery.data) return <WorkspaceLoadState key="couple" pending={false} message={t('couple.error')} code="LOVEOS_DATA:rules:COUPLE" retry={() => { void queryClient.cancelQueries({ queryKey: ['couple', userId], exact: true }).then(() => retryCoupleQuery()) }} />
   if (!couple) {
     return (
       <section className="auth-page couple-page">
@@ -86,9 +89,10 @@ function RulesWorkspace({
       </section>
     )
   }
-  if (coupleQuery.isError || rulesQuery.isError) {
-    return <p role="alert">{t('rules.loadError')}</p>
-  }
+  const workspaceCoupleId = couple.id
+  if (rulesQuery.isError || rulesQuery.isPaused) return <WorkspaceLoadState key="feature" pending={false} message={t('rules.loadError')} code="LOVEOS_DATA:rules:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-rules', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryRulesQuery()])) }} />
+  if (rulesQuery.isPending) return <WorkspaceLoadState key="feature" pending={true} message={t('rules.loadError')} code="LOVEOS_DATA:rules:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-rules', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryRulesQuery()])) }} />
+  if (!rulesQuery.data) return <WorkspaceLoadState key="feature" pending={false} message={t('rules.loadError')} code="LOVEOS_DATA:rules:FEATURE" retry={() => { void Promise.all([queryClient.cancelQueries({ queryKey: ['love-rules', userId, workspaceCoupleId], exact: true })]).then(() => Promise.all([retryRulesQuery()])) }} />
 
   const activeCouple = couple
   const workspace = rulesQuery.data
