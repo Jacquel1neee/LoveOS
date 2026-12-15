@@ -29,7 +29,7 @@ export function HomePage() {
       return <section className="settings-card love-home-state"><h1>{t('home.title')}</h1><Link className="auth-submit" to="/account">{t('auth.openAccount')}</Link></section>
     }
     if (coupleQuery.isError) {
-      return <section className="settings-card love-home-state"><Heart size={32} aria-hidden="true" /><h1>{t('home.title')}</h1><p role="alert">{t('couple.error')}</p><button type="button" className="auth-submit" disabled={coupleQuery.isFetching} onClick={() => void coupleQuery.refetch()}>{copy.retry}</button><Link className="text-link" to="/account">{t('auth.openAccount')}</Link></section>
+      return <section className="settings-card love-home-state"><Heart size={32} aria-hidden="true" /><h1>{t('home.title')}</h1><p role="alert">{t('couple.error')}</p>{coupleQuery.error instanceof Error && /^LOVEOS_DATA:[a-z_]+:[A-Z0-9_]+$/.test(coupleQuery.error.message) && <small className="love-error-code">{coupleQuery.error.message}</small>}<button type="button" className="auth-submit" disabled={coupleQuery.isFetching} onClick={() => void coupleQuery.refetch()}>{copy.retry}</button><Link className="text-link" to="/account">{t('auth.openAccount')}</Link></section>
     }
     if (coupleQuery.isPending) return <p role="status">{t('auth.loading')}</p>
     if (coupleQuery.data?.couple) {

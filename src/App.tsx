@@ -120,7 +120,7 @@ function App() {
               path="challenges"
               element={<RouteContent><ChallengesPage /></RouteContent>}
             />
-            <Route path="connect" element={<RouteContent><PlayPanel /><DailyPanel /><MemoriesPanel /><IntimacyPanel /><DailyAiPanel /><ConnectPage /></RouteContent>} />
+            <Route path="connect" element={<RouteContent><div className="page-stack love-connect-stack"><ConnectPage /><PlayPanel /><DailyPanel /><MemoriesPanel /><IntimacyPanel /><DailyAiPanel /></div></RouteContent>} />
             <Route path="repair" element={<RouteContent><RepairCenterPage /></RouteContent>} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="legal" element={<LegalPage />} />

@@ -97,6 +97,18 @@ const previewSchema = z.object({
 })
 export type Preview = z.infer<typeof previewSchema>
 
+// Safe diagnostic identifiers only: never include response bodies, user IDs, or tokens.
+function stateError(stage: string, error: { code?: string; message?: string }): never {
+  const code = error.message === 'verified account required' ? 'VERIFIED_ACCOUNT' :
+    typeof error.code === 'string' && /^[A-Z0-9_]{1,20}$/.test(error.code) ? error.code : 'REQUEST_FAILED'
+  throw new Error(`LOVEOS_DATA:${stage}:${code}`)
+}
+function parseState<T>(schema: z.ZodType<T>, value: unknown, stage: string): T {
+  const parsed = schema.safeParse(value)
+  if (!parsed.success) throw new Error(`LOVEOS_DATA:${stage}:SCHEMA`)
+  return parsed.data
+}
+
 export async function loadCoupleState(client: SupabaseClient, userId: string) {
   const [profile, invitations, couple, blocks, formerPartners] =
     await Promise.all([
@@ -111,23 +123,21 @@ export async function loadCoupleState(client: SupabaseClient, userId: string) {
       client.rpc('my_partner_blocks'),
       client.rpc('my_former_partners'),
     ])
-  if (profile.error) throw profile.error
-  if (invitations.error) throw invitations.error
-  if (couple.error) throw couple.error
-  if (blocks.error) throw blocks.error
-  if (formerPartners.error) throw formerPartners.error
-  const partnerBlocks = z.array(blockSchema).parse(blocks.data)
-  const previousPartners = z
-    .array(formerPartnerSchema)
-    .parse(formerPartners.data)
+  if (profile.error) stateError('profiles', profile.error)
+  if (invitations.error) stateError('my_couple_invitations', invitations.error)
+  if (couple.error) stateError('my_couple', couple.error)
+  if (blocks.error) stateError('my_partner_blocks', blocks.error)
+  if (formerPartners.error) stateError('my_former_partners', formerPartners.error)
+  const partnerBlocks = parseState(z.array(blockSchema), blocks.data, 'my_partner_blocks')
+  const previousPartners = parseState(z.array(formerPartnerSchema), formerPartners.data, 'my_former_partners')
   const currentCouple =
-    z.array(coupleSchema).max(1).parse(couple.data)[0] ?? null
+    parseState(z.array(coupleSchema).max(1), couple.data, 'my_couple')[0] ?? null
   if (!currentCouple) {
     return {
       displayName: profile.data?.display_name,
       blocks: partnerBlocks,
       formerPartners: previousPartners,
-      invitations: z.array(invitationSchema).parse(invitations.data),
+      invitations: parseState(z.array(invitationSchema), invitations.data, 'my_couple_invitations'),
       couple: null,
       settings: null,
       modes: [],
@@ -151,23 +161,23 @@ export async function loadCoupleState(client: SupabaseClient, userId: string) {
       client.rpc('my_couple_resume_proposals'),
       client.rpc('my_couple_activity'),
     ])
-  for (const result of [
-    settings,
-    coupleRow,
-    proposals,
-    game,
-    resumes,
-    activity,
-  ]) {
-    if (result.error) throw result.error
+  for (const [stage, result] of [
+    ['get_couple_settings', settings],
+    ['couples', coupleRow],
+    ['my_mode_proposals', proposals],
+    ['my_couple_game_state', game],
+    ['my_couple_resume_proposals', resumes],
+    ['my_couple_activity', activity],
+  ] as const) {
+    if (result.error) stateError(stage, result.error)
   }
-  const coupleData = z.array(coupleRecordSchema).max(1).parse(coupleRow.data)[0]
-  if (!coupleData) throw new Error('Active couple row is unavailable')
+  const coupleData = parseState(z.array(coupleRecordSchema).max(1), coupleRow.data, 'couples')[0]
+  if (!coupleData) throw new Error('LOVEOS_DATA:couples:ROW_UNAVAILABLE')
   return {
     displayName: profile.data?.display_name,
     blocks: partnerBlocks,
     formerPartners: previousPartners,
-    invitations: z.array(invitationSchema).parse(invitations.data),
+    invitations: parseState(z.array(invitationSchema), invitations.data, 'my_couple_invitations'),
     couple: {
       ...currentCouple,
       ...coupleData,
@@ -176,11 +186,11 @@ export async function loadCoupleState(client: SupabaseClient, userId: string) {
           ? coupleData.second_user
           : coupleData.first_user,
     },
-    settings: z.array(settingsSchema).max(1).parse(settings.data)[0] ?? null,
-    modes: z.array(proposalSchema).parse(proposals.data),
-    game: z.array(gameStateSchema).max(1).parse(game.data)[0] ?? null,
-    resumes: z.array(resumeProposalSchema).parse(resumes.data),
-    activity: z.array(eventSchema).parse(activity.data),
+    settings: parseState(z.array(settingsSchema).max(1), settings.data, 'get_couple_settings')[0] ?? null,
+    modes: parseState(z.array(proposalSchema), proposals.data, 'my_mode_proposals'),
+    game: parseState(z.array(gameStateSchema).max(1), game.data, 'my_couple_game_state')[0] ?? null,
+    resumes: parseState(z.array(resumeProposalSchema), resumes.data, 'my_couple_resume_proposals'),
+    activity: parseState(z.array(eventSchema), activity.data, 'my_couple_activity'),
   }
 }
 

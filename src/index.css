@@ -3620,3 +3620,41 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .auth-page > .settings-card {
   margin-top: 16px;
 }
+
+/* Release polish: separate surfaces, readable account actions, safe mobile spacing. */
+:root { --love-card-gap: 16px; --love-section-gap: 24px; }
+.page-stack { gap: var(--love-card-gap); }
+.page-content > .settings-card + .settings-card { margin-block-start: var(--love-card-gap); }
+.auth-page { display: grid; gap: var(--love-card-gap); margin-inline: auto; width: 100%; min-width: 0; }
+.auth-page > .eyebrow, .auth-page > h1, .auth-page > .page-intro { margin: 0; }
+.auth-page > .auth-card { margin: 0; }
+.auth-card { display: grid; gap: 16px; min-width: 0; overflow-wrap: anywhere; }
+.auth-card > p, .auth-card > form, .auth-card > .auth-links { margin: 0; }
+.auth-card > p { line-height: 1.6; }
+.auth-card > .auth-form { gap: 14px; }
+.auth-card > .auth-links { padding-top: 14px; border-top: 1px solid var(--color-border); gap: 10px; }
+.auth-card .auth-form input:not([type='checkbox']), .auth-card .auth-form select { min-width: 0; max-width: 100%; }
+.auth-card .auth-form input[type='checkbox'] { width: 18px; min-height: 18px; accent-color: var(--color-rose); }
+.auth-card .auth-link-button { min-height: 36px; text-align: start; }
+.auth-card .account-signout { width: 100%; color: var(--color-text); background: var(--color-surface-soft); border: 1px solid var(--color-border); }
+.auth-card .account-signout + p { font-size: 12px; color: var(--color-muted); }
+.auth-card .account-delete-link { color: var(--color-rose-dark); justify-self: start; }
+.legal-link-card { display: grid; gap: 12px; min-width: 0; padding: 18px; }
+.legal-link-card h2, .legal-link-card p { margin: 0; }
+.legal-link-card h2 { font-size: 15px; line-height: 1.5; }
+.legal-link-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.legal-link-grid .text-link { display: inline-flex; align-items: center; min-height: 40px; margin: 0; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.legal-link-card .legal-contact { border-top: 1px solid var(--color-border); padding-top: 12px; font-size: 12px; color: var(--color-muted); line-height: 1.6; overflow-wrap: anywhere; }
+.legal-contact .text-link { display: inline; margin: 0; font-size: inherit; }
+.love-connect-stack { gap: var(--love-card-gap); }
+.love-connect-stack > .settings-card, .love-connect-stack > .feature-page { min-width: 0; margin-block: 0; }
+.love-error-code { font-size: 11px; color: var(--color-muted); overflow-wrap: anywhere; user-select: text; }
+@media (max-width: 640px) {
+  .page-content { padding-inline: 16px; padding-block-end: 32px; }
+  .app-main { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-top: calc(74px + env(safe-area-inset-top, 0px)); scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .auth-page > .settings-card { padding: 18px; }
+  .auth-card .auth-submit { min-height: 46px; }
+  .auth-card .auth-form input:not([type='checkbox']) { font-size: 16px; }
+  .mobile-navigation .navigation-link { min-height: 48px; }
+}

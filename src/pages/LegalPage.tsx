@@ -39,13 +39,13 @@ export const legalCopy: Record<Locale, LegalCopy> = {
       terms: { title: '服务条款', paragraphs: [
         'Beta 免费且自愿。普通非露骨功能无需 18 岁声明，用户仍须符合适用的最低年龄及服务资格。成人露骨内容目前不可用，未来如开放须独立审核及年龄保障。功能可能变更或暂时不可用。',
         '尊重双方的隐私和界限。不得骚扰、胁迫、冒充他人或提交违法内容。任何一方均可拒绝任务、撤回同意、解绑、拉黑或离开。拒绝或撤回不得成为惩罚理由。',
-        'Love Coins 是虚拟游戏积分，不能兑换现金。外部礼物和金额记录不代表实际支付、转账或银行服务。成年私密模式和公开社区保持关闭。',
+        'Love Coins 是虚拟游戏积分，不能兑换现金。外部礼物和金额记录不代表实际支付、转账或银行服务。非露骨成人互动仅在双方独立声明成年并授权后使用；公开社区仍关闭。',
         '删除账号会同时删除相关双方的共享情侣记录。举报并非紧急求助渠道，也没有保证的处理时限。AI 可能出错，不是专业咨询、治疗或紧急援助。',
         '正式服务条款、运营者身份、适用管辖及支持流程仍需审核；本草稿不限制依法享有的权利。',
       ] },
       ai: { title: 'AI 数据处理声明', paragraphs: [
-        'AI 目前关闭。拟使用 Cloudflare Workers AI 的 Llama 3.3 70B（@cf/meta/llama-3.3-70b-instruct-fp8-fast，JSON Mode）。四语言合成测试已通过，但不保证每次输出准确或安全。',
-        '仅处理明确共享的修复观点。每次请求必须由双方查看并批准确切内容版本、服务商、模型和输出语言；未共享的观点不应进入该快照。LoveOS 保存通过验证的结果及共享修复记录。',
+        'AI 功能启用时使用 Cloudflare Workers AI 的 Llama 3.3 70B（@cf/meta/llama-3.3-70b-instruct-fp8-fast，JSON Mode）。四语言合成测试已通过，但不保证每次输出准确或安全。',
+        '感情调解仅处理明确共享的修复观点。日常助手在本人同意后处理本次对话文字，不读取相册或其他情侣资料。每次请求必须由双方查看并批准确切内容版本、服务商、模型和输出语言；未共享的观点不应进入该快照。LoveOS 保存通过验证的结果及共享修复记录。',
         '任一方可撤回同意。系统会遮除已存储的请求快照和结果，并在观察到撤回后阻止后续发布。已传给服务商的内容无法保证追回；之前创建的独立建议和任务不会自动删除。',
         '即使服务商将模型标记为零数据保留，也不等于 LoveOS 不保存结果或所有日志、元数据、备份均不存在。处理地区、例外及服务商条款仍待审核。',
         'AI 可能不准确、有偏见或不安全，不是裁判、心理治疗师或紧急响应服务。请勿用于施压或强迫和好，可选择非 AI 修复功能。',
@@ -74,13 +74,13 @@ export const legalCopy: Record<Locale, LegalCopy> = {
       terms: { title: '服務條款', paragraphs: [
         'Beta 免費且自願。一般非露骨功能無需 18 歲聲明，使用者仍須符合適用的最低年齡及服務資格。成人露骨內容目前不可用，未來如開放須獨立審查及年齡保障。功能可能變更或暫時無法使用。',
         '尊重雙方的隱私及界限。不得騷擾、脅迫、冒充他人或提交違法內容。任一方均可拒絕任務、撤回同意、解除綁定、封鎖或離開。拒絕或撤回不得成為處罰理由。',
-        'Love Coins 是虛擬遊戲點數，不能兌換現金。外部禮物及金額紀錄不代表實際付款、轉帳或銀行服務。成人私密模式及公開社群保持關閉。',
+        'Love Coins 是虛擬遊戲點數，不能兌換現金。外部禮物及金額紀錄不代表實際付款、轉帳或銀行服務。非露骨成人互動僅在雙方獨立聲明成年並授權後使用；公開社群仍關閉。',
         '刪除帳號會同時刪除相關雙方的共享伴侶紀錄。檢舉並非緊急求助管道，也沒有保證的處理期限。AI 可能出錯，並非專業諮詢、治療或緊急援助。',
         '正式服務條款、營運者身分、適用管轄及支援流程仍需審查；本草稿不限制依法享有的權利。',
       ] },
       ai: { title: 'AI 資料處理聲明', paragraphs: [
-        'AI 目前關閉。擬使用 Cloudflare Workers AI 的 Llama 3.3 70B（@cf/meta/llama-3.3-70b-instruct-fp8-fast，JSON Mode）。四語言合成測試已通過，但不保證每次輸出準確或安全。',
-        '僅處理明確共享的修復觀點。每次請求須由雙方查看並批准確切內容版本、服務商、模型及輸出語言；未共享觀點不應納入該快照。LoveOS 儲存通過驗證的結果及共享修復紀錄。',
+        'AI 功能啟用時使用 Cloudflare Workers AI 的 Llama 3.3 70B（@cf/meta/llama-3.3-70b-instruct-fp8-fast，JSON Mode）。四語言合成測試已通過，但不保證每次輸出準確或安全。',
+        '感情調解僅處理明確共享的修復觀點。日常助手在本人同意後處理本次對話文字，不讀取相簿或其他伴侶資料。每次請求須由雙方查看並批准確切內容版本、服務商、模型及輸出語言；未共享觀點不應納入該快照。LoveOS 儲存通過驗證的結果及共享修復紀錄。',
         '任一方可撤回同意。系統會遮蔽已儲存的請求快照及結果，並在觀察到撤回後阻止後續發布。已傳給服務商的內容無法保證取回；之前建立的獨立建議及任務不會自動刪除。',
         '即使服務商將模型標示為零資料保留，也不等於 LoveOS 不儲存結果或所有日誌、中繼資料及備份均不存在。處理地區、例外及服務商條款仍待審查。',
         'AI 可能不準確、有偏見或不安全，並非裁判、心理治療師或緊急應變服務。請勿用於施壓或強迫和好，可選擇非 AI 修復功能。',
@@ -109,13 +109,13 @@ export const legalCopy: Record<Locale, LegalCopy> = {
       terms: { title: 'Terms of Service', paragraphs: [
         'The beta is free and voluntary. Ordinary non-explicit features do not require an 18+ declaration; users must still meet applicable minimum age and service eligibility requirements. Explicit adult content is unavailable; any future availability requires separate review and age safeguards. Features may change or be unavailable.',
         'Respect privacy, consent and boundaries. Do not harass, coerce, impersonate or submit unlawful content. Either participant may refuse tasks, withdraw consent, unbind, block or leave. Refusal or withdrawal must not be penalized.',
-        'Love Coins are virtual game points, not cash or redeemable money. External gift and amount records do not provide payment, transfer or banking services. Adult private mode and public community remain disabled.',
+        'Love Coins are virtual game points, not cash or redeemable money. External gift and amount records do not provide payment, transfer or banking services. Non-explicit adult interactions require both partners’ adult self-declarations and opt-in; public community remains disabled.',
         'Account deletion removes associated shared relationship records for both participants. Reporting is not an emergency channel and no response time is guaranteed. AI may be wrong and is not professional advice, therapy or emergency assistance.',
         'Final terms, legal operator identity, applicable jurisdiction and support procedures require review. This draft does not restrict rights provided by applicable law.',
       ] },
       ai: { title: 'AI Processing Notice', paragraphs: [
-        'AI is currently disabled. The intended model is Cloudflare Workers AI Llama 3.3 70B (@cf/meta/llama-3.3-70b-instruct-fp8-fast, JSON Mode). Synthetic tests passed in four locales; accuracy and safety are not guaranteed for every result.',
-        'Only explicitly shared repair perspectives are selected. Both partners must review and approve the exact content version, provider, model and output locale for each request. Unshared perspectives are not intended to enter the snapshot. LoveOS stores validated output with the shared repair record.',
+        'When enabled, AI features use Cloudflare Workers AI Llama 3.3 70B (@cf/meta/llama-3.3-70b-instruct-fp8-fast, JSON Mode). Synthetic tests passed in four locales; accuracy and safety are not guaranteed for every result.',
+        'For mediation, only explicitly shared repair perspectives are selected. The daily assistant processes conversation text with the user’s consent, not photos or other couple records. Both partners must review and approve the exact content version, provider, model and output locale for each request. Unshared perspectives are not intended to enter the snapshot. LoveOS stores validated output with the shared repair record.',
         'Either partner can withdraw consent. The system redacts stored snapshots and results and blocks subsequent publication when withdrawal is observed. Content already transmitted to the provider cannot reliably be recalled. Previously created separate suggestions and missions are not automatically deleted.',
         'A provider zero-data-retention designation does not mean LoveOS stores no results or that all logs, metadata and backups are absent. Processing locations, exceptions and provider terms remain subject to review.',
         'AI may be inaccurate, biased or unsafe. It is not a judge, therapist or emergency response service. Do not use it to pressure a partner or force reconciliation. Non-AI repair options are available.',
@@ -144,13 +144,13 @@ export const legalCopy: Record<Locale, LegalCopy> = {
       terms: { title: 'Terma Perkhidmatan', paragraphs: [
         'Beta adalah percuma dan sukarela. Ciri biasa yang tidak eksplisit tidak memerlukan pengisytiharan 18+; pengguna masih perlu memenuhi umur minimum dan kelayakan perkhidmatan yang terpakai. Kandungan dewasa eksplisit tidak tersedia; sebarang pembukaan pada masa hadapan memerlukan semakan dan perlindungan umur berasingan. Ciri mungkin berubah atau tidak tersedia.',
         'Hormati privasi, persetujuan dan batasan. Jangan mengganggu, memaksa, menyamar atau menghantar kandungan yang menyalahi undang-undang. Mana-mana pasangan boleh menolak tugas, menarik balik persetujuan, memutuskan pautan, menyekat atau meninggalkan perkhidmatan. Penolakan atau penarikan persetujuan tidak boleh dihukum.',
-        'Love Coins ialah mata permainan maya, bukan wang tunai dan tidak boleh ditebus kepada wang. Rekod hadiah luar dan amaun bukan perkhidmatan pembayaran, pemindahan wang atau perbankan. Mod peribadi dewasa dan komuniti awam kekal dinyahaktifkan.',
+        'Love Coins ialah mata permainan maya, bukan wang tunai dan tidak boleh ditebus kepada wang. Rekod hadiah luar dan amaun bukan perkhidmatan pembayaran, pemindahan wang atau perbankan. Interaksi dewasa tidak eksplisit memerlukan pengisytiharan dewasa dan persetujuan kedua-dua pasangan; komuniti awam kekal dinyahaktifkan.',
         'Pemadaman akaun membuang rekod hubungan bersama berkaitan untuk kedua-dua pasangan. Pelaporan bukan saluran kecemasan dan masa tindak balas tidak dijamin. AI boleh tersilap dan bukan nasihat profesional, terapi atau bantuan kecemasan.',
         'Terma akhir, identiti sah pengendali, bidang kuasa terpakai dan prosedur sokongan masih perlu disemak. Draf ini tidak mengehadkan hak di bawah undang-undang terpakai.',
       ] },
       ai: { title: 'Notis Pemprosesan AI', paragraphs: [
-        'AI kini dinyahaktifkan. Model yang dirancang ialah Cloudflare Workers AI Llama 3.3 70B (@cf/meta/llama-3.3-70b-instruct-fp8-fast, JSON Mode). Ujian sintetik dalam empat bahasa telah lulus, tetapi ketepatan dan keselamatan setiap hasil tidak dijamin.',
-        'Hanya pandangan pemulihan hubungan yang dikongsi secara jelas dipilih. Kedua-dua pasangan mesti menyemak dan meluluskan versi kandungan, penyedia, model dan bahasa output yang tepat untuk setiap permintaan. Pandangan yang tidak dikongsi tidak sepatutnya dimasukkan. LoveOS menyimpan hasil yang disahkan bersama rekod pemulihan bersama.',
+        'Apabila diaktifkan, ciri AI menggunakan Cloudflare Workers AI Llama 3.3 70B (@cf/meta/llama-3.3-70b-instruct-fp8-fast, JSON Mode). Ujian sintetik dalam empat bahasa telah lulus, tetapi ketepatan dan keselamatan setiap hasil tidak dijamin.',
+        'Untuk mediasi, hanya pandangan pemulihan yang dikongsi secara jelas dipilih. Pembantu harian memproses teks perbualan selepas persetujuan pengguna, bukan foto atau rekod pasangan lain. Kedua-dua pasangan mesti menyemak dan meluluskan versi kandungan, penyedia, model dan bahasa output yang tepat untuk setiap permintaan. Pandangan yang tidak dikongsi tidak sepatutnya dimasukkan. LoveOS menyimpan hasil yang disahkan bersama rekod pemulihan bersama.',
         'Mana-mana pasangan boleh menarik balik persetujuan. Sistem menyunting keluar kandungan salinan permintaan dan hasil yang disimpan, serta menghalang penerbitan seterusnya apabila penarikan dikesan. Kandungan yang telah dihantar kepada penyedia tidak boleh dijamin dapat ditarik semula. Cadangan dan tugas berasingan yang telah diwujudkan tidak dipadam secara automatik.',
         'Penetapan sifar pengekalan data oleh penyedia tidak bermakna LoveOS tidak menyimpan hasil atau semua log, metadata dan sandaran tidak wujud. Lokasi pemprosesan, pengecualian dan terma penyedia masih perlu disemak.',
         'AI mungkin tidak tepat, berat sebelah atau tidak selamat. Ia bukan hakim, ahli terapi atau perkhidmatan kecemasan. Jangan gunakannya untuk menekan pasangan atau memaksa perdamaian. Pilihan pemulihan tanpa AI tersedia.',
@@ -175,16 +175,16 @@ function useLegalCopy() {
 export function LegalLinks() {
   const { locale, copy } = useLegalCopy()
   return (
-    <nav className="settings-card" lang={locale} aria-label={copy.title}>
+    <nav className="settings-card legal-link-card" lang={locale} aria-label={copy.title}>
       <h2><Link className="text-link" to="/legal">{copy.title}</Link></h2>
-      <div className="auth-links">
+      <div className="legal-link-grid">
         {kinds.map((kind) => (
           <Link key={kind} className="text-link" to={`/legal/${kind}`}>
             {copy.policies[kind].title}
           </Link>
         ))}
       </div>
-      <p>{copy.contact}: <a className="text-link" href={`mailto:${contact}`}>{contact}</a></p>
+      <p className="legal-contact">{copy.contact}: <a className="text-link" href={`mailto:${contact}`}>{contact}</a></p>
     </nav>
   )
 }

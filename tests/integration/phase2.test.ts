@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { expect, it } from 'vitest'
+import { loadCoupleState } from '../../src/features/couple/coupleService'
 
 const localUrl = 'http://127.0.0.1:54321'
 const mailUrl = 'http://127.0.0.1:54324'
@@ -104,6 +105,7 @@ it('verifies email and isolates two independently authenticated couples', async 
           .insert({ user_id: signup.user.id, display_name: `User ${index}` }),
       )
       clients.push(client)
+      expect((await loadCoupleState(client, signup.user.id)).couple).toBeNull()
     }
 
     for (const [creator, recipient] of [
@@ -140,6 +142,11 @@ it('verifies email and isolates two independently authenticated couples', async 
       ).not.toBe('40P01')
     }
 
+    for (let index = 0; index < clients.length; index++) {
+      const state = await loadCoupleState(clients[index], users[index])
+      expect(state.couple).not.toBeNull()
+      expect(state.couple?.partner_user_id).toBe(users[index ^ 1])
+    }
     const coupleA = requireSuccess(
       await clients[0].from('couples').select('id'),
     )

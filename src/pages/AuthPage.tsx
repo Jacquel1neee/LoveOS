@@ -432,7 +432,7 @@ export function AccountPage() {
           </form>
         )}
         <button
-          className="auth-submit"
+          className="auth-submit account-signout"
           type="button"
           disabled={busy}
           onClick={() => void signOut()}
@@ -443,7 +443,7 @@ export function AccountPage() {
         {!deleted && !deleting && (
           <button
             type="button"
-            className="auth-link-button"
+            className="auth-link-button account-delete-link"
             disabled={busy}
             onClick={() => setDeleting(true)}
           >
