@@ -1,10 +1,17 @@
+import { useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRight, Heart, Leaf, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { useAuth } from '../features/auth/AuthContext'
 import { useCouple } from '../features/couple/useCouple'
 import { WalletSummary } from '../features/wallet/WalletSummary'
 import { useMissions } from '../features/missions/useMissions'
+import { MissionCreateForm } from '../features/missions/MissionCreateForm'
+import { MissionSheet } from '../features/missions/MissionSheet'
+import { QuickMissionReview } from '../features/missions/QuickMissionReview'
+import { transitionMission, type MissionAction, type MissionTask } from '../features/missions/missionService'
 import {
   daysTogether,
   nextAnniversary,
@@ -14,8 +21,8 @@ export function HomePage() {
   const { t } = useTranslation()
   const { client, session } = useAuth()
   const coupleQuery = useCouple()
-  if (session?.user.email_confirmed_at && coupleQuery.data?.couple) {
-    return <ConnectedHome userId={session.user.id} />
+  if (client && session?.user.email_confirmed_at && coupleQuery.data?.couple) {
+    return <ConnectedHome key={session.user.id + coupleQuery.data.couple.id} client={client} userId={session.user.id} />
   }
 
   return (
@@ -148,7 +155,7 @@ export function HomePage() {
   )
 }
 
-function CoupleSummary() {
+function CoupleSummary({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation()
   const query = useCouple()
   if (query.isError) return <p role="alert">{t('couple.error')}</p>
@@ -166,15 +173,19 @@ function CoupleSummary() {
       dateStyle: 'medium',
     }).format(new Date(`${value}T00:00:00`))
   return (
-    <section className="settings-card couple-card">
+    <section className={`settings-card couple-card${compact ? ' love-couple-compact' : ''}`}>
       <h2>{couple.couple_name}</h2>
-      <p>{t('couple.mine', { name: displayName ?? '—' })}</p>
-      <p>{t('couple.partner', { name: partnerName })}</p>
+      {compact ? <div className="love-couple-names"><span>{displayName ?? '—'}</span><Heart size={20} aria-hidden="true" /><span>{partnerName}</span></div> : <>
+        <p>{t('couple.mine', { name: displayName ?? '—' })}</p>
+        <p>{t('couple.partner', { name: partnerName })}</p>
+      </>}
       {days === null ? (
         <p>{t('coupleModes.startDate')}</p>
       ) : (
         <p>{t('coupleModes.daysTogether', { days })}</p>
       )}
+      <details className="love-quick-advanced" open={compact ? undefined : true}>
+      <summary>{t('coupleModes.settings')}</summary>
       {anniversary ? (
         <p>
           {t('coupleModes.anniversary', {
@@ -201,6 +212,7 @@ function CoupleSummary() {
       <Link className="text-link" to="/couple/invite">
         {t('couple.open')} <ArrowUpRight size={15} />
       </Link>
+      </details>
     </section>
   )
 }
@@ -222,38 +234,116 @@ function ModeBadges({ modes }: { modes: string[] }) {
   )
 }
 
-function ConnectedHome({ userId }: { userId: string }) {
+function ConnectedHome({ client, userId }: { client: SupabaseClient; userId: string }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const coupleQuery = useCouple()
   const couple = coupleQuery.data?.couple
   const enabled = !!couple && (couple.active_modes.includes('mission') || couple.active_modes.includes('rpg'))
   const query = useMissions(enabled ? couple?.id ?? null : null)
   const paused = coupleQuery.data?.game?.game_paused ?? false
-  const canCreate = !!couple
+  const [creating, setCreating] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const lock = useRef(false)
   const tasks = query.data?.tasks.filter((task) =>
-    (task.assigned_to === userId && ['published', 'accepted', 'in_progress', 'revision_requested'].includes(task.status)) ||
+    (task.assigned_to === userId && ['published', 'accepted', 'in_progress', 'revision_requested', 'reviewed'].includes(task.status)) ||
     (task.created_by === userId && ['draft', 'submitted', 'reviewed', 'disputed'].includes(task.status))
   ) ?? []
+
+  async function act(task: MissionTask, action: MissionAction | 'quick_submit', payload: Record<string, unknown> = {}) {
+    if (busy || lock.current || !couple || !enabled) return
+    lock.current = true
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      if (action === 'quick_submit') {
+        if (task.status === 'accepted') await transitionMission(client, task.id, 'start')
+        await transitionMission(client, task.id, 'submit', { notes: t('missions.quick.doneNote') })
+      } else {
+        await transitionMission(client, task.id, action, payload)
+      }
+      setNotice(t('missions.quick.updated'))
+    } catch {
+      setError(t('missions.quick.actionUncertain'))
+    } finally {
+      try {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['missions'] }),
+          queryClient.invalidateQueries({ queryKey: ['wallet-overview'] }),
+          queryClient.invalidateQueries({ queryKey: ['wallet-transactions'] }),
+        ])
+      } finally {
+        lock.current = false
+        setBusy(false)
+      }
+    }
+  }
+
   return (
     <div className="page-stack love-connected-home">
       <header className="welcome-row"><div><p className="eyebrow">LOVEOS ♡</p><h1>{t('home.title')}</h1></div></header>
-      <CoupleSummary />
+      <CoupleSummary compact />
       <WalletSummary />
       <div className="love-home-shortcuts">
-        <Link className="auth-submit" to={enabled && canCreate && !paused ? '/missions?new=1' : '/missions'}>{t(enabled && canCreate && !paused ? 'missions.quick.sendShortcut' : 'missions.title')}</Link>
+        {enabled && !paused && query.data && couple ? (
+          <button type="button" className="auth-submit" disabled={busy}
+            onClick={() => { setError(''); setNotice(''); setCreating(true) }}>{t('missions.quick.sendShortcut')}</button>
+        ) : <Link className="auth-submit" to="/missions">{t('missions.title')}</Link>}
         <Link className="love-home-link" to="/rewards">{t('market.title')}</Link>
+      </div>
+      {creating && enabled && !paused && query.data && couple && (
+        <MissionSheet title={t('missions.createTitle')} busy={busy} onClose={() => setCreating(false)}>
+          <MissionCreateForm client={client} partnerUserId={couple.partner_user_id} templates={query.data.templates}
+            busy={busy} setBusy={setBusy} onCreated={async (taskId, published) => {
+              await queryClient.invalidateQueries({ queryKey: ['missions'] })
+              setCreating(false)
+              if (published) setNotice(t('missions.quick.sent'))
+              else navigate(`/missions/${taskId}`)
+            }} />
+        </MissionSheet>
+      )}
+      {notice && <p className="love-home-success" role="status">♡ {notice}</p>}
+      {error && <p className="auth-error" role="alert">{error}</p>}
+      {paused && <p className="mission-pause-note" role="status">{t('missions.paused')}</p>}
+      <section className="settings-card couple-card love-home-tasks">
+        <div className="mission-page-heading"><h2>{t('missions.quick.next')}</h2><Link className="text-link" to="/missions">{t('missions.title')}</Link></div>
+        {!enabled ? <p>{t('missions.noMode')}</p> : query.isPending ? <p role="status">{t('missions.loading')}</p> : query.isError ? <p role="alert">{t('missions.error')}</p> : tasks.length === 0 ? <p>{t('missions.quick.empty')}</p> : tasks.slice(0, 4).map((task) => {
+          const creator = task.created_by === userId
+          const assignee = task.assigned_to === userId
+          const simple = !task.description.trim() && !task.completion_requirements.trim() && !query.data?.checklist.some((item) => item.task_id === task.id)
+          const submission = query.data?.submissions.filter((item) => item.task_id === task.id).sort((a, b) => b.submission_number - a.submission_number)[0]
+          return (
+            <article className="love-home-action-card" key={task.id}>
+              <Link className="love-home-task" to={`/missions/${task.id}`}>
+                <span><strong>{task.title}</strong><small>{t(`missions.statuses.${task.status}`)} · {t(creator ? 'missions.createdByMe' : 'missions.assignedToMe')}</small></span>
+                <span>{task.base_reward} LC <ArrowUpRight size={15} aria-hidden="true" /></span>
+              </Link>
+              <div className="love-quick-options">
+                {assignee && task.status === 'published' && <>
+                  {!paused && simple && <button className="auth-submit" type="button" disabled={busy} onClick={() => void act(task, 'accept')}>{t('missions.actions.accept')}</button>}
+                  <button className="auth-link-button" type="button" disabled={busy} onClick={() => void act(task, 'decline')}>{t('missions.actions.decline')}</button>
+                </>}
+                {assignee && !paused && simple && ['accepted', 'in_progress'].includes(task.status) && (
+                  <button className="auth-submit" type="button" disabled={busy} onClick={() => void act(task, 'quick_submit')}>{t('missions.quick.finish')}</button>
+                )}
+                {creator && !paused && task.status === 'draft' && <button className="auth-submit" type="button" disabled={busy} onClick={() => void act(task, 'publish')}>{t('missions.actions.publish')}</button>}
+                {creator && !paused && task.status === 'reviewed' && <button className="auth-submit" type="button" disabled={busy} onClick={() => void act(task, 'complete')}>{t('missions.quick.settle')}</button>}
+              </div>
+              {creator && !paused && simple && task.status === 'submitted' && task.bonus_reward === 0 && submission && (
+                <QuickMissionReview key={submission.id} task={task} submission={submission} busy={busy} onReview={(payload) => void act(task, 'review', payload)} />
+              )}
+            </article>
+          )
+        })}
+      </section>
+      <div className="love-home-shortcuts">
         <Link className="love-home-link" to="/challenges">{t('challenges.title')}</Link>
         <Link className="love-home-link" to="/repair">{t('home.discoverRepair')}</Link>
       </div>
-      <section className="settings-card couple-card love-home-tasks">
-        <div className="mission-page-heading"><h2>{t('missions.quick.next')}</h2><Link className="text-link" to="/missions">{t('missions.title')}</Link></div>
-        {!enabled ? <p>{t('missions.noMode')}</p> : query.isPending ? <p role="status">{t('missions.loading')}</p> : query.isError ? <p role="alert">{t('missions.error')}</p> : tasks.length === 0 ? <p>{t('missions.quick.empty')}</p> : tasks.slice(0, 4).map((task) => (
-          <Link className="love-home-task" key={task.id} to={`/missions/${task.id}`}>
-            <span><strong>{task.title}</strong><small>{t(`missions.statuses.${task.status}`)} · {t(task.created_by === userId ? 'missions.createdByMe' : 'missions.assignedToMe')}</small></span>
-            <span>{task.base_reward} LC <ArrowUpRight size={15} aria-hidden="true" /></span>
-          </Link>
-        ))}
-      </section>
       <details className="settings-card couple-card love-quick-advanced">
         <summary>{t('missions.quick.more')}</summary>
         <div className="love-home-shortcuts">

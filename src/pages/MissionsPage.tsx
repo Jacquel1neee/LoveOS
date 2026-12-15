@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useAuth } from '../features/auth/AuthContext'
 import { MissionCreateForm } from '../features/missions/MissionCreateForm'
+import { MissionSheet } from '../features/missions/MissionSheet'
 import {
   expireOverdueMissions,
   transitionMission,
@@ -212,6 +213,7 @@ function MissionsWorkspace({
           {error}
         </p>
       )}
+      <details className="love-quick-advanced love-mission-stats"><summary>{t('missions.stats')}</summary>
       <section className="mission-stats" aria-label={t('missions.stats')}>
         {stats.map((stat) => (
           <article className="mission-stat" key={stat.key}>
@@ -220,6 +222,7 @@ function MissionsWorkspace({
           </article>
         ))}
       </section>
+      </details>
       {canManage && !paused && (
         <button
           className="auth-submit mission-create-toggle"
@@ -232,6 +235,7 @@ function MissionsWorkspace({
         </button>
       )}
       {creating && canManage && !paused && (
+        <MissionSheet title={t('missions.createTitle')} busy={busy} onClose={() => setCreating(false)}>
         <MissionCreateForm
           client={client}
           partnerUserId={couple.partner_user_id}
@@ -245,6 +249,7 @@ function MissionsWorkspace({
             else navigate(`/missions/${taskId}`)
           }}
         />
+        </MissionSheet>
       )}
       <section className="settings-card couple-card mission-list-section">
         <div className="love-quick-options" role="group" aria-label={t('missions.filter')}>
