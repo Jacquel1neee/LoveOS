@@ -177,12 +177,44 @@ it('verifies email and isolates two independently authenticated couples', async 
         new_custom_mode_name: null,
       }),
     )
+    // Real PostgREST rows: no designated permission lead returns SQL NULL.
+    // A valid proposal must not prevent either partner from loading the app.
+    for (let index = 0; index < 2; index++) {
+      const raw = requireSuccess(await clients[index].rpc('my_mode_proposals'))
+      const row = raw.find((item: { id: string }) => item.id === modeProposal)
+      expect(row).toBeDefined()
+      expect(row.permission_lead_is_me).toBeNull()
+      const state = await loadCoupleState(clients[index], users[index])
+      expect(state.couple?.partner_user_id).toBe(users[index ^ 1])
+      expect(state.modes.find(item => item.id === modeProposal)).toMatchObject({
+        state: 'pending', permission_lead_is_me: false, proposed_by_me: index === 0,
+      })
+    }
+    const other = await loadCoupleState(clients[2], users[2])
+    expect(other.modes.some(item => item.id === modeProposal)).toBe(false)
     requireSuccess(
       await clients[1].rpc('decide_couple_modes', {
         proposal_id: modeProposal,
         approve: true,
       }),
     )
+    for (let index = 0; index < 2; index++) {
+      const state = await loadCoupleState(clients[index], users[index])
+      expect(state.couple?.active_modes).toContain('mission')
+      expect(state.modes.find(item => item.id === modeProposal)).toMatchObject({
+        state: 'accepted', permission_lead_is_me: false,
+      })
+    }
+    const leadProposal = requireSuccess(await clients[2].rpc('propose_couple_modes', {
+      new_modes: ['princess'], new_permission_lead: users[2], new_custom_mode_name: null,
+    }))
+    for (let index = 2; index < 4; index++) {
+      const state = await loadCoupleState(clients[index], users[index])
+      expect(state.modes.find(item => item.id === leadProposal)).toMatchObject({
+        state: 'pending', permission_lead_is_me: index === 2,
+      })
+    }
+    requireSuccess(await clients[2].rpc('cancel_couple_mode_proposal', { proposal_id: leadProposal }))
     const today = new Date().toISOString().slice(0, 10)
     const due = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
     missionId = requireSuccess(

@@ -40,7 +40,9 @@ const proposalSchema = z.object({
   proposed_by_me: z.boolean(),
   proposer_name: z.string().nullable(),
   modes: z.array(z.string()),
-  permission_lead_is_me: z.boolean(),
+  // SQL equality returns null when a proposal has no designated lead.
+  // Normalize only explicit null; missing fields and other invalid types still fail.
+  permission_lead_is_me: z.boolean().nullable().transform(value => value === true),
   custom_mode_name: z.string().nullable(),
   state: z.enum([
     'pending',
