@@ -1,0 +1,31 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(13);
+insert into auth.users(id,email,aud,role,created_at,updated_at,email_confirmed_at) values
+ ('00000000-0000-0000-0000-0000000000c1','admission-a@example.test','authenticated','authenticated',now(),now(),now()),
+ ('00000000-0000-0000-0000-0000000000c2','admission-b@example.test','authenticated','authenticated',now(),now(),now());
+update private.loveos_admission_config set gate_active=true,public_google=true where singleton;
+select is(public.before_beta_user_created('{"user":{"email":"unlisted@example.test","app_metadata":{"provider":"google"}}}'::jsonb),'{}'::jsonb,'public Google signup accepted');
+select ok(public.before_beta_user_created('{"user":{"email":"unlisted@example.test","app_metadata":{"provider":"email"}}}'::jsonb) ? 'error','unlisted password signup remains denied');
+select ok(not has_function_privilege('authenticated','public.before_beta_user_created(jsonb)','execute'),'hook unavailable to clients');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000c1',true);
+select set_config('request.jwt.claim.role','authenticated',true);
+select set_config('request.method','POST',true);
+select set_config('request.path','/rpc/create_couple_invitation',true);
+select is(public.loveos_age_declared(),false,'no age declaration initially');
+select throws_ok('select public.loveos_admission_pre_request()','42501','age confirmation required','unconfirmed cannot use business RPC');
+select throws_ok($$insert into public.profiles(user_id,display_name) values(auth.uid(),'A')$$,'42501',null,'restrictive RLS blocks writes');
+select throws_ok('select public.loveos_confirm_age(false)','42501','adult self-declaration and verified account required','declining does not grant access');
+select set_config('request.path','/rpc/loveos_confirm_age',true);
+select lives_ok('select public.loveos_admission_pre_request()','confirmation RPC permitted');
+select is(public.loveos_confirm_age(true),true,'verified user can self declare');
+select is(public.loveos_age_declared(),true,'declaration persisted');
+select set_config('request.path','/rpc/create_couple_invitation',true);
+select lives_ok('select public.loveos_admission_pre_request()','admitted user can use RPC');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000c2',true);
+select is(public.loveos_age_declared(),false,'declarations isolated by account');
+select throws_ok('select public.loveos_admission_pre_request()','42501','age confirmation required','other account still denied');
+reset role;
+select * from finish();
+rollback;

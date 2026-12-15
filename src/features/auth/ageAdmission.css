@@ -1,0 +1,8 @@
+.love-age-gate{max-width:440px;margin:24px auto;display:grid;gap:16px;padding:24px;border-radius:22px;line-height:1.6}
+.love-age-gate h1,.love-age-gate p{margin:0;overflow-wrap:anywhere}
+.love-age-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:22px;background:var(--color-rose-soft);color:var(--color-rose-dark);font-size:24px;font-weight:750}
+.love-age-caption{font-size:13px;color:var(--color-muted)}
+.love-age-confirm{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600}
+.love-age-confirm input{width:22px;height:22px;accent-color:var(--color-rose);flex:none}
+.love-age-gate .auth-submit,.love-age-gate .secondary-button{width:100%;min-height:44px;white-space:normal}
+.love-age-warning{padding:12px;background:var(--color-rose-soft);border-radius:12px}

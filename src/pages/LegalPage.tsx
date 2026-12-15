@@ -26,18 +26,18 @@ export function legalLocale(language: string | undefined): Locale {
 export const legalCopy: Record<Locale, LegalCopy> = {
   'zh-CN': {
     title: '关于 LoveOS',
-    notice: '私人 Beta 政策草稿 · 2026-12-14。运营及法律审核尚未完成，暂不开放真实用户注册。以下说明当前实现及拟议政策，而非完整法律保证。',
+    notice: 'Beta 政策草稿 · 2026-12-15。Google 注册可在运营者完成上线审核后开放；年龄为自我声明。法律及运营审核仍需完成，以下不是完整法律保证。',
     contact: '客服及隐私联系', back: '返回政策目录', language: '简体中文',
     policies: {
       privacy: { title: '隐私政策', paragraphs: [
-        'LoveOS 由独立个人开发者运营，计划在马来西亚提供免费、邀请制的 18 岁以上私人 Beta。运营者法律身份、适用法律及用户权利流程仍待审核。',
+        'LoveOS 由独立个人开发者运营，面向年满 18 岁的成年人，计划免费开放 Google 注册。我们保存年龄声明时间与版本，不收集生日或身份证；游戏及共同宠物进度作为共享情侣资料保存。运营者法律身份、适用法律及用户权利流程仍待审核。',
         '我们处理账号邮箱、个人资料、伴侣绑定、共享活动、虚拟积分、外部礼物及支出记录、用户输入的私密或共享修复观点，以及举报。认证由 Supabase 管理；浏览器同源脚本可访问会话凭据。应用不处理实际资金或支付凭据。',
         'Supabase 数据库位于新加坡；Cloudflare 提供网站及 Worker 托管，Google 提供 OAuth 和 Gmail 邮件服务。AI 启用后才按单独授权处理选定共享观点。服务商的处理地区、日志、备份、跨境传输及删除限制仍需审核。',
         '伴侣可访问有意共享的记录。解绑结束当前共享访问，但部分历史记录仍可能保留。删除任一方账号会移除涉及该用户的当前及历史情侣关系和双方共享记录；举报可能继续保留。服务商及备份的全面删除尚未验证。',
         '举报可由获授权的管理人员查看，不向被举报人展示；目前没有专职审核或紧急响应服务。有关访问、更正、删除或投诉，请联系下方邮箱。不要通过邮件发送密码、验证码或不必要的私密资料。',
       ] },
       terms: { title: '服务条款', paragraphs: [
-        '私人 Beta 免费，限获邀请且年满 18 岁的自愿参与者；年龄资格的技术验证和正式注册仍待验收。功能可能变更或暂时不可用。',
+        'Beta 免费且自愿，仅限年满 18 岁的成年人。用户须如实声明年龄；自我声明并非独立年龄验证。Google 注册仅在运营者开放后可用。功能可能变更或暂时不可用。',
         '尊重双方的隐私和界限。不得骚扰、胁迫、冒充他人或提交违法内容。任何一方均可拒绝任务、撤回同意、解绑、拉黑或离开。拒绝或撤回不得成为惩罚理由。',
         'Love Coins 是虚拟游戏积分，不能兑换现金。外部礼物和金额记录不代表实际支付、转账或银行服务。成年私密模式和公开社区保持关闭。',
         '删除账号会同时删除相关双方的共享情侣记录。举报并非紧急求助渠道，也没有保证的处理时限。AI 可能出错，不是专业咨询、治疗或紧急援助。',
@@ -61,18 +61,18 @@ export const legalCopy: Record<Locale, LegalCopy> = {
   },
   'zh-TW': {
     title: '關於 LoveOS',
-    notice: '私人 Beta 政策草稿 · 2026-12-14。營運及法律審查尚未完成，暫不開放真實使用者註冊。以下說明目前實作及擬議政策，而非完整法律保證。',
+    notice: 'Beta 政策草稿 · 2026-12-15。Google 註冊可在營運者完成上線審查後開放；年齡為自我聲明。法律及營運審查仍需完成，以下不是完整法律保證。',
     contact: '客服及隱私聯絡', back: '返回政策目錄', language: '繁體中文',
     policies: {
       privacy: { title: '隱私權政策', paragraphs: [
-        'LoveOS 由獨立個人開發者營運，計畫在馬來西亞提供免費、邀請制的 18 歲以上私人 Beta。營運者法律身分、適用法律及使用者權利流程仍待審查。',
+        'LoveOS 由獨立個人開發者營運，面向年滿 18 歲的成年人，計畫免費開放 Google 註冊。我們儲存年齡聲明時間與版本，不收集生日或身分證；遊戲及共同寵物進度作為共享伴侶資料儲存。營運者法律身分、適用法律及使用者權利流程仍待審查。',
         '我們處理帳號電子郵件、個人資料、伴侶綁定、共享活動、虛擬點數、外部禮物及支出紀錄、使用者輸入的私密或共享修復觀點，以及檢舉。認證由 Supabase 管理；瀏覽器同源指令碼可存取工作階段憑證。本應用程式不處理實際資金或付款憑證。',
         'Supabase 資料庫位於新加坡；Cloudflare 提供網站及 Worker 託管，Google 提供 OAuth 及 Gmail 郵件服務。AI 啟用後才依個別授權處理選定共享觀點。服務商處理地區、日誌、備份、跨境傳輸及刪除限制仍需審查。',
         '伴侶可存取有意共享的紀錄。解除綁定會終止目前共享存取，但部分歷史紀錄仍可能保留。刪除任一方帳號會移除涉及該使用者的目前及歷史伴侶關係和雙方共享紀錄；檢舉可能繼續保留。服務商及備份的完整刪除尚未驗證。',
         '檢舉可由獲授權的管理人員查看，不向被檢舉人展示；目前沒有專職審核或緊急應變服務。關於存取、更正、刪除或申訴，請聯絡下方信箱。請勿透過郵件傳送密碼、驗證碼或不必要的私密資料。',
       ] },
       terms: { title: '服務條款', paragraphs: [
-        '私人 Beta 免費，限獲邀請且年滿 18 歲的自願參與者；年齡資格的技術驗證及正式註冊仍待驗收。功能可能變更或暫時無法使用。',
+        'Beta 免費且自願，僅限年滿 18 歲的成年人。使用者須如實聲明年齡；自我聲明並非獨立年齡驗證。Google 註冊僅在營運者開放後可用。功能可能變更或暫時無法使用。',
         '尊重雙方的隱私及界限。不得騷擾、脅迫、冒充他人或提交違法內容。任一方均可拒絕任務、撤回同意、解除綁定、封鎖或離開。拒絕或撤回不得成為處罰理由。',
         'Love Coins 是虛擬遊戲點數，不能兌換現金。外部禮物及金額紀錄不代表實際付款、轉帳或銀行服務。成人私密模式及公開社群保持關閉。',
         '刪除帳號會同時刪除相關雙方的共享伴侶紀錄。檢舉並非緊急求助管道，也沒有保證的處理期限。AI 可能出錯，並非專業諮詢、治療或緊急援助。',
@@ -96,18 +96,18 @@ export const legalCopy: Record<Locale, LegalCopy> = {
   },
   en: {
     title: 'About LoveOS',
-    notice: 'Private Beta policy draft · 14 December 2026. Operational and legal review is incomplete; real-user enrollment is not open. This describes current implementation and proposed policies, not a comprehensive legal guarantee.',
+    notice: 'Beta policy draft · 15 December 2026. Google registration may be opened after operator release review. Age eligibility is self-declared. Legal and operational review remains necessary; this is not a comprehensive legal guarantee.',
     contact: 'Support and privacy contact', back: 'Back to policies', language: 'English',
     policies: {
       privacy: { title: 'Privacy Policy', paragraphs: [
-        'LoveOS is operated by an independent individual developer. The planned private beta is free, invitation-only, for adults aged 18 or over in Malaysia. The legal operator identity, applicable laws and user-rights procedures still require review.',
+        'LoveOS is operated by an independent individual developer for adults aged 18 or over, with free Google registration planned. We store the time and version of the age self-declaration, not a birth date or identity document. Game and shared-pet progress are shared couple records. Legal operator identity, applicable laws and user-rights procedures still require review.',
         'We process account email, profile details, partner links, shared activity, virtual points, external gift and expense records, private or shared repair perspectives entered by users, and reports. Supabase manages authentication; same-origin browser scripts can access session credentials. LoveOS does not process real funds or payment credentials.',
         'The Supabase database is in Singapore. Cloudflare provides web and Worker hosting; Google provides OAuth and Gmail delivery. If AI is enabled, selected shared perspectives are processed with separate consent. Provider locations, logs, backups, international transfers and erasure limitations require review.',
         'Active partners can access records intended to be shared. Unbinding ends active shared access, but some history may remain. Deleting either account removes current and historical couples involving that user and their shared records for both partners. Reports may remain. Comprehensive provider and backup erasure is unverified.',
         'Reports may be viewed by authorized administrators, not by the reported person. There is no dedicated moderator or emergency response service. Contact the email below for access, correction, deletion or complaints. Do not email passwords, verification codes or unnecessary private details.',
       ] },
       terms: { title: 'Terms of Service', paragraphs: [
-        'The private beta is free and voluntary, restricted to invited adults aged 18 or over. Technical age eligibility checks and real-user enrollment still require acceptance. Features may change or be unavailable.',
+        'The beta is free and voluntary, for adults aged 18 or over only. Users must declare their age truthfully; self-declaration is not independent age verification. Google registration is available only when the operator opens it. Features may change or be unavailable.',
         'Respect privacy, consent and boundaries. Do not harass, coerce, impersonate or submit unlawful content. Either participant may refuse tasks, withdraw consent, unbind, block or leave. Refusal or withdrawal must not be penalized.',
         'Love Coins are virtual game points, not cash or redeemable money. External gift and amount records do not provide payment, transfer or banking services. Adult private mode and public community remain disabled.',
         'Account deletion removes associated shared relationship records for both participants. Reporting is not an emergency channel and no response time is guaranteed. AI may be wrong and is not professional advice, therapy or emergency assistance.',
@@ -131,18 +131,18 @@ export const legalCopy: Record<Locale, LegalCopy> = {
   },
   ms: {
     title: 'Tentang LoveOS',
-    notice: 'Draf dasar Beta tertutup · 14 Disember 2026. Semakan operasi dan undang-undang belum selesai; pendaftaran pengguna sebenar belum dibuka. Ini menerangkan pelaksanaan semasa dan dasar cadangan, bukan jaminan undang-undang yang menyeluruh.',
+    notice: 'Draf dasar Beta · 15 Disember 2026. Pendaftaran Google boleh dibuka selepas semakan pelancaran oleh pengendali. Kelayakan umur berdasarkan pengisytiharan kendiri. Semakan undang-undang dan operasi masih diperlukan; ini bukan jaminan undang-undang yang menyeluruh.',
     contact: 'Hubungan sokongan dan privasi', back: 'Kembali ke senarai dasar', language: 'Bahasa Melayu',
     policies: {
       privacy: { title: 'Dasar Privasi', paragraphs: [
-        'LoveOS dikendalikan oleh pembangun individu bebas. Beta tertutup yang dirancang adalah percuma, melalui jemputan sahaja, untuk orang dewasa berumur 18 tahun ke atas di Malaysia. Identiti sah pengendali, undang-undang terpakai dan prosedur hak pengguna masih perlu disemak.',
+        'LoveOS dikendalikan oleh pembangun individu bebas untuk orang dewasa berumur 18 tahun ke atas, dengan pendaftaran Google percuma dirancang. Kami menyimpan masa dan versi pengisytiharan umur, bukan tarikh lahir atau dokumen identiti. Kemajuan permainan dan haiwan peliharaan bersama ialah rekod pasangan. Identiti sah pengendali, undang-undang terpakai dan prosedur hak pengguna masih perlu disemak.',
         'Kami memproses e-mel akaun, butiran profil, hubungan pasangan, aktiviti bersama, mata maya, rekod hadiah luar dan perbelanjaan, pandangan pemulihan hubungan yang peribadi atau dikongsi, serta laporan. Supabase mengurus pengesahan; skrip pelayar daripada origin yang sama boleh mengakses kelayakan sesi. LoveOS tidak memproses wang sebenar atau kelayakan pembayaran.',
         'Pangkalan data Supabase berada di Singapura. Cloudflare menyediakan pengehosan web dan Worker; Google menyediakan OAuth dan penghantaran Gmail. Jika AI diaktifkan, pandangan bersama terpilih diproses dengan persetujuan berasingan. Lokasi pemprosesan, log, sandaran, pemindahan antarabangsa dan had pemadaman penyedia masih perlu disemak.',
         'Pasangan aktif boleh mengakses rekod yang dimaksudkan untuk perkongsian. Pemutusan pautan menamatkan akses bersama aktif, tetapi sebahagian sejarah mungkin kekal. Pemadaman salah satu akaun membuang hubungan semasa dan lampau yang melibatkan pengguna itu serta rekod bersama kedua-dua pasangan. Laporan mungkin kekal. Pemadaman menyeluruh data penyedia dan sandaran belum disahkan.',
         'Laporan boleh dilihat oleh pentadbir yang diberi kuasa, bukan orang yang dilaporkan. Tiada moderator khusus atau perkhidmatan tindak balas kecemasan. Hubungi e-mel di bawah untuk akses, pembetulan, pemadaman atau aduan. Jangan e-mel kata laluan, kod pengesahan atau butiran peribadi yang tidak diperlukan.',
       ] },
       terms: { title: 'Terma Perkhidmatan', paragraphs: [
-        'Beta tertutup adalah percuma dan sukarela, khusus untuk orang dewasa berumur 18 tahun ke atas yang dijemput. Pengesahan kelayakan umur secara teknikal dan pendaftaran pengguna sebenar masih memerlukan ujian penerimaan. Ciri mungkin berubah atau tidak tersedia.',
+        'Beta adalah percuma dan sukarela, untuk orang dewasa berumur 18 tahun ke atas sahaja. Pengguna mesti mengisytiharkan umur dengan jujur; pengisytiharan kendiri bukan pengesahan umur bebas. Pendaftaran Google hanya tersedia apabila dibuka oleh pengendali. Ciri mungkin berubah atau tidak tersedia.',
         'Hormati privasi, persetujuan dan batasan. Jangan mengganggu, memaksa, menyamar atau menghantar kandungan yang menyalahi undang-undang. Mana-mana pasangan boleh menolak tugas, menarik balik persetujuan, memutuskan pautan, menyekat atau meninggalkan perkhidmatan. Penolakan atau penarikan persetujuan tidak boleh dihukum.',
         'Love Coins ialah mata permainan maya, bukan wang tunai dan tidak boleh ditebus kepada wang. Rekod hadiah luar dan amaun bukan perkhidmatan pembayaran, pemindahan wang atau perbankan. Mod peribadi dewasa dan komuniti awam kekal dinyahaktifkan.',
         'Pemadaman akaun membuang rekod hubungan bersama berkaitan untuk kedua-dua pasangan. Pelaporan bukan saluran kecemasan dan masa tindak balas tidak dijamin. AI boleh tersilap dan bukan nasihat profesional, terapi atau bantuan kecemasan.',
