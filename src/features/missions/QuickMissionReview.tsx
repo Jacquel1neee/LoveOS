@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { uxCopy } from '../../locales/ux'
 import type { MissionSubmission, MissionTask } from './missionService'
 
 export function QuickMissionReview({ task, submission, busy, onReview }: {
@@ -8,7 +9,8 @@ export function QuickMissionReview({ task, submission, busy, onReview }: {
   busy: boolean
   onReview: (payload: Record<string, unknown>) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const copy = uxCopy(i18n?.resolvedLanguage)
   const [stars, setStars] = useState(0)
   const [feedback, setFeedback] = useState('')
   return (
@@ -28,6 +30,9 @@ export function QuickMissionReview({ task, submission, busy, onReview }: {
             {star <= stars ? '★' : '☆'}
           </button>
         ))}
+      </div>
+      <div className="love-quick-options" role="group" aria-label={t('missions.feedback')}>
+        {copy.encouragement.map((phrase) => <button type="button" key={phrase} className="love-quick-chip" aria-pressed={feedback === phrase} disabled={busy} onClick={() => setFeedback(phrase)}>{phrase}</button>)}
       </div>
       <label>{t('missions.feedback')}
         <input value={feedback} onChange={(event) => setFeedback(event.target.value)}

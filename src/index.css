@@ -3512,3 +3512,107 @@ h1 {
 .love-couple-names { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 0; color: var(--color-rose-dark); font-size: 16px; font-weight: 650; }
 .love-couple-names span { overflow-wrap: anywhere; }
 .love-couple-compact details { text-align: start; }
+
+/* V0.2 unified everyday experience — retain the existing theme and consent UI. */
+:root {
+  --love-radius: 18px;
+  --love-action-height: 44px;
+}
+@media (min-width: 641px) {
+  .desktop-sidebar { width: 205px; padding: 24px 13px 18px; }
+  .app-main { margin-left: 205px; }
+  .topbar { height: 64px; }
+  .page-content { padding-top: 30px; }
+}
+.page-stack { gap: 20px; }
+.settings-card, .mission-task-card, .reward-card, .reward-redemption-card {
+  border-radius: var(--love-radius);
+  box-shadow: none;
+}
+.love-welcome-home .hero-card { min-height: 190px; padding-block: 24px; }
+.love-welcome-home .hero-card h2 { margin-top: 12px; font-size: clamp(25px, 3vw, 34px); }
+.love-welcome-home .foundation-card { min-height: 0; }
+.love-welcome-cta { display: inline-flex; width: auto; align-items: center; margin-top: 16px; padding-inline: 22px; min-height: 44px; }
+.love-home-state { display: grid; justify-items: start; gap: 14px; max-width: 540px; padding: 24px; }
+.love-home-state > svg { color: var(--color-rose-dark); }
+.love-home-state p { margin: 0; line-height: 1.65; }
+.love-home-state .auth-submit { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; width: auto; padding-inline: 22px; margin: 0; }
+.love-home-state .text-link { min-height: 44px; margin: 0; font-size: 13px; }
+.love-connected-home { max-width: 800px; margin-inline: auto; gap: 14px; }
+.love-connected-home .welcome-row { flex-direction: row; align-items: center; }
+.love-connected-home .welcome-row h1 { font-size: clamp(23px, 3vw, 30px); }
+.love-connected-home .welcome-row .text-link { margin: 0; font-size: 13px; min-height: 44px; flex-shrink: 0; }
+.love-couple-compact { padding: 19px; border-color: color-mix(in srgb, var(--color-rose) 20%, var(--color-border)); }
+.love-couple-compact h2 { font-size: 18px; }
+.love-couple-compact .love-couple-names { padding-block: 8px; }
+.love-couple-compact > p { margin: 5px 0; }
+.love-couple-compact > details > summary { font-size: 13px; }
+.love-home-tasks { padding: 16px; }
+.love-home-task strong { font-size: 15px; }
+.love-home-task > span:last-child { font-weight: 650; }
+.love-home-action-card { padding-block: 8px 13px; }
+.love-home-action-card:last-child { padding-bottom: 0; }
+.love-inline-review { margin-top: 6px; padding: 12px; border-radius: 14px; background: var(--color-surface-soft); }
+.love-quick-stars { justify-content: center; }
+.love-quick-stars button { background: transparent; border-color: transparent; }
+.love-quick-stars button[aria-pressed='true'] { background: var(--color-rose-soft); border-color: var(--color-rose); }
+.love-inline-review .love-quick-chip { font-size: 12px; }
+.love-experience-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; max-width: 980px; margin-bottom: 18px; }
+.love-experience-link { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 48px; border-radius: 14px; padding: 11px 13px; background: var(--color-rose-soft); color: var(--color-rose-dark); font-size: 13px; font-weight: 600; }
+.love-experience-link svg { flex: 0 0 auto; }
+.love-experience-link span { overflow-wrap: anywhere; }
+.love-experience-link:hover { background: color-mix(in srgb, var(--color-rose-soft) 75%, var(--color-rose) 25%); }
+.wallet-home-card { border-radius: var(--love-radius); box-shadow: none; }
+.wallet-home-card strong { font-variant-numeric: tabular-nums; }
+.wallet-page .wallet-balance-card { gap: 7px; }
+.wallet-page .wallet-balance-card details summary { font-size: 12px; }
+.love-wallet-stats > summary { min-height: 44px; }
+.love-wallet-stats .wallet-period-grid { margin-top: 10px; }
+.love-wallet-stats .wallet-period, .love-wallet-stats .wallet-totals { background: var(--color-surface-soft); }
+.love-wallet-stats .wallet-totals { margin-top: 10px; }
+.wallet-history-heading { align-items: flex-start; gap: 12px; }
+.wallet-history-heading details { min-width: 0; max-width: 100%; }
+.wallet-history-heading details > summary { font-size: 13px; }
+.wallet-action-card .love-quick-chip { padding-inline: 12px; }
+.reward-page-heading, .reward-list-heading { gap: 12px; }
+.reward-balance { background: var(--color-rose-soft); border: 0; box-shadow: none; }
+.reward-balance strong { color: var(--color-rose-dark); font-variant-numeric: tabular-nums; }
+.reward-card-grid, .reward-template-grid { gap: 10px; margin-top: 12px; }
+.reward-card { gap: 10px; padding: 16px; }
+.reward-card-heading h3 { font-size: 16px; }
+.reward-card .reward-icon { width: 44px; height: 44px; }
+.reward-details { padding: 10px 12px; background: var(--color-surface-soft); border-radius: 12px; }
+.reward-details dd { font-size: 14px; font-weight: 600; }
+.reward-card-actions { margin-top: 4px; align-self: end; }
+.reward-card-actions > button:not(.reward-archive-button) { flex: 1 1 auto; }
+.reward-card-actions > button, .reward-template-card .secondary-button { min-height: var(--love-action-height); }
+.reward-template-card { padding: 12px; border-color: color-mix(in srgb, var(--color-border) 70%, transparent); }
+.reward-template-copy strong { font-size: 14px; }
+.reward-more-details summary { min-height: 44px; display: list-item; align-content: center; }
+.reward-archive-button { min-width: 44px; min-height: 44px; }
+.profile-status-card > .phase-pill { display: none; } /* obsolete development-stage marker only */
+.profile-page .theme-option { min-height: 44px; }
+.auth-submit, .primary-button, .secondary-button, .mission-refresh { min-height: var(--love-action-height); }
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible { outline-offset: 3px; }
+@media (max-width: 640px) {
+  .page-content { padding-inline: 16px; padding-top: 20px; }
+  .page-stack { gap: 16px; }
+  .topbar .icon-button, .topbar .language-button { min-width: 44px; min-height: 44px; }
+  .mobile-navigation .navigation-link { min-height: 48px; }
+  .love-welcome-home .hero-card { min-height: 212px; padding: 22px 18px; }
+  .love-experience-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .love-connected-home .welcome-row { gap: 8px; }
+  .wallet-history-heading { display: grid; }
+  .wallet-history-heading details { width: 100%; }
+  .wallet-page .wallet-balance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wallet-page .wallet-balance-card { padding: 12px; min-width: 0; }
+  .wallet-page .wallet-balance { font-size: clamp(21px, 6vw, 30px); overflow-wrap: anywhere; }
+  .wallet-page .wallet-balance-card dl div { flex-wrap: wrap; gap: 3px; }
+  .wallet-page .wallet-balance-card dl dd { text-align: start; }
+  .love-inline-review .love-quick-stars { gap: 2px; }
+  .love-mission-sheet input:not([type='checkbox']), .love-mission-sheet select, .love-mission-sheet textarea, .love-inline-review input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .love-experience-link, .love-quick-chip, .auth-submit, .primary-button { transition: background-color 150ms ease, transform 150ms ease; }
+  .love-experience-link:active, .love-quick-chip:active, .auth-submit:active:not(:disabled), .primary-button:active:not(:disabled) { transform: scale(.985); }
+}

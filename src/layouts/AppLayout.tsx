@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { ChevronDown, Heart, Monitor, Moon, Sun } from 'lucide-react'
 import { primaryTabs } from '../config/navigation'
 import { UpdateNotice } from '../components/UpdateNotice'
+import { ExperienceLinks } from '../components/ExperienceLinks'
 import i18n from '../locales/i18n'
 import { usePreferencesStore } from '../stores/preferences'
 
@@ -65,10 +66,7 @@ export function AppLayout() {
           </span>
           <p>{t('shell.sidebarNote')}</p>
         </div>
-        <div className="sidebar-footer">
-          <span className="online-dot" />
-          <span>{t('shell.foundationReady')}</span>
-        </div>
+
       </aside>
 
       <div className="app-main">
@@ -132,6 +130,7 @@ export function AppLayout() {
 
         <main className="page-content">
           <UpdateNotice />
+          <ExperienceLinks />
           <Outlet />
         </main>
 

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { uxCopy } from '../locales/ux'
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRight, Heart, Leaf, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -18,15 +19,27 @@ import {
 } from '../features/couple/relationshipDates'
 
 export function HomePage() {
-  const { t } = useTranslation()
-  const { client, session } = useAuth()
+  const { t, i18n } = useTranslation()
+  const copy = uxCopy(i18n.resolvedLanguage)
+  const { client, session, loading } = useAuth()
   const coupleQuery = useCouple()
-  if (client && session?.user.email_confirmed_at && coupleQuery.data?.couple) {
-    return <ConnectedHome key={session.user.id + coupleQuery.data.couple.id} client={client} userId={session.user.id} />
+  if (client && loading) return <p role="status">{t('auth.loading')}</p>
+  if (client && session) {
+    if (!session.user.email_confirmed_at) {
+      return <section className="settings-card love-home-state"><h1>{t('home.title')}</h1><Link className="auth-submit" to="/account">{t('auth.openAccount')}</Link></section>
+    }
+    if (coupleQuery.isError) {
+      return <section className="settings-card love-home-state"><Heart size={32} aria-hidden="true" /><h1>{t('home.title')}</h1><p role="alert">{t('couple.error')}</p><button type="button" className="auth-submit" disabled={coupleQuery.isFetching} onClick={() => void coupleQuery.refetch()}>{copy.retry}</button><Link className="text-link" to="/account">{t('auth.openAccount')}</Link></section>
+    }
+    if (coupleQuery.isPending) return <p role="status">{t('auth.loading')}</p>
+    if (coupleQuery.data?.couple) {
+      return <ConnectedHome key={session.user.id + coupleQuery.data.couple.id} client={client} userId={session.user.id} />
+    }
+    return <section className="settings-card love-home-state"><Heart size={32} aria-hidden="true" /><h1>{copy.together}</h1><p>{t('missions.noCouple')}</p><Link className="auth-submit" to="/couple/invite">{t('missions.openCouple')}</Link><Link className="text-link" to="/account">{t('auth.openAccount')}</Link></section>
   }
 
   return (
-    <div className="page-stack">
+    <div className="page-stack love-welcome-home">
       <section className="welcome-row">
         <div>
           <p className="eyebrow">{t('home.eyebrow')}</p>
@@ -35,16 +48,13 @@ export function HomePage() {
         </div>
         <div className="date-chip">
           <span className="date-dot" />
-          {new Intl.DateTimeFormat(undefined, {
+          {new Intl.DateTimeFormat(i18n.resolvedLanguage, {
             weekday: 'long',
             month: 'long',
             day: 'numeric',
           }).format(new Date())}
         </div>
       </section>
-
-      {session && <CoupleSummary />}
-      <WalletSummary />
 
       <section className="hero-card">
         <div className="hero-copy">
@@ -54,12 +64,7 @@ export function HomePage() {
           </span>
           <h2>{t('home.heroTitle')}</h2>
           <p>{t('home.heroDescription')}</p>
-          <div className="hero-status">
-            <span className="status-check">
-              <Heart size={13} fill="currentColor" />
-            </span>
-            <span>{t('shell.foundationReady')}</span>
-          </div>
+          {client && <Link className="auth-submit love-welcome-cta" to="/account/sign-in">{t('auth.signIn')}</Link>}
         </div>
         <div className="hero-art" aria-hidden="true">
           <div className="orbit orbit-one" />
@@ -71,7 +76,6 @@ export function HomePage() {
           <span className="sparkle sparkle-two">✧</span>
           <span className="sparkle sparkle-three">·</span>
         </div>
-        <span className="hero-index">01 / 05</span>
       </section>
 
       <section className="section-heading">
@@ -79,7 +83,6 @@ export function HomePage() {
           <p className="eyebrow">{t('home.nextChapter')}</p>
           <h2>{t('home.spaceTitle')}</h2>
         </div>
-        <span className="phase-pill">{t('home.phaseOne')}</span>
       </section>
 
       <section
@@ -114,43 +117,6 @@ export function HomePage() {
         <span className="note-dot" />
         {session ? t(import.meta.env.DEV ? 'auth.signedInNote' : 'auth.hostedSignedIn') : t('home.noAccountNote')}
       </p>
-      {client && (
-        <Link
-          className="text-link"
-          to={session ? '/account' : '/account/sign-in'}
-        >
-          {session ? t('auth.openAccount') : t('auth.signIn')}
-          <ArrowUpRight size={15} />
-        </Link>
-      )}
-      {client && session && (
-        <>
-          <Link className="text-link" to="/couple/invite">
-            {t('couple.open')} <ArrowUpRight size={15} />
-          </Link>
-          <Link className="text-link" to="/wallet">
-            {t('wallet.title')} <ArrowUpRight size={15} />
-          </Link>
-          <Link className="text-link" to="/rewards">
-            {t('market.title')} <ArrowUpRight size={15} />
-          </Link>
-          <Link className="text-link" to="/inventory">
-            {t('inventory.title')} <ArrowUpRight size={15} />
-          </Link>
-          <Link className="text-link" to="/gifts">
-            {t('gifts.title')} <ArrowUpRight size={15} />
-          </Link>
-          <Link className="text-link" to="/rules">
-            {t('rules.title')} <ArrowUpRight size={15} />
-          </Link>
-          <Link className="text-link" to="/deductions">
-            {t('deductions.title')} <ArrowUpRight size={15} />
-          </Link>
-          <Link className="text-link" to="/challenges">
-            {t('challenges.title')} <ArrowUpRight size={15} />
-          </Link>
-        </>
-      )}
     </div>
   )
 }
@@ -235,7 +201,8 @@ function ModeBadges({ modes }: { modes: string[] }) {
 }
 
 function ConnectedHome({ client, userId }: { client: SupabaseClient; userId: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const copy = uxCopy(i18n.resolvedLanguage)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const coupleQuery = useCouple()
@@ -254,7 +221,7 @@ function ConnectedHome({ client, userId }: { client: SupabaseClient; userId: str
   ) ?? []
 
   async function act(task: MissionTask, action: MissionAction | 'quick_submit', payload: Record<string, unknown> = {}) {
-    if (busy || lock.current || !couple || !enabled) return
+    if (busy || lock.current || !couple || !enabled || query.isError) return
     lock.current = true
     setBusy(true)
     setError('')
@@ -285,17 +252,17 @@ function ConnectedHome({ client, userId }: { client: SupabaseClient; userId: str
 
   return (
     <div className="page-stack love-connected-home">
-      <header className="welcome-row"><div><p className="eyebrow">LOVEOS ♡</p><h1>{t('home.title')}</h1></div></header>
+      <header className="welcome-row"><h1>{copy.together}</h1><Link className="text-link" to="/couple/settings">{t('coupleModes.settings')}</Link></header>
       <CoupleSummary compact />
       <WalletSummary />
       <div className="love-home-shortcuts">
-        {enabled && !paused && query.data && couple ? (
+        {enabled && !paused && !query.isError && query.data && couple ? (
           <button type="button" className="auth-submit" disabled={busy}
             onClick={() => { setError(''); setNotice(''); setCreating(true) }}>{t('missions.quick.sendShortcut')}</button>
         ) : <Link className="auth-submit" to="/missions">{t('missions.title')}</Link>}
         <Link className="love-home-link" to="/rewards">{t('market.title')}</Link>
       </div>
-      {creating && enabled && !paused && query.data && couple && (
+      {creating && enabled && !paused && !query.isError && query.data && couple && (
         <MissionSheet title={t('missions.createTitle')} busy={busy} onClose={() => setCreating(false)}>
           <MissionCreateForm client={client} partnerUserId={couple.partner_user_id} templates={query.data.templates}
             busy={busy} setBusy={setBusy} onCreated={async (taskId, published) => {
@@ -311,7 +278,7 @@ function ConnectedHome({ client, userId }: { client: SupabaseClient; userId: str
       {paused && <p className="mission-pause-note" role="status">{t('missions.paused')}</p>}
       <section className="settings-card couple-card love-home-tasks">
         <div className="mission-page-heading"><h2>{t('missions.quick.next')}</h2><Link className="text-link" to="/missions">{t('missions.title')}</Link></div>
-        {!enabled ? <p>{t('missions.noMode')}</p> : query.isPending ? <p role="status">{t('missions.loading')}</p> : query.isError ? <p role="alert">{t('missions.error')}</p> : tasks.length === 0 ? <p>{t('missions.quick.empty')}</p> : tasks.slice(0, 4).map((task) => {
+        {!enabled ? <p>{t('missions.noMode')}</p> : query.isPending ? <p role="status">{t('missions.loading')}</p> : query.isError ? <div className="love-home-state"><p role="alert">{t('missions.error')}</p><button className="secondary-button" type="button" disabled={query.isFetching} onClick={() => void query.refetch()}>{copy.retry}</button></div> : tasks.length === 0 ? <p>{t('missions.quick.empty')}</p> : tasks.slice(0, 4).map((task) => {
           const creator = task.created_by === userId
           const assignee = task.assigned_to === userId
           const simple = !task.description.trim() && !task.completion_requirements.trim() && !query.data?.checklist.some((item) => item.task_id === task.id)

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useAuth } from '../features/auth/AuthContext'
+import { uxCopy } from '../locales/ux'
 import { useCouple } from '../features/couple/useCouple'
 import { useWalletOverview, useWalletTransactions } from '../features/wallet/useWallet'
 import {
@@ -68,7 +69,8 @@ function WalletWorkspace({
   client: SupabaseClient
   userId: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const copy = uxCopy(i18n.resolvedLanguage)
   const queryClient = useQueryClient()
   const coupleQuery = useCouple()
   const couple = coupleQuery.data?.couple
@@ -251,6 +253,7 @@ function WalletWorkspace({
         <p className="wallet-zero">{t('wallet.zeroBalance')}</p>
       )}
 
+      <details className="settings-card love-quick-advanced love-wallet-stats"><summary>{copy.statistics}</summary>
       <section className="wallet-period-grid" aria-label={t('wallet.history')}>
         {(['daily', 'weekly', 'monthly'] as const).map((period) => (
           <article className="settings-card wallet-period" key={period}>
@@ -288,6 +291,7 @@ function WalletWorkspace({
         </div>
       </section>
 
+      </details>
       <section className="wallet-actions">
         <form
           className="settings-card wallet-action-card"
@@ -311,6 +315,9 @@ function WalletWorkspace({
               disabled={paused || busy}
             />
           </label>
+          <div className="love-quick-options" role="group" aria-label={t('wallet.amount')}>
+            {[5, 10, 20, 50].map((amount) => <button key={amount} type="button" className="love-quick-chip" aria-pressed={giftAmount === String(amount)} disabled={paused || busy} onClick={() => setGiftAmount(String(amount))}>{amount} LC</button>)}
+          </div>
           <label>
             {t('wallet.greeting')}
             <textarea
@@ -348,6 +355,9 @@ function WalletWorkspace({
               disabled={paused || busy}
             />
           </label>
+          <div className="love-quick-options" role="group" aria-label={t('wallet.amount')}>
+            {[5, 10, 20, 50].map((amount) => <button key={amount} type="button" className="love-quick-chip" aria-pressed={contributionAmount === String(amount)} disabled={paused || busy} onClick={() => setContributionAmount(String(amount))}>{amount} LC</button>)}
+          </div>
           <label>
             {t('wallet.greeting')}
             <textarea
@@ -367,6 +377,7 @@ function WalletWorkspace({
       <section className="settings-card wallet-history">
         <div className="wallet-history-heading">
           <h2>{t('wallet.history')}</h2>
+          <details className="love-quick-advanced"><summary>{copy.filters}</summary>
           <div className="wallet-filter-grid">
             <label>
               {t('wallet.transactionType')}
@@ -411,6 +422,7 @@ function WalletWorkspace({
               />
             </label>
           </div>
+          </details>
         </div>
         {historyQuery.isPending ? (
           <p role="status">{t('auth.loading')}</p>
@@ -517,9 +529,11 @@ function WalletBalanceCard({
       <dl>
         <div><dt>{t('wallet.available')}</dt><dd>{formatPoints(wallet.available_balance)} LC</dd></div>
         <div><dt>{t('wallet.reserved')}</dt><dd>{formatPoints(wallet.reserved_balance)} LC</dd></div>
+      </dl>
+      <details className="love-quick-advanced"><summary>{t('wallet.detail')}</summary><dl>
         <div><dt>{t('wallet.totalEarned')}</dt><dd>{formatPoints(wallet.total_earned)} LC</dd></div>
         <div><dt>{t('wallet.totalSpent')}</dt><dd>{formatPoints(wallet.total_spent)} LC</dd></div>
-      </dl>
+      </dl></details>
     </article>
   )
 }

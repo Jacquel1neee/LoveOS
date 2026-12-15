@@ -6,11 +6,14 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { useAuth } from '../features/auth/AuthContext'
 import { MissionCreateForm } from '../features/missions/MissionCreateForm'
 import { MissionSheet } from '../features/missions/MissionSheet'
+import { QuickMissionReview } from '../features/missions/QuickMissionReview'
+import { uxCopy } from '../locales/ux'
 import {
   expireOverdueMissions,
   transitionMission,
   type MissionAction,
   type MissionTask,
+  type MissionSubmission,
 } from '../features/missions/missionService'
 import { useMissions } from '../features/missions/useMissions'
 import { useCouple } from '../features/couple/useCouple'
@@ -54,7 +57,8 @@ function MissionsWorkspace({
   client: SupabaseClient
   userId: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const copy = uxCopy(i18n.resolvedLanguage)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const coupleQuery = useCouple()
@@ -71,7 +75,7 @@ function MissionsWorkspace({
 
   if (coupleQuery.isPending) return <p role="status">{t('auth.loading')}</p>
   if (coupleQuery.isError || !coupleQuery.data)
-    return <p role="alert">{t('couple.error')}</p>
+    return <section className="settings-card love-home-state"><p role="alert">{t('couple.error')}</p><button type="button" className="secondary-button" disabled={coupleQuery.isFetching} onClick={() => void coupleQuery.refetch()}>{copy.retry}</button></section>
   if (!couple) {
     return (
       <section className="auth-page couple-page">
@@ -102,7 +106,7 @@ function MissionsWorkspace({
   if (missionsQuery.isPending)
     return <p role="status">{t('missions.loading')}</p>
   if (missionsQuery.isError || !missionsQuery.data)
-    return <p role="alert">{t('missions.error')}</p>
+    return <section className="settings-card love-home-state"><p role="alert">{t('missions.error')}</p><button type="button" className="secondary-button" disabled={missionsQuery.isFetching} onClick={() => void missionsQuery.refetch()}>{copy.retry}</button></section>
 
   const workspace = missionsQuery.data
   const canManage = Boolean(couple)
@@ -136,7 +140,7 @@ function MissionsWorkspace({
     },
   ]
 
-  async function quickAction(task: MissionTask, action: MissionAction | 'quick_submit') {
+  async function quickAction(task: MissionTask, action: MissionAction | 'quick_submit', payload: Record<string, unknown> = {}) {
     if (busy || actionLock.current) return
     actionLock.current = true
     setBusy(true)
@@ -147,7 +151,7 @@ function MissionsWorkspace({
         if (task.status === 'accepted') await transitionMission(client, task.id, 'start')
         await transitionMission(client, task.id, 'submit', { notes: t('missions.quick.doneNote') })
       } else {
-        await transitionMission(client, task.id, action)
+        await transitionMission(client, task.id, action, payload)
       }
       setNotice(t('missions.quick.updated'))
     } catch {
@@ -300,7 +304,8 @@ function MissionsWorkspace({
               <MissionCard key={task.id} task={task} userId={userId}
                 busy={busy} paused={paused} canManage={canManage}
                 hasChecklist={workspace.checklist.some((item) => item.task_id === task.id)}
-                onAction={(action) => void quickAction(task, action)} />
+                submission={workspace.submissions.filter((item) => item.task_id === task.id).sort((a, b) => b.submission_number - a.submission_number)[0]}
+                onAction={(action, payload) => void quickAction(task, action, payload)} />
             ))}
           </div>
         )}
@@ -309,9 +314,9 @@ function MissionsWorkspace({
   )
 }
 
-function MissionCard({ task, userId, busy, paused, canManage, hasChecklist, onAction }: {
+function MissionCard({ task, userId, busy, paused, canManage, hasChecklist, submission, onAction }: {
   task: MissionTask; userId: string; busy: boolean; paused: boolean; canManage: boolean;
-  hasChecklist: boolean; onAction: (action: MissionAction | 'quick_submit') => void
+  hasChecklist: boolean; submission?: MissionSubmission; onAction: (action: MissionAction | 'quick_submit', payload?: Record<string, unknown>) => void
 }) {
   const { t, i18n } = useTranslation()
   const roleKey =
@@ -364,6 +369,9 @@ function MissionCard({ task, userId, busy, paused, canManage, hasChecklist, onAc
           {creator && canManage && task.status === 'submitted' && !paused ? t('missions.rating') : t('missions.openTask')}
         </Link>
       </div>
+      {creator && canManage && !paused && simple && task.status === 'submitted' && task.bonus_reward === 0 && submission && (
+        <QuickMissionReview key={submission.id} task={task} submission={submission} busy={busy} onReview={(payload) => onAction('review', payload)} />
+      )}
     </article>
   )
 }
