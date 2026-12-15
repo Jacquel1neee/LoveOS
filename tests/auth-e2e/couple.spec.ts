@@ -45,7 +45,7 @@ async function bind(
 ) {
   await creator.getByRole('button', { name: '创建邀请码' }).click()
   const code = await creator.getByLabel('邀请码', { exact: true }).inputValue()
-  expect(code).toMatch(/^[a-f0-9]{64}$/)
+  expect(code).toMatch(/^(?:[0-9a-fA-F]{64}|[a-zA-Z0-9]{6})$/)
   await expect(
     creator.getByRole('img', { name: '邀请链接二维码' }),
   ).toBeVisible()

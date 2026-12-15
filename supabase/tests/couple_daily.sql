@@ -1,0 +1,44 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+insert into auth.users(id,email,aud,role,created_at,updated_at,email_confirmed_at) values
+ ('00000000-0000-0000-0000-0000000000e1','daily-a@example.test','authenticated','authenticated',now(),now(),now()),
+ ('00000000-0000-0000-0000-0000000000e2','daily-b@example.test','authenticated','authenticated',now(),now(),now()),
+ ('00000000-0000-0000-0000-0000000000e3','daily-c@example.test','authenticated','authenticated',now(),now(),now());
+create temporary table daily_fixture(k text primary key,id uuid,token text);
+grant all on daily_fixture to authenticated;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+insert into public.profiles(user_id,display_name) values(auth.uid(),'Daily A');
+insert into daily_fixture select 'invite',invitation_id,invitation_token from public.create_couple_invitation();
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+insert into public.profiles(user_id,display_name) values(auth.uid(),'Daily B');
+select public.accept_couple_invitation((select token from daily_fixture where k='invite'));
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+insert into daily_fixture(k,id) select 'couple',public.confirm_couple_invitation((select id from daily_fixture where k='invite'));
+create function pg_temp.daily() returns jsonb language sql as $$ select public.get_couple_daily((select id from daily_fixture where k='couple')) $$;
+create function pg_temp.add_daily(k text,b text,d date,r uuid) returns uuid language sql as $$ select public.add_couple_daily((select id from daily_fixture where k='couple'),k,b,d,r) $$;
+select is(pg_temp.daily(),'[]'::jsonb,'empty shared journal');
+insert into daily_fixture(k,id) select 'message',pg_temp.add_daily('message','Hello',null,'00000000-0000-0000-0000-000000000001');
+select is(pg_temp.add_daily('message','Hello',null,'00000000-0000-0000-0000-000000000001'),(select id from daily_fixture where k='message'),'retry is idempotent');
+select throws_ok($$select pg_temp.add_daily('message','Different',null,'00000000-0000-0000-0000-000000000001')$$,'P0001','request mismatch','retry cannot change entry');
+select is(pg_temp.daily()->0->>'mine','true','own message');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e2',true);
+select is(pg_temp.daily()->0->>'body','Hello','partner reads message');
+select is(pg_temp.daily()->0->>'mine','false','partner attribution');
+select lives_ok($$select pg_temp.add_daily('event','Dinner',current_date,'00000000-0000-0000-0000-000000000002')$$,'calendar event');
+select lives_ok($$select pg_temp.add_daily('mood','Happy',null,'00000000-0000-0000-0000-000000000003')$$,'mood entry');
+select lives_ok($$select pg_temp.add_daily('wish','Walk',null,'00000000-0000-0000-0000-000000000004')$$,'wish entry');
+select throws_ok($$select pg_temp.add_daily('event','No date',null,'00000000-0000-0000-0000-000000000005')$$,'P0001','invalid entry','event needs date');
+select throws_ok($$select public.remove_couple_daily((select id from daily_fixture where k='couple'),(select id from daily_fixture where k='message'))$$,'P0001','entry not found','partner cannot delete own message of other');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e3',true);
+select throws_ok('select pg_temp.daily()','P0001','active couple required','outsider cannot read');
+select throws_ok($$select pg_temp.add_daily('message','Intrude',null,'00000000-0000-0000-0000-000000000006')$$,'P0001','active couple required','outsider cannot write');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',true);
+select lives_ok($$select public.remove_couple_daily((select id from daily_fixture where k='couple'),(select id from daily_fixture where k='message'))$$,'author can delete');
+select is(jsonb_array_length(pg_temp.daily()),3,'deletion visible');
+select lives_ok('select public.unbind_couple()','member unbinds');
+select throws_ok('select pg_temp.daily()','P0001','active couple required','former member cannot read');
+reset role;
+select * from finish();
+rollback;

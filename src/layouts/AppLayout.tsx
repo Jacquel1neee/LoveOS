@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet } from 'react-router-dom'
-import { AgeAdmissionGate } from '../features/auth/AgeAdmissionGate'
 import { ChevronDown, Heart, Monitor, Moon, Sun } from 'lucide-react'
 import { primaryTabs } from '../config/navigation'
 import { UpdateNotice } from '../components/UpdateNotice'
@@ -132,7 +131,7 @@ export function AppLayout() {
         <main className="page-content">
           <UpdateNotice />
           <ExperienceLinks />
-          <AgeAdmissionGate><Outlet /></AgeAdmissionGate>
+          <Outlet />
         </main>
 
         <nav className="mobile-navigation" aria-label={t('navigation.primary')}>

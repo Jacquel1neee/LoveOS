@@ -204,7 +204,7 @@ export async function createInvitation(client: SupabaseClient) {
     .tuple([
       z.object({
         invitation_id: z.string().uuid(),
-        invitation_token: z.string().regex(/^[0-9a-f]{64}$/),
+        invitation_token: z.string().regex(/^(?:[0-9a-fA-F]{64}|[a-zA-Z0-9]{6})$/),
       }),
     ])
     .parse(data)[0]

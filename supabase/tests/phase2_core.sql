@@ -16,7 +16,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
 insert into public.profiles (user_id, display_name) values (auth.uid(), 'One');
 insert into test_invitations select 'first', invitation_id, invitation_token from public.create_couple_invitation();
-select is((select char_length(invitation_token) from test_invitations where name = 'first'), 64, 'invitation contains 256 bits of encoded random data');
+select is((select char_length(invitation_token) from test_invitations where name = 'first'), 6, 'invitation contains six random alphanumeric characters');
 select is(public.accept_couple_invitation((select invitation_token from test_invitations where name = 'first')), 'invalid', 'creator cannot accept own invitation');
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', true);
