@@ -1,6 +1,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { LegalLinks } from './LegalPage'
 import { useAuth } from '../features/auth/AuthContext'
 import {
   usePreferencesStore,
@@ -85,6 +86,7 @@ export function ProfilePage() {
           </Link>
         </section>
       )}
+      <LegalLinks />
     </div>
   )
 }

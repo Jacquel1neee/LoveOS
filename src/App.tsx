@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AppLayout } from './layouts/AppLayout'
 import { HomePage } from './pages/HomePage'
 import { ProfilePage } from './pages/ProfilePage'
+import { LegalPage } from './pages/LegalPage'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { AccountPage, AuthPage } from './pages/AuthPage'
@@ -114,6 +115,11 @@ function App() {
             <Route path="connect" element={<RouteContent><ConnectPage /></RouteContent>} />
             <Route path="repair" element={<RouteContent><RepairCenterPage /></RouteContent>} />
             <Route path="profile" element={<ProfilePage />} />
+            <Route path="legal" element={<LegalPage />} />
+            <Route path="legal/privacy" element={<LegalPage kind="privacy" />} />
+            <Route path="legal/terms" element={<LegalPage kind="terms" />} />
+            <Route path="legal/ai" element={<LegalPage kind="ai" />} />
+            <Route path="legal/retention" element={<LegalPage kind="retention" />} />
             <Route path="couple/invite" element={<RouteContent><CouplePage /></RouteContent>} />
             <Route path="couple/settings" element={<RouteContent><CoupleSettingsPage /></RouteContent>} />
             <Route path="couple/modes" element={<RouteContent><CoupleModesPage /></RouteContent>} />

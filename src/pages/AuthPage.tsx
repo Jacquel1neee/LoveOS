@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
 import { queryClient } from '../services/queryClient'
+import { LegalLinks } from './LegalPage'
 
 type AuthKind = 'signIn' | 'signUp' | 'forgot' | 'reset' | 'verified'
 
@@ -28,7 +29,12 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
     import.meta.env.VITE_GOOGLE_AUTH_ENABLED === 'true' &&
     (import.meta.env.DEV || import.meta.env.VITE_HOSTED_AUTH_ENABLED === 'true')
 
-  if (!client) return <p role="status">{t('auth.unavailable')}</p>
+  if (!client) return (
+    <>
+      <p role="status">{t('auth.unavailable')}</p>
+      <LegalLinks />
+    </>
+  )
   if (loading) return <p role="status">{t('auth.loading')}</p>
   if (
     session?.user.email_confirmed_at &&
@@ -231,6 +237,7 @@ export function AuthPage({ kind }: { kind: AuthKind }) {
           </div>
         )}
       </div>
+      <LegalLinks />
     </section>
   )
 }
@@ -520,6 +527,7 @@ export function AccountPage() {
           </form>
         )}
       </div>
+      <LegalLinks />
     </section>
   )
 }
