@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { useAuth } from '../auth/AuthContext'
 import { useCouple } from '../couple/useCouple'
 import './play.css'
+import { PetPanel } from './PetPanel'
 
 const translations = {
   'zh-CN': { title:'一起玩', pet:'我们的小宠物', game:'双人井字棋', care:'照顾一下', cared:'今天已照顾', partner:'Ta 今天已照顾', waiting:'Ta 还没照顾', level:'等级', xp:'成长值', rule:'每天每人可照顾一次（UTC）。没有扣分或惩罚。', mine:'轮到你啦', other:'轮到 Ta 啦', win:'你赢啦！', lose:'Ta 赢啦！', draw:'平局，抱抱 ♡', restart:'再玩一局', pause:'互动已暂停', cell:'格子', refresh:'刷新', error:'暂时无法同步，请重试', loading:'正在同步…', seed:'小小种子', baby:'软萌宝宝', grown:'暖心伙伴', mature:'幸福守护者', noMoney:'游戏不消耗或发放 Love Coins。', symbol:'你的棋子', careDone:'照顾成功 ♡' },
@@ -31,34 +32,32 @@ function PlayTogether({client,userId,coupleId,copy}:{client:SupabaseClient;userI
   const [busy,setBusy]=useState(false)
   const lock=useRef(false)
   const [error,setError]=useState(false)
-  const [careDone,setCareDone]=useState(false)
   const query=useQuery({queryKey:['couple-play',userId,coupleId],queryFn:async()=>{
     const {data,error}=await client.rpc('get_couple_play',{p_couple_id:coupleId})
     if(error) throw error
     return playSchema.parse(data)
   },refetchInterval:5000,refetchIntervalInBackground:false,refetchOnWindowFocus:true,gcTime:0,retry:false})
   const s=query.data
-  async function act(action:'move'|'restart'|'care',cell:number|null=null) {
+  async function act(action:'move'|'restart',cell:number|null=null) {
     if(lock.current || !s || s.paused || query.isError) return
-    lock.current=true; setBusy(true); setError(false); setCareDone(false)
+    lock.current=true; setBusy(true); setError(false)
     try {
       const {error}=await client.rpc('mutate_couple_play',{p_couple_id:coupleId,p_action:action,p_cell:cell,p_revision:s.revision})
       if(error) throw error
-      if(action==='care') setCareDone(true)
     } catch {setError(true)} finally {
       try {await query.refetch()} finally {lock.current=false;setBusy(false)}
     }
   }
-  const stage=s ? Math.min(3,Math.floor(s.xp/100)) : 0
   const disabled=busy || query.isError || !!s?.paused
   const state=s && (s.paused?copy.pause:s.winner===3?copy.draw:s.winner===s.self?copy.win:s.winner?copy.lose:s.turn===s.self?copy.mine:copy.other)
   return <section className="love-play-panel settings-card" aria-label={copy.title}>
     <h2>{copy.title}</h2>
     {query.isPending && <p role="status">{copy.loading}</p>}
     {(query.isError || error) && <div role="alert"><p>{copy.error}</p><button className="secondary-button" type="button" disabled={busy} onClick={()=>{setError(false);void query.refetch()}}>{copy.refresh}</button></div>}
-    {s && !query.isError && <div className="love-play-grid">
-      <section className="love-play-card"><h3>{copy.pet}</h3><div className="love-pet-emoji" aria-hidden="true">{['🌱','🐣','🐰','💗'][stage]}</div><strong>{[copy.seed,copy.baby,copy.grown,copy.mature][stage]}</strong><p>{copy.level} {Math.floor(s.xp/100)+1} · {s.xp} {copy.xp}</p><progress aria-label={copy.xp} value={s.xp%100} max={100}/><button type="button" className="auth-submit" disabled={disabled||s.cared} onClick={()=>void act('care')}>{s.cared?copy.cared:copy.care}</button><small>{s.partnerCared?copy.partner:copy.waiting}</small><small>{copy.rule}</small>{careDone&&<p role="status">{copy.careDone}</p>}</section>
-      <section className="love-play-card"><h3>{copy.game}</h3><p>{copy.symbol}: {s.self===1?'X':'O'}</p><p role="status">{state}</p><div className="love-game-board">{s.board.split('').map((mark,i)=><button key={i} type="button" className="love-game-cell" aria-label={`${copy.cell} ${i+1}: ${mark==='.'?'–':mark}`} disabled={disabled||s.winner!==0||s.turn!==s.self||mark!=='.'} onClick={()=>void act('move',i+1)}>{mark==='.'?'·':mark}</button>)}</div>{s.winner!==0&&<button type="button" className="auth-submit" disabled={disabled} onClick={()=>void act('restart')}>{copy.restart}</button>}<small>{copy.noMoney}</small></section>
-    </div>}
+    <div className="love-play-grid">
+      <PetPanel client={client} userId={userId} coupleId={coupleId}/>
+      {s && !query.isError &&
+      <section className="love-play-card"><h3>{copy.game}</h3><p>{copy.symbol}: {s.self===1?'X':'O'}</p><p role="status">{state}</p><div className="love-game-board">{s.board.split('').map((mark,i)=><button key={i} type="button" className="love-game-cell" aria-label={`${copy.cell} ${i+1}: ${mark==='.'?'–':mark}`} disabled={disabled||s.winner!==0||s.turn!==s.self||mark!=='.'} onClick={()=>void act('move',i+1)}>{mark==='.'?'·':mark}</button>)}</div>{s.winner!==0&&<button type="button" className="auth-submit" disabled={disabled} onClick={()=>void act('restart')}>{copy.restart}</button>}<small>{copy.noMoney}</small></section>}
+    </div>
   </section>
 }

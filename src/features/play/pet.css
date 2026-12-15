@@ -1,0 +1,13 @@
+.pet-v03 { overflow:hidden; }
+.pet-home { border-radius:18px; background:linear-gradient(155deg,#fbe6ec,#efe8ff); display:grid; place-items:center; min-height:170px; }
+.pet-art { width:100%; max-width:200px; display:block; height:auto; margin-inline:auto; }
+.pet-home .pet-art { animation:pet-breathe 3s ease-in-out infinite; }
+@keyframes pet-breathe { 0%,100% { transform:translateY(0) } 50% {transform:translateY(-4px)} }
+.pet-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.pet-choices button { color:var(--color-text); background:var(--color-surface); border:1px solid var(--color-border); border-radius:14px; padding:8px; font:inherit; min-width:0; }
+.pet-choices button[aria-pressed=true] { outline:2px solid var(--color-rose); outline-offset:-2px; }
+.pet-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.pet-actions button { flex:1 1 80px; }
+.pet-v03 label { display:grid; gap:6px; }
+.pet-v03 input { width:100%; min-width:0; padding:10px; border:1px solid var(--color-border); border-radius:10px; font:inherit; color:inherit; background:var(--color-surface); }
+@media(prefers-reduced-motion:reduce){.pet-home .pet-art {animation:none}}
