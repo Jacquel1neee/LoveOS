@@ -50,20 +50,21 @@ export default {async fetch(request,env){
   const msgs=data.messages;
   if(msgs.length%2!==1||msgs.some((m,i)=>!m||m.role!==(i%2?'assistant':'user')||typeof m.content!=='string'||!m.content.trim()||m.content.length>1800)||msgs.reduce((n,m)=>n+m.content.length,0)>4200) return reply(400,{error:'format'});
   try {
+    // Manual redirect mode is compatible with older Workers runtimes. Never follow redirects with credentials.
     // Auth server verifies the signature/session before the quota RPC is attempted.
     // A network failure or server error is never interpreted as successful authentication.
     let auth;
     try {
-      auth=await fetch(API+'/auth/v1/user',{method:'GET',headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:token},redirect:'error',signal:AbortSignal.timeout(10000)});
-    } catch { return reply(503,{error:'auth_unavailable'}); }
+      auth=await fetch(API+'/auth/v1/user',{method:'GET',headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:token},redirect:'manual',signal:AbortSignal.timeout(10000)});
+    } catch { return reply(503,{error:'auth_unavailable',stage:'transport'}); }
     if([400,401,403].includes(auth.status)) return reply(401,{error:'auth'});
-    if(!auth.ok) return reply(503,{error:'auth_unavailable'});
+    if(!auth.ok) return reply(503,{error:'auth_unavailable',stage:'upstream',upstream_status:auth.status});
     let user;
     try { user=await auth.json(); } catch { return reply(503,{error:'auth_unavailable'}); }
     if(!user || user.id!==subject || user.is_anonymous===true) return reply(401,{error:'auth'});
-    const r=await fetch(API+'/rest/v1/rpc/reserve_loveos_daily_ai',{method:'POST',headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:token,'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});
+    const r=await fetch(API+'/rest/v1/rpc/reserve_loveos_daily_ai',{method:'POST',headers:{apikey:env.SUPABASE_ANON_KEY,Authorization:token,'Content-Type':'application/json'},body:'{}',redirect:'manual',signal:AbortSignal.timeout(10000)});
     if(r.status===401||r.status===403) return reply(401,{error:'auth'});
-    if(!r.ok) return reply(503,{error:'quota_service'});
+    if(!r.ok) return reply(503,{error:'quota_service',stage:'upstream',upstream_status:r.status});
     const reserved=await r.json();
     if(reserved===false) return reply(429,{error:'quota'});
     if(reserved!==true) return reply(503,{error:'quota_service'});
