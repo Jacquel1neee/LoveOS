@@ -3616,3 +3616,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .love-experience-link, .love-quick-chip, .auth-submit, .primary-button { transition: background-color 150ms ease, transform 150ms ease; }
   .love-experience-link:active, .love-quick-chip:active, .auth-submit:active:not(:disabled), .primary-button:active:not(:disabled) { transform: scale(.985); }
 }
+
+.auth-page > .settings-card {
+  margin-top: 16px;
+}
