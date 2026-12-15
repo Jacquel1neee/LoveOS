@@ -10,6 +10,7 @@ import { RequireAuth } from './features/auth/RequireAuth'
 import { AccountPage, AuthPage } from './pages/AuthPage'
 
 const MemoriesPanel = lazy(() => import('./features/memories/MemoriesPanel').then((module) => ({ default: module.MemoriesPanel })))
+const DailyAiPanel = lazy(() => import('./features/ai/DailyAiPanel').then((module) => ({ default: module.DailyAiPanel })))
 const IntimacyPanel = lazy(() => import('./features/memories/IntimacyPanel').then((module) => ({ default: module.IntimacyPanel })))
 
 const DailyPanel = lazy(() => import('./features/play/DailyPanel').then((module) => ({ default: module.DailyPanel })))
@@ -119,7 +120,7 @@ function App() {
               path="challenges"
               element={<RouteContent><ChallengesPage /></RouteContent>}
             />
-            <Route path="connect" element={<RouteContent><PlayPanel /><DailyPanel /><MemoriesPanel /><IntimacyPanel /><ConnectPage /></RouteContent>} />
+            <Route path="connect" element={<RouteContent><PlayPanel /><DailyPanel /><MemoriesPanel /><IntimacyPanel /><DailyAiPanel /><ConnectPage /></RouteContent>} />
             <Route path="repair" element={<RouteContent><RepairCenterPage /></RouteContent>} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="legal" element={<LegalPage />} />

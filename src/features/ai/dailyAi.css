@@ -1,0 +1,7 @@
+.love-daily-ai { display:grid;gap:12px;overflow-wrap:anywhere }
+.love-daily-ai form {display:grid;gap:8px}
+.love-daily-ai textarea {width:100%;min-height:80px;padding:10px;border:1px solid currentColor;border-radius:12px;background:transparent;color:inherit;resize:vertical}
+.love-ai-messages {display:grid;gap:8px;max-height:420px;overflow-y:auto}
+.love-ai-messages p {white-space:pre-wrap;margin:0;padding:12px;border:1px solid #cf9aaa;border-radius:14px;max-width:94%}
+.love-ai-user {justify-self:end;background:rgba(190,105,135,.13)}
+.love-ai-assistant {justify-self:start}
