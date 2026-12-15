@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { LegalLinks, LegalPage, legalCopy, legalLocale } from './LegalPage'
+import { LegalLinks, LegalPage } from './LegalPage'
+import { legalCopy, legalLocale } from './legalCopy'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ i18n: { resolvedLanguage: 'zh-CN' } }),

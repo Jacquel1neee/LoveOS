@@ -1,14 +1,8 @@
 import { useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 import type { PetRoom } from './petScene'
-const items=['hat','rug','toy','forest','beach'] as const
-const actions=['feed','wash','play','rest','garden'] as const
-const price=[8,12,10,16,20] as const
-const stateSchema=z.object({revision:z.number().int().nonnegative(),stats:z.array(z.number().int().min(0).max(100)).length(4),stars:z.number().int().nonnegative(),items:z.array(z.enum(items)),hat:z.boolean(),rug:z.boolean(),flowers:z.number().int().nonnegative(),trips:z.number().int().nonnegative(),place:z.enum(['home','forest','beach']),mine:z.number().int().min(0).max(31),partner:z.number().int().min(0).max(31),paused:z.boolean()})
-export function usePetLife(client:SupabaseClient,userId:string,coupleId:string,enabled:boolean){return useQuery({queryKey:['pet-life-v1',userId,coupleId],enabled,queryFn:async()=>{const {data,error}=await client.rpc('get_pet_life',{p_couple_id:coupleId});if(error)throw error;return stateSchema.parse(data)},refetchInterval:5000,refetchIntervalInBackground:false,refetchOnWindowFocus:true,retry:false,gcTime:0})}
+import { items, actions, price, stateSchema, type usePetLife } from './usePetLife'
 const text={
  'zh-CN':{title:'共同养成',stats:['饱食','清洁','心情','精力'],actions:['喂食','洗澡','陪玩','睡觉','种花'],items:['草莓帽','粉色地毯','彩球玩具','森林旅行','海边旅行'],shop:'星星商城',stars:'宠物星星',note:'每人每项每天一次（UTC），获得2颗星。四项状态每天缓慢下降，最低20，不死亡、不扣LC。与每日XP奖励独立。',mine:'我今天',partner:'Ta 今天',buy:'购买',owned:'已拥有',equip:'装备 / 取消',travel:'出发',home:'回家',garden:'花园',trips:'旅行次数',error:'同步失败，请刷新重试。',refresh:'刷新',loading:'同步中…',done:'今日完成',goal:'双人今日共同照顾',album:'成长纪念',flowers:'花朵',locked:'星星不足'},
  'zh-TW':{title:'共同養成',stats:['飽食','清潔','心情','精力'],actions:['餵食','洗澡','陪玩','睡覺','種花'],items:['草莓帽','粉色地毯','彩球玩具','森林旅行','海邊旅行'],shop:'星星商城',stars:'寵物星星',note:'每人每項每天一次（UTC），獲得2顆星。四項狀態每天緩慢下降，最低20，不死亡、不扣LC。與每日XP獎勵獨立。',mine:'我今天',partner:'Ta 今天',buy:'購買',owned:'已擁有',equip:'裝備 / 取消',travel:'出發',home:'回家',garden:'花園',trips:'旅行次數',error:'同步失敗，請重新整理。',refresh:'重新整理',loading:'同步中…',done:'今日完成',goal:'雙人今日共同照顧',album:'成長紀念',flowers:'花朵',locked:'星星不足'},

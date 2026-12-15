@@ -17,6 +17,20 @@ export default defineConfig(({ command, mode }) => {
     })
   }
   return {
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'react-runtime', test: /node_modules[/](react|react-dom|scheduler)[/]/, priority: 30 },
+              { name: 'supabase-client', test: /node_modules[/]@supabase[/]/, priority: 20 },
+              { name: 'schema-validation', test: /node_modules[/]zod[/]/, priority: 20 },
+              { name: 'translations', test: /node_modules[/](i18next|react-i18next)[/]/, priority: 20 },
+            ],
+          },
+        },
+      },
+    },
     server: {
       proxy: {
         '/ollama': {

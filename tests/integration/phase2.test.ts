@@ -170,6 +170,74 @@ it('verifies email and isolates two independently authenticated couples', async 
       ),
     ).toHaveLength(0)
 
+    // Four real local authenticated sessions, two independently bound couples.
+    {
+      const a = coupleA[0].id, b = coupleB[0].id
+      const pet = async (client: SupabaseClient, id: string) => requireSuccess(await client.rpc('get_couple_pet', {p_couple_id:id}))
+      const life = async (client: SupabaseClient, id: string) => requireSuccess(await client.rpc('get_pet_life', {p_couple_id:id}))
+      const adopt = (client: SupabaseClient, id: string, action: string, revision: number, species: string | null = null, name: string | null = null) => client.rpc('mutate_couple_pet', {p_couple_id:id,p_action:action,p_revision:revision,p_species:species,p_name:name})
+      const act = (client: SupabaseClient, id: string, action: string, revision: number, item: string | null = null) => client.rpc('mutate_pet_life', {p_couple_id:id,p_action:action,p_item:item,p_revision:revision})
+      for (const [i,id,kind,name] of [[0,a,'cat','Local Pip'],[2,b,'dog','Local Dot']] as const) {
+        const before = await pet(clients[i],id)
+        requireSuccess(await adopt(clients[i],id,'propose',before.revision,kind,name))
+        const pending = await pet(clients[i+1],id)
+        expect(pending).toMatchObject({proposalSpecies:kind,proposalName:name,proposedByMe:false})
+        expect((await adopt(clients[i],id,'accept',pending.revision)).error).not.toBeNull()
+        requireSuccess(await adopt(clients[i+1],id,'accept',pending.revision))
+        for (const member of [clients[i],clients[i+1]]) expect(await pet(member,id)).toMatchObject({species:kind,name,xp:0})
+      }
+      const otherBefore = await life(clients[2],b)
+      const a0 = await pet(clients[0],a)
+      requireSuccess(await adopt(clients[0],a,'feed',a0.revision))
+      const a1 = await pet(clients[1],a)
+      expect(a1).toMatchObject({xp:10,partnerCared:true})
+      requireSuccess(await adopt(clients[1],a,'wash',a1.revision))
+      expect(await pet(clients[0],a)).toMatchObject({xp:20,cared:true,partnerCared:true})
+      const initial = await life(clients[0],a)
+      expect(initial).toMatchObject({stars:0,items:[],mine:0,partner:0})
+      expect((await act(clients[0],a,'buy',initial.revision,'hat')).error).not.toBeNull()
+      const race = await Promise.all([act(clients[0],a,'feed',initial.revision),act(clients[1],a,'wash',initial.revision)])
+      expect(race.filter(r=>!r.error)).toHaveLength(1)
+      expect(race.find(r=>r.error)?.error?.code).not.toBe('40P01')
+      const first = await life(clients[0],a)
+      expect(first.stars).toBe(2)
+      // Retry the losing legitimate action using the new server revision.
+      if (race[0].error) requireSuccess(await act(clients[0],a,'feed',first.revision))
+      else requireSuccess(await act(clients[1],a,'wash',first.revision))
+      let current = await life(clients[0],a)
+      expect(current).toMatchObject({stars:4,mine:1,partner:2})
+      expect(await life(clients[1],a)).toMatchObject({stars:4,mine:2,partner:1,stats:current.stats})
+      expect((await act(clients[0],a,'feed',current.revision)).error).not.toBeNull()
+      requireSuccess(await act(clients[0],a,'play',current.revision))
+      current = await life(clients[1],a)
+      requireSuccess(await act(clients[1],a,'rest',current.revision))
+      current = await life(clients[0],a)
+      expect(current.stars).toBe(8)
+      const purchases = await Promise.all([act(clients[0],a,'buy',current.revision,'hat'),act(clients[1],a,'buy',current.revision,'hat')])
+      expect(purchases.filter(r=>!r.error)).toHaveLength(1)
+      current = await life(clients[1],a)
+      expect(current).toMatchObject({stars:0,items:['hat']})
+      requireSuccess(await act(clients[1],a,'equip',current.revision,'hat'))
+      current = await life(clients[0],a)
+      expect(current.hat).toBe(true)
+      requireSuccess(await act(clients[0],a,'garden',current.revision))
+      expect(await life(clients[1],a)).toMatchObject({stars:2,hat:true,flowers:1})
+      expect(await life(clients[2],b)).toEqual(otherBefore)
+      expect(await pet(clients[3],b)).toMatchObject({name:'Local Dot',xp:0})
+      for (const [intruder,target] of [[clients[0],b],[clients[1],b],[clients[2],a],[clients[3],a]] as const) {
+        expect((await intruder.rpc('get_couple_pet',{p_couple_id:target})).error).not.toBeNull()
+        expect((await intruder.rpc('get_pet_life',{p_couple_id:target})).error).not.toBeNull()
+        expect((await act(intruder,target,'garden',0)).error).not.toBeNull()
+        expect((await adopt(intruder,target,'feed',0)).error).not.toBeNull()
+      }
+      const guest=createClient(localUrl,keys.anon,options)
+      expect((await guest.rpc('get_pet_life',{p_couple_id:a})).error).not.toBeNull()
+      expect((await act(guest,a,'garden',0)).error).not.toBeNull()
+      expect((await clients[1].auth.signOut()).error).toBeNull()
+      requireSuccess(await clients[1].auth.signInWithPassword({email:allowedEmails[1],password}))
+      expect(await life(clients[1],a)).toMatchObject({stars:2,hat:true,flowers:1})
+      expect(await life(clients[2],b)).toEqual(otherBefore)
+    }
     const modeProposal = requireSuccess(
       await clients[0].rpc('propose_couple_modes', {
         new_modes: ['mission'],

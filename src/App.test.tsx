@@ -136,10 +136,10 @@ describe('LoveOS application shell', () => {
     )
   })
 
-  it('applies the selected appearance', () => {
+  it('applies the selected appearance', async () => {
     renderApp()
     fireEvent.click(screen.getAllByRole('link', { name: '我的' })[0])
-    fireEvent.click(screen.getByRole('button', { name: '深色' }))
+    fireEvent.click(await screen.findByRole('button', { name: '深色' }))
 
     expect(screen.getByRole('button', { name: '深色' })).toHaveAttribute(
       'aria-pressed',
