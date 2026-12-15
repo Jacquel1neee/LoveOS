@@ -1,8 +1,8 @@
 // Original procedural WebGL pet. No external models, textures, CDN or network requests.
 export type PetKind = 'cat' | 'dog' | 'rabbit' | 'spirit'
-export type PetRoom = 'kitchen' | 'bath' | 'bedroom' | 'playroom' | 'wardrobe'
+export type PetRoom = 'kitchen' | 'bath' | 'bedroom' | 'playroom' | 'wardrobe' | 'living' | 'garden' | 'forest' | 'beach'
 export type PetReaction = 'idle' | 'pet' | 'feed' | 'wash' | 'play' | 'sleep'
-export type PetSceneState = { room: PetRoom; yaw: number; reaction: PetReaction; started: number; accessory: boolean }
+export type PetSceneState = { room: PetRoom; yaw: number; reaction: PetReaction; started: number; accessory: boolean; rug?: boolean; flowers?: number; toy?: boolean }
 type Vec = readonly [number, number, number]
 type Shape = { buffer: WebGLBuffer; count: number }
 const vert = `
@@ -30,7 +30,7 @@ function meshBox() {
  return new Float32Array(out)
 }
 const palette:Record<PetKind,Vec>={cat:[.97,.73,.49],dog:[.86,.64,.43],rabbit:[.97,.86,.92],spirit:[.73,.78,.99]}
-const wall:Record<PetRoom,Vec>={kitchen:[.99,.86,.77],bath:[.76,.91,.95],bedroom:[.88,.81,.96],playroom:[.79,.94,.84],wardrobe:[.97,.81,.89]}
+const wall:Record<PetRoom,Vec>={kitchen:[.99,.86,.77],bath:[.76,.91,.95],bedroom:[.88,.81,.96],playroom:[.79,.94,.84],wardrobe:[.97,.81,.89],living:[.96,.82,.75],garden:[.73,.91,.74],forest:[.65,.83,.72],beach:[.82,.91,.99]}
 const pink:Vec=[.94,.52,.65],dark:Vec=[.19,.12,.19],cream:Vec=[1,.92,.83],white:Vec=[.99,.99,.99]
 export function createPetScene(canvas:HTMLCanvasElement,kind:PetKind,stage:number,state:()=>PetSceneState,onLost:()=>void):()=>void {
  const context=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!context)throw Error('WebGL unavailable');const gl:WebGLRenderingContext=context
@@ -52,12 +52,16 @@ export function createPetScene(canvas:HTMLCanvasElement,kind:PetKind,stage:numbe
   const b=(pos:Vec,size:Vec,col:Vec,rot=0)=>draw(box,pos,size,col,rot),s=(pos:Vec,size:Vec,col:Vec,rot=0)=>draw(sphere,pos,size,col,rot)
   b([0,-.14,0],[3.4,.14,2.7],c);b([0,1.4,-1.75],[3.4,1.4,.08],c);b([-2.5,.12,-1.6],[.72,.12,.2],white);b([2.5,.12,-1.6],[.72,.12,.2],white)
   b([-1.4,1.8,-1.63],[.52,.5,.04],cream);b([-1.4,1.8,-1.57],[.43,.4,.03],[.72,.86,.97]);b([-1.4,1.8,-1.52],[.035,.4,.025],white);b([-1.4,1.8,-1.52],[.43,.035,.025],white)
-  s([0,.017,.12],[1.38,.025,.92],room==='bath'?[.53,.78,.83]:[.92,.63,.74]);s([0,.049,.12],[.67,.018,.42],[.61,.45,.56])
+  s([0,.017,.12],[1.38,.025,.92],r.rug?[.94,.48,.68]:room==='bath'?[.53,.78,.83]:[.92,.63,.74]);s([0,.049,.12],[.67,.018,.42],[.61,.45,.56])
   if(room==='kitchen'){s([1.22,.17,.5],[.36,.16,.3],pink);s([1.22,.27,.5],[.28,.055,.22],[.58,.37,.22]);for(let i=0;i<5;i++)s([1.22+Math.cos(i*1.26)*.15,.33,.5+Math.sin(i*1.26)*.12],[.07,.045,.06],cream);b([1.65,.54,-1.15],[.6,.54,.37],cream);b([1.65,1.1,-1.15],[.64,.07,.42],pink)}
   if(room==='bath'){s([1.31,.3,.1],[.56,.27,.43],white);s([1.31,.48,.1],[.48,.08,.35],[.58,.83,.94]);for(let i=0;i<7;i++)s([1.1+Math.sin(i*2)*.37,.53+(i%3)*.11,.1+Math.cos(i)*.24],[.12,.12,.12],white)}
   if(room==='bedroom'){b([1.28,.23,-.26],[.65,.2,.73],[.76,.60,.82]);b([1.28,.45,-.26],[.66,.11,.72],cream);b([1.28,.58,-.06],[.64,.08,.48],pink);s([1.28,.64,-.72],[.45,.14,.23],white)}
   if(room==='playroom'){s([1.22,.27,.28],[.27,.27,.27],pink);s([1.5,.15,-.38],[.15,.15,.15],[.98,.79,.36]);b([1.7,.2,-.8],[.2,.2,.2],[.61,.78,.96],.2);b([1.24,.17,-.9],[.17,.17,.17],cream,-.3)}
   if(room==='wardrobe'){b([1.55,.8,-.95],[.56,.8,.38],[.9,.65,.71]);b([1.55,.8,-.55],[.025,.78,.025],cream);s([1.45,.82,-.51],[.06,.06,.06],cream);s([1.65,.82,-.51],[.06,.06,.06],cream)}
+  if(room==='living'){b([1.4,.35,-.7],[.67,.24,.47],pink);b([1.4,.72,-1.04],[.68,.33,.13],pink);s([1.24,.65,-.73],[.22,.22,.13],cream);s([1.62,.65,-.73],[.22,.22,.13],white)}
+  if(room==='garden'||room==='forest'){for(let i=0;i<Math.min(12,r.flowers??0);i++){const x=-2.5+(i%4)*.38,z=-.8+Math.floor(i/4)*.35;b([x,.20,z],[.025,.20,.025],[.24,.65,.30]);s([x,.44,z],[.12,.09,.12],i%2?pink:cream)}if(room==='forest')for(const x of [-2.2,1.9]){b([x,.55,-1.1],[.12,.55,.12],[.58,.36,.21]);s([x,1.47,-1.1],[.55,.73,.46],[.32,.64,.38])}}
+  if(room==='beach'){b([1.7,.015,-.3],[.95,.025,1.15],[.37,.76,.91]);s([1.55,.19,.5],[.25,.17,.25],cream);b([1.8,.85,-.7],[.035,.83,.035],white);s([1.8,1.6,-.7],[.6,.12,.6],pink)}
+  if(r.toy&&room==='playroom')s([-.95,.20,.72],[.2,.2,.2],[.82,.45,.92]);
   const size=[.84,.94,1.04][Math.max(0,Math.min(2,stage))],motion=reduce.matches?0:1
   const bounce=active&&['pet','play'].includes(r.reaction)?Math.abs(Math.sin(elapsed*8))*.2*motion:0
   const sleep=active&&r.reaction==='sleep',breath=(Math.sin(t*2)*.018)*motion,offset:Vec=[-.24,.06+bounce+breath,0]
