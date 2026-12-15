@@ -1,0 +1,15 @@
+.love-play-panel { margin-block: 16px; min-width: 0; }
+.love-play-panel > h2 { margin: 0 0 14px; }
+.love-play-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.love-play-card { display:grid; align-content:start; gap:10px; padding:18px; min-width:0; border-radius:18px; background:var(--color-surface-soft); border:1px solid var(--color-border); }
+.love-play-card h3,.love-play-card p { margin:0; }
+.love-play-card small { color:var(--color-muted); line-height:1.55; }
+.love-pet-emoji { font-size:58px; text-align:center; padding:16px 0; background:var(--color-rose-soft); border-radius:16px; }
+.love-play-card progress { width:100%; accent-color:var(--color-rose); }
+.love-game-board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-width:360px; width:100%; margin-inline:auto; }
+.love-game-cell { aspect-ratio:1; min-height:44px; border:1px solid var(--color-border); background:var(--color-surface); border-radius:12px; color:var(--color-rose-dark); font-size:clamp(22px,5vw,36px); cursor:pointer; }
+.love-game-cell:disabled { cursor:default; }
+.love-game-cell:focus-visible { outline:3px solid var(--color-rose); outline-offset:2px; }
+.love-game-cell:not(:disabled):active { transform:scale(.96); }
+@media(max-width:680px){.love-play-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.love-game-cell{transition:none!important;transform:none!important}}
